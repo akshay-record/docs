@@ -6,10 +6,14 @@ Pages for the **Enrichment API** (`/api/v1/partner/enrichments…` in `unified-p
 |---|---|
 | `index.mdx`, `quickstart.mdx`, `authentication.mdx` | Get started |
 <<<<<<< HEAD
+<<<<<<< HEAD
 | `guides/` | Enrichments, campaigns, candidates and results. Each ends with every endpoint of its step |
 =======
 | `guides/` | Enrichments, campaigns, candidates and results, plus a Webhooks page for `enrichment.result` (which links to the Blue Collar webhooks guide for signing). Each ends with every endpoint of its step |
 >>>>>>> fa65717 (Add Enrichment API documentation and scripts)
+=======
+| `guides/` | Enrichments, campaigns, candidates and results, plus a Webhooks page for `enrichment.result` (which links to the Blue Collar webhooks guide for signing). Each ends with every endpoint of its step |
+>>>>>>> 256a7fe (Add Enrichment API documentation and scripts)
 | `reference/` | Statuses and limits |
 | `api-reference/openapi.json` | Generated. Do not edit by hand |
 | `scripts/` | Builds `openapi.json` from the backend's Enrichment spec |

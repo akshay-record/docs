@@ -179,9 +179,13 @@ const GROUP_OF = {
   listEnrichments: "Enrichments",
   getEnrichment: "Enrichments",
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
   archiveEnrichment: "Enrichments",
 >>>>>>> fa65717 (Add Enrichment API documentation and scripts)
+=======
+  archiveEnrichment: "Enrichments",
+>>>>>>> 256a7fe (Add Enrichment API documentation and scripts)
   getEnrichmentOverview: "Enrichments",
   createEnrichmentCampaign: "Enrichment campaigns",
   listEnrichmentCampaigns: "Enrichment campaigns",
@@ -193,6 +197,7 @@ const GROUP_OF = {
   listEnrichmentResults: "Enrichment results",
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
   getEnrichmentCredits: "Enrichment credits",
   listEnrichmentCreditUsage: "Enrichment credits",
 =======
@@ -200,6 +205,8 @@ const GROUP_OF = {
   getEnrichmentCredits: "Enrichment credits",
   listEnrichmentCreditUsage: "Enrichment credits",
 >>>>>>> 4560256 (feat: Add Enrichment Credits API documentation and endpoints)
+=======
+>>>>>>> 256a7fe (Add Enrichment API documentation and scripts)
   // The webhook and event calls are shared with the Blue Collar API; the tags keep their page URLs apart from that tab's.
   createWebhookEndpoint: "Enrichment webhooks",
   listWebhookEndpoints: "Enrichment webhooks",
@@ -212,7 +219,10 @@ const GROUP_OF = {
   retryWebhookDelivery: "Enrichment webhooks",
   pullEvents: "Enrichment events",
   getEvent: "Enrichment events",
+<<<<<<< HEAD
 >>>>>>> fa65717 (Add Enrichment API documentation and scripts)
+=======
+>>>>>>> 256a7fe (Add Enrichment API documentation and scripts)
 };
 for (const methods of Object.values(spec.paths)) {
   for (const op of Object.values(methods)) op.tags = [GROUP_OF[op.operationId] ?? "Enrichments"];
