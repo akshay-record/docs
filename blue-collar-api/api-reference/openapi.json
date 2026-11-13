@@ -9651,7 +9651,7 @@
             }
           },
           "403": {
-            "description": "`FORBIDDEN`: TEST key with a number not on its list, or the mandate was made in the playground.",
+            "description": "`FORBIDDEN`: The mandate was made in the playground.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10738,7 +10738,7 @@
             }
           },
           "403": {
-            "description": "`FORBIDDEN`: Campaign was made in the playground, or TEST key number not allowed.",
+            "description": "`FORBIDDEN`: Campaign was made in the playground.",
             "content": {
               "application/json": {
                 "schema": {
