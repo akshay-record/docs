@@ -84,9 +84,7 @@
                           "hindi",
                           "kannada",
                           "telugu",
-                          "malayalam",
-                          "bengali",
-                          "marathi"
+                          "malayalam"
                         ],
                         "default": "english",
                         "description": "Opening language of messages and calls (the candidate can switch)"
@@ -577,9 +575,7 @@
                 "hindi",
                 "kannada",
                 "telugu",
-                "malayalam",
-                "bengali",
-                "marathi"
+                "malayalam"
               ]
             }
           },
@@ -1381,9 +1377,7 @@
                       "hindi",
                       "kannada",
                       "telugu",
-                      "malayalam",
-                      "bengali",
-                      "marathi"
+                      "malayalam"
                     ],
                     "description": "Invite language; defaults to the enrichment's schedule language"
                   },
