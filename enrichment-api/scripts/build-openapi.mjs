@@ -192,9 +192,14 @@ const GROUP_OF = {
   getEnrichmentCandidate: "Enrichment candidates",
   listEnrichmentResults: "Enrichment results",
 <<<<<<< HEAD
+<<<<<<< HEAD
   getEnrichmentCredits: "Enrichment credits",
   listEnrichmentCreditUsage: "Enrichment credits",
 =======
+=======
+  getEnrichmentCredits: "Enrichment credits",
+  listEnrichmentCreditUsage: "Enrichment credits",
+>>>>>>> 4560256 (feat: Add Enrichment Credits API documentation and endpoints)
   // The webhook and event calls are shared with the Blue Collar API; the tags keep their page URLs apart from that tab's.
   createWebhookEndpoint: "Enrichment webhooks",
   listWebhookEndpoints: "Enrichment webhooks",
