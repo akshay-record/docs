@@ -239,11 +239,6 @@
         "No such mandate."
       ],
       [
-        403,
-        "FORBIDDEN",
-        "Mandate was made in the playground."
-      ],
-      [
         409,
         "CONFLICT",
         "Closed, still `preparing` (wait Retry-After), or over 10 changes this hour."
@@ -258,11 +253,6 @@
         404,
         "NOT_FOUND",
         "No such mandate."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "Mandate was made in the playground."
       ],
       [
         409,
@@ -291,11 +281,6 @@
         "No such mandate."
       ],
       [
-        403,
-        "FORBIDDEN",
-        "Mandate was made in the playground."
-      ],
-      [
         409,
         "CONFLICT",
         "Closed, still `preparing`, or too many changes this hour."
@@ -315,11 +300,6 @@
         404,
         "NOT_FOUND",
         "No such mandate."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "Mandate was made in the playground."
       ],
       [
         409,
@@ -346,11 +326,6 @@
         404,
         "NOT_FOUND",
         "No such mandate."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "Mandate was made in the playground."
       ],
       [
         409,
@@ -392,7 +367,7 @@
       [
         403,
         "FORBIDDEN",
-        "The mandate was made in the playground."
+        "TEST key with a number not on its list."
       ],
       [
         404,
@@ -446,7 +421,7 @@
       [
         403,
         "FORBIDDEN",
-        "Campaign was made in the playground."
+        "TEST key number not allowed."
       ],
       [
         409,
@@ -486,11 +461,6 @@
         "No such campaign or candidate."
       ],
       [
-        403,
-        "FORBIDDEN",
-        "Campaign was made in the playground."
-      ],
-      [
         409,
         "CONFLICT",
         "Campaign not started, paused, completed or cancelled; or the candidate has completed, declined or is not contacted yet."
@@ -512,11 +482,6 @@
         "No such campaign."
       ],
       [
-        403,
-        "FORBIDDEN",
-        "Campaign was made in the playground."
-      ],
-      [
         409,
         "CONFLICT",
         "Not started yet, or not in a state that can be paused."
@@ -532,11 +497,6 @@
         404,
         "NOT_FOUND",
         "No such campaign."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "Campaign was made in the playground."
       ],
       [
         409,

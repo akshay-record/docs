@@ -6968,16 +6968,6 @@
               }
             }
           },
-          "403": {
-            "description": "`FORBIDDEN`: Mandate was made in the playground.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "404": {
             "description": "`NOT_FOUND`: No such mandate.",
             "content": {
@@ -7222,16 +7212,6 @@
           },
           "400": {
             "description": "`VALIDATION_FAILED`: Unknown or repeated skill. Fewer than 3 skills.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`FORBIDDEN`: Mandate was made in the playground.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7503,16 +7483,6 @@
           },
           "400": {
             "description": "`VALIDATION_FAILED`: A `type` other than `yes_no` / `voice`, an `options` field, or a repeated `key`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`FORBIDDEN`: Mandate was made in the playground.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8057,16 +8027,6 @@
           },
           "400": {
             "description": "`VALIDATION_FAILED`: Both parts or neither, repeated or out-of-range slots, extra fields (such as your own question text), or `skill_verification` is not on this mandate.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`FORBIDDEN`: Mandate was made in the playground.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9219,16 +9179,6 @@
               }
             }
           },
-          "403": {
-            "description": "`FORBIDDEN`: Mandate was made in the playground.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "404": {
             "description": "`NOT_FOUND`: No such mandate.",
             "content": {
@@ -9651,7 +9601,7 @@
             }
           },
           "403": {
-            "description": "`FORBIDDEN`: The mandate was made in the playground.",
+            "description": "`FORBIDDEN`: TEST key with a number not on its list.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10738,7 +10688,7 @@
             }
           },
           "403": {
-            "description": "`FORBIDDEN`: Campaign was made in the playground.",
+            "description": "`FORBIDDEN`: TEST key number not allowed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11275,16 +11225,6 @@
               }
             }
           },
-          "403": {
-            "description": "`FORBIDDEN`: Campaign was made in the playground.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "404": {
             "description": "`NOT_FOUND`: No such campaign or candidate.",
             "content": {
@@ -11549,16 +11489,6 @@
               }
             }
           },
-          "403": {
-            "description": "`FORBIDDEN`: Campaign was made in the playground.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "404": {
             "description": "`NOT_FOUND`: No such campaign.",
             "content": {
@@ -11809,16 +11739,6 @@
                     "sent_at": null,
                     "paused_at": null
                   }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`FORBIDDEN`: Campaign was made in the playground.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
