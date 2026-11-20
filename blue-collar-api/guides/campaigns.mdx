@@ -15,7 +15,7 @@ A campaign sends your candidates (name + mobile number) to a mandate. Record con
 
 ## Candidates
 
-- `phone` is a mobile number with 10 digits (`98765 43210`) or with a country code (`+91 98765 43210`). It is never returned by the API.
+- `phone` is a 10-digit Indian mobile number, digits only (`9876543210`). Record adds `+91` itself, so send no country code, spaces or dashes. It is never returned by the API.
 - `external_id` is **optional**: your id for the candidate. It comes back on every result.
 - `metadata` holds up to 10 fields of your own, such as an application id. It needs `external_id` and comes back unchanged on every result.
 - A number that cannot be used does not fail the batch. It comes back in `rejected` with a reason: `invalid_phone`, `duplicate_in_request` or `already_in_campaign`.
@@ -63,12 +63,12 @@ const res = await call("POST", "/api/v1/partner/campaigns", {
     {
       "external_id": "cand-88231",
       "name": "Ravi Kumar",
-      "phone": "98765 43210"
+      "phone": "9876543210"
     },
     {
       "external_id": "cand-88232",
       "name": "Meena Devi",
-      "phone": "+91 98123 45678"
+      "phone": "9812345678"
     },
     {
       "external_id": "cand-88233",
@@ -90,12 +90,12 @@ res = call("POST", "/api/v1/partner/campaigns", {
         {
             "external_id": "cand-88231",
             "name": "Ravi Kumar",
-            "phone": "98765 43210"
+            "phone": "9876543210"
         },
         {
             "external_id": "cand-88232",
             "name": "Meena Devi",
-            "phone": "+91 98123 45678"
+            "phone": "9812345678"
         },
         {
             "external_id": "cand-88233",
@@ -117,12 +117,12 @@ pcall POST "/api/v1/partner/campaigns" '{
     {
       "external_id": "cand-88231",
       "name": "Ravi Kumar",
-      "phone": "98765 43210"
+      "phone": "9876543210"
     },
     {
       "external_id": "cand-88232",
       "name": "Meena Devi",
-      "phone": "+91 98123 45678"
+      "phone": "9812345678"
     },
     {
       "external_id": "cand-88233",

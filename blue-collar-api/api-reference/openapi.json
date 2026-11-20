@@ -9325,7 +9325,7 @@
                     },
                     "minItems": 1,
                     "maxItems": 1000,
-                    "description": "1–1,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`."
+                    "description": "1–1,000 of `{ name, phone, external_id? }`. Phone: exactly 10 digits (`9876543210`), no `+91`, spaces or dashes. Bad numbers come back in `rejected`."
                   }
                 },
                 "required": [
