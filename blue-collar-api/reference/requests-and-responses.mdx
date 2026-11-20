@@ -11,6 +11,7 @@ description: "Base URL, response format, paging, idempotency and data access."
 | Transport | HTTPS only. Plain HTTP answers `403 HTTPS_REQUIRED`. |
 | Body | JSON (`application/json`, UTF-8), at most 256 KB. |
 | Naming | `snake_case` fields. |
+| Your own ids | `external_id` and `job_id` are optional everywhere. Without them, use Record's ids: `workflow_id`, `mandate_id`, `campaign_id` and `candidate_id`. |
 | Times | ISO 8601 in UTC, for example `2026-10-05T12:41:10.000Z`. |
 
 ## Response format
