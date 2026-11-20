@@ -129,7 +129,7 @@ const campaign_id = campaign.campaign_id;
     ```
 
     ```python Python
-    res = call("GET", f"/api/v1/partner/campaigns/{campaign_id}/results")
+    res = call("GET", f"/api/v1/partner/campaigns/{campaign_id}/results?updated_since=2026-11-20T00:00:00Z")
     items = res.json()["data"]["items"]
     ```
 

@@ -550,7 +550,7 @@
   },
   "listCampaignResults": {
     "title": "List campaign results",
-    "description": "One record per candidate: `status` (pending, completed, declined, failed) and `output` with what Record collected. Prefer the webhook; use this to catch up or check.",
+    "description": "One record per candidate: `status` (pending, completed, declined, failed), `is_final` and `output` with what Record collected. Poll it with `updated_since` (the time of your last poll) and read `is_final`: `false` means the result can still gain parts.",
     "errors": [
       [
         404,
@@ -566,7 +566,7 @@
   },
   "getResult": {
     "title": "Get a result",
-    "description": "The same record the webhook delivers for this candidate.",
+    "description": "One candidate's result record. Read `is_final` to know whether it can still change.",
     "errors": [
       [
         404,

@@ -12873,7 +12873,7 @@
           "Results"
         ],
         "summary": "List campaign results",
-        "description": "One record per candidate: `status` (pending, completed, declined, failed) and `output` with what Record collected. Prefer the webhook; use this to catch up or check.\n\n**Scope:** `results:read`",
+        "description": "One record per candidate: `status` (pending, completed, declined, failed), `is_final` and `output` with what Record collected. Poll it with `updated_since` (the time of your last poll) and read `is_final`: `false` means the result can still gain parts.\n\n**Scope:** `results:read`",
         "parameters": [
           {
             "name": "campaign_id",
@@ -13618,7 +13618,7 @@
           "Results"
         ],
         "summary": "Get a result",
-        "description": "The same record the webhook delivers for this candidate.\n\n**Scope:** `results:read`",
+        "description": "One candidate's result record. Read `is_final` to know whether it can still change.\n\n**Scope:** `results:read`",
         "parameters": [
           {
             "name": "candidate_id",
