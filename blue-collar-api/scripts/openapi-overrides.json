@@ -426,7 +426,7 @@
       [
         409,
         "CONFLICT",
-        "Campaign is completed / cancelled, or the job is archived."
+        "Campaign is completed / cancelled, or the job is closed."
       ],
       [
         422,
@@ -501,7 +501,7 @@
       [
         409,
         "CONFLICT",
-        "Not paused, or the job is archived."
+        "Not paused, or the job is closed."
       ]
     ]
   },
