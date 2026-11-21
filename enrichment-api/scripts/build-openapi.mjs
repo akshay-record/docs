@@ -180,12 +180,15 @@ const GROUP_OF = {
   getEnrichment: "Enrichments",
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
   archiveEnrichment: "Enrichments",
 >>>>>>> fa65717 (Add Enrichment API documentation and scripts)
 =======
   archiveEnrichment: "Enrichments",
 >>>>>>> 256a7fe (Add Enrichment API documentation and scripts)
+=======
+>>>>>>> 59dffbc (Refactor Enrichment API documentation and remove webhook section)
   getEnrichmentOverview: "Enrichments",
   createEnrichmentCampaign: "Enrichment campaigns",
   listEnrichmentCampaigns: "Enrichment campaigns",
@@ -200,6 +203,7 @@ const GROUP_OF = {
 <<<<<<< HEAD
   getEnrichmentCredits: "Enrichment credits",
   listEnrichmentCreditUsage: "Enrichment credits",
+<<<<<<< HEAD
 =======
 =======
   getEnrichmentCredits: "Enrichment credits",
@@ -223,6 +227,8 @@ const GROUP_OF = {
 >>>>>>> fa65717 (Add Enrichment API documentation and scripts)
 =======
 >>>>>>> 256a7fe (Add Enrichment API documentation and scripts)
+=======
+>>>>>>> 59dffbc (Refactor Enrichment API documentation and remove webhook section)
 };
 for (const methods of Object.values(spec.paths)) {
   for (const op of Object.values(methods)) op.tags = [GROUP_OF[op.operationId] ?? "Enrichments"];
