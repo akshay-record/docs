@@ -95,7 +95,7 @@ Rules the API checks:
 - `total_marks` is optional. It defaults to the sum of the enabled question types; if you send it, it must equal that sum (`400` otherwise).
 - `pass_mark` cannot be higher than the total marks.
 - `skills`: at most 3, each `{ "skill_id" }` from the [skill library](/white-collar-api/guides/skills); an unknown id or free text is refused with `400`. Coding questions need at least one skill with `coding: true`. `job_description`: up to 5000 characters. `question_types`: each type at most once, at least one enabled. A workflow made in the playground may run only knowledge questions or only coding; a type it does not run is refused with `400`. Workflows made through the API run all of them.
-- The workflow must be a white-collar, recruiter-led workflow of yours and not archived (`404` / `409`).
+- The workflow must be a white-collar, recruiter-led workflow of yours (`404`).
 
 ## Read and change
 
@@ -111,8 +111,6 @@ Rules the API checks:
 
 - `POST /mandates/{mandate_id}/close` — no new campaigns can be created, and the job's running campaigns are **paused**. Closing a closed job changes nothing.
 - `POST /mandates/{mandate_id}/reopen` — the job takes campaigns again, and the campaigns the close paused are resumed (their invitations go out in the background).
-
-Close every open job before you [archive its workflow](/white-collar-api/guides/workflows#archive-a-workflow).
 
 ## Questions
 

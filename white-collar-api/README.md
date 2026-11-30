@@ -24,4 +24,6 @@ node scripts/build-openapi.mjs --from http://localhost:8080/api/v1/partner/white
 
 `--local` points Try it at `http://localhost:8080` (do not commit that build). `scripts/openapi-overrides.json` holds each endpoint's title, description and specific errors. A new endpoint without an override is kept as generated and reported: add it to the overrides file and to the navigation in `../docs.json`. The guides are written by hand, so update them too when an endpoint's fields or errors change.
 
+Endpoint pages live under `/white-collar-api/api-reference/…`: every `openapi` entry of this API in `../docs.json` sets that `directory`. Without it a page shares `/api-reference/<tag>/<title>` with the other APIs, and a title they also use opens their page. Give a new group the same `directory`.
+
 Check links with `npx mint broken-links`.
