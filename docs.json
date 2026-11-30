@@ -795,6 +795,20 @@
             ]
           },
           {
+            "group": "Skills",
+            "openapi": "white-collar-api/api-reference/openapi.json",
+            "pages": [
+              "GET /skills/search",
+              "POST /skills/suggest",
+              "POST /skills/match",
+              "GET /skills/domains",
+              "GET /skills/domains/{domain_id}/sub-domains",
+              "GET /skills/sub-domains/{sub_domain_id}/skills",
+              "GET /skills/{skill_id}",
+              "POST /skills/lookup"
+            ]
+          },
+          {
             "group": "Job mandates",
             "openapi": "white-collar-api/api-reference/openapi.json",
             "pages": [
