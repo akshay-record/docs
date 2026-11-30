@@ -7,7 +7,7 @@ A workflow fixes that Record invites the candidates (it is *recruiter-led*) and 
 
 ## What you can read and change
 
-Reads cover every white-collar workflow your organisation has in this project and mode, made in the playground or through the API (`is_external` tells which). You can change and archive any of them, wherever it was made: a workflow created in the playground is changed through the API like your own, and playground users see the change. `is_external` stays as it was, so you can still tell where a workflow came from. Another organisation's workflow answers `404`.
+Reads cover every white-collar workflow your organisation has in this project and mode, made in the playground or through the API (`is_external` tells which). You can change any of them, wherever it was made: a workflow created in the playground is changed through the API like your own, and playground users see the change. `is_external` stays as it was, so you can still tell where a workflow came from. Another organisation's workflow answers `404`.
 
 ## The workflow object
 
@@ -18,7 +18,7 @@ Reads cover every white-collar workflow your organisation has in this project an
 | `name` | Display name. |
 | `collar` | Always `white`. |
 | `integration_type` | `recruiter-led` for workflows made here. |
-| `status` | `active`, `inactive`, `draft` or `archived`. |
+| `status` | `active`, `inactive` or `draft`. |
 | `delivery.email_notification` | `true`: Record emails each candidate their link. |
 | `is_external` | `true` when made through the API. |
 
@@ -63,17 +63,13 @@ Errors: `409 CONFLICT` if `external_id` is taken; `403 FORBIDDEN` if Test Mode a
 
 ## List and get workflows
 
-- `GET /workflows` · scope `wc_workflows:read` or `wc_workflows:write`. Filters: `status`, `include_archived` (`true` to include archived), `limit` (1 to 100, default 50), `cursor`.
+- `GET /workflows` · scope `wc_workflows:read` or `wc_workflows:write`. Filters: `status`, `limit` (1 to 100, default 50), `cursor`.
 - `GET /workflows/{workflow_id}` · same scopes. `404` if it is not yours.
 
 ## Change a workflow
 
 `PATCH /workflows/{workflow_id}` · scope `wc_workflows:write` · `Idempotency-Key` optional
 
-Send only what changes: `name`, `status`, `external_id`, `delivery.email_notification`. At least one field is required. Errors: `409` if it is archived or `external_id` is already used.
+Send only what changes: `name`, `status`, `external_id`, `delivery.email_notification`. At least one field is required. Error: `409` if `external_id` is already used.
 
-## Archive a workflow
-
-`DELETE /workflows/{workflow_id}` · scope `wc_workflows:write`
-
-A soft delete: the workflow is marked `archived` and set inactive, never erased, so past job mandates and results keep pointing at it. Refused with `409 WORKFLOW_IN_USE` while a job mandate under it is still open: [close it](/white-collar-api/guides/job-mandates#close-and-reopen-a-job) first. Archiving an archived workflow again changes nothing.
+A workflow cannot be deleted through the API. To retire one, set its `status` to `inactive`.
