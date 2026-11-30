@@ -1,0 +1,525 @@
+{
+  "createWcWorkflow": {
+    "title": "Create a white-collar workflow",
+    "description": "The container job mandates run under: it fixes that Record invites the candidates and whether it emails them. It is visible in the playground (marked as external) and only ever to the API keys of the same org, project and mode.",
+    "errors": [
+      [
+        409,
+        "CONFLICT",
+        "`external_id` is already used by one of your workflows."
+      ],
+      [
+        403,
+        "FORBIDDEN",
+        "Test Mode allows at most 5 workflows."
+      ]
+    ]
+  },
+  "listWcWorkflows": {
+    "title": "Your organisation's white-collar workflows",
+    "description": "Every white-collar workflow your organisation has in this project and mode, made in the Record playground or through this API (`is_external` tells which). You can change and archive any of them, wherever it was made.",
+    "errors": []
+  },
+  "getWcWorkflow": {
+    "title": "One workflow",
+    "description": "Any white-collar workflow of your organisation, made in the playground or through this API.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ]
+    ]
+  },
+  "updateWcWorkflow": {
+    "title": "Change some fields of one of your workflows",
+    "description": "Only the fields sent change. Works on a workflow made in the playground too.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "the workflow is archived, or `external_id` is already used."
+      ]
+    ]
+  },
+  "archiveWcWorkflow": {
+    "title": "Archive one of your workflows (soft delete)",
+    "description": "The workflow is archived, not erased: past mandates and results keep pointing at it. Refused with 409 WORKFLOW_IN_USE while it has open job mandates. Archiving an archived workflow again changes nothing.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ],
+      [
+        409,
+        "WORKFLOW_IN_USE",
+        "a job mandate under it is still open. Close it first."
+      ]
+    ]
+  },
+  "createWcMandate": {
+    "title": "Create a job mandate under one of your workflows",
+    "description": "A job mandate is one role: its details and the assessment candidates sit (difficulty, which question types, how many, marks, pass mark, duration). Record's AI starts writing the questions as soon as it is posted: read `GET /mandates/{mandate_id}/questions` until they are `ready`, then create campaigns. Send `generate_questions: false` to supply your own with `PUT /mandates/{mandate_id}/questions` instead. The workflow must be a white-collar, recruiter-led one of your organisation.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "the workflow does not exist, or is not a white-collar one of yours."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "the workflow is archived, or `external_id` is already used."
+      ]
+    ]
+  },
+  "listWcMandates": {
+    "title": "Your organisation's white-collar job mandates",
+    "description": "Every white-collar job mandate your organisation has in this project and mode, made in the Record playground or through this API (`is_external` tells which). Oldest first.",
+    "errors": []
+  },
+  "getWcMandate": {
+    "title": "One job mandate",
+    "description": "Any white-collar job mandate of your organisation, made in the playground or through this API.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ]
+    ]
+  },
+  "updateWcMandate": {
+    "title": "Change some fields of one of your job mandates",
+    "description": "Only the fields sent change; assessment fields merge one by one. Changing what the questions are written from (title, experience, description, skills, difficulty, question types) marks ready questions `outdated`: regenerate or re-save them before creating a campaign. Campaigns that already exist keep the assessment they were created with. Changing question_types recalculates total_marks. Works on a mandate made in the playground too.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "`external_id` is already used by another of your job mandates."
+      ]
+    ]
+  },
+  "closeWcMandate": {
+    "title": "Close the job",
+    "description": "No new campaigns can be created, and the job's running campaigns are paused. Closing a closed job changes nothing.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ]
+    ]
+  },
+  "reopenWcMandate": {
+    "title": "Reopen a closed job",
+    "description": "The job takes campaigns again, and the campaigns the close paused are resumed (their invitations go out in the background). Reopening an open job changes nothing.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ]
+    ]
+  },
+  "getWcMandateQuestions": {
+    "title": "The assessment questions of a job mandate",
+    "description": "The questions a campaign created now would be sent with, including the answers and solutions (for you, not the candidate). Campaigns keep their own copy from the moment they are created.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ]
+    ]
+  },
+  "setWcMandateQuestions": {
+    "title": "Supply your own questions",
+    "description": "Replaces the job's questions with the ones sent (1 to 200) and marks them `ready`. Their marks should add up to the assessment's total marks: `total_marks` in the answer is the sum, so you can check it. Sending the same list again changes nothing.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ]
+    ]
+  },
+  "generateWcMandateQuestions": {
+    "title": "Have Record write the questions",
+    "description": "Record's AI writes the assessment from the job details and the assessment settings, replacing any questions the job had. The call waits for the questions and can take up to a minute: send an `Idempotency-Key` and, if it times out, retry with the same key. 502 means the questions could not be written; nothing changed, try again.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ],
+      [
+        500,
+        "SERVER_ERROR",
+        "the questions could not be written (HTTP 502). Nothing changed: try again with the same `Idempotency-Key`."
+      ]
+    ]
+  },
+  "createWcCampaign": {
+    "title": "Create a campaign for one of your job mandates, and start it",
+    "description": "Invites candidates to the job's assessment by email: each gets a link to take it. The job's questions must be `ready` and the job open. `start: now` sends the invitations at once, in the background (the campaign reads `sending` until everyone has been reached); `start: manual` only creates it, start it later with `POST /campaigns/{id}/start`. This emails real people and spends credits, so it needs the `wc_campaigns:write` scope, an `Idempotency-Key`, and is capped per day. An organisation that cannot pay answers 402 before anything is created. An address that is invalid or repeated is returned in `rejected` with the reason; the rest go ahead.",
+    "errors": [
+      [
+        402,
+        "INSUFFICIENT_CREDITS",
+        "the organisation cannot pay for the invitations. Nothing was created or sent."
+      ],
+      [
+        404,
+        "NOT_FOUND",
+        "the job mandate does not exist."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "the job is closed, its questions are not `ready`, or `external_id` is already used."
+      ],
+      [
+        429,
+        "DAILY_CAP",
+        "this key has put its daily allowance of different candidates into campaigns. Resets at midnight IST (see `Retry-After`)."
+      ]
+    ],
+    "danger": true
+  },
+  "listWcCampaigns": {
+    "title": "Your organisation's white-collar campaigns",
+    "description": "Every campaign your organisation has under its white-collar job mandates in this project and mode, made in the playground or through this API (`is_external` tells which). Oldest first.",
+    "errors": []
+  },
+  "addWcCampaignCandidates": {
+    "title": "Add more candidates to a campaign",
+    "description": "On a campaign that has been sent, the newcomers are invited at once; on a draft or a paused campaign they wait until it is started or resumed. A candidate already in the campaign (same email) is left out and listed in `rejected`; nothing else is affected. At most 2000 candidates per campaign.",
+    "errors": [
+      [
+        402,
+        "INSUFFICIENT_CREDITS",
+        "the organisation cannot pay for the invitations. Nothing was created or sent."
+      ],
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "the campaign is completed or cancelled."
+      ],
+      [
+        422,
+        "LIMIT_EXCEEDED",
+        "the campaign would hold more than 2000 candidates."
+      ],
+      [
+        429,
+        "DAILY_CAP",
+        "this key has put its daily allowance of different candidates into campaigns. Resets at midnight IST (see `Retry-After`)."
+      ]
+    ],
+    "danger": true
+  },
+  "listWcCampaignCandidates": {
+    "title": "The candidates of a campaign, with the latest state of each",
+    "description": "One row per candidate: invitation state, and score and verdict once they have taken the assessment. Sorted by name. Any campaign of your organisation, made in the playground or through this API.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ]
+    ]
+  },
+  "startWcCampaign": {
+    "title": "Start a campaign that has not been sent yet",
+    "description": "Sends the invitations, in the background. Calling it on a campaign that was already sent retries the candidates whose invitation failed or never went out, and does nothing when everyone has been reached. 402 if the organisation cannot pay for the invitations still to go.",
+    "errors": [
+      [
+        402,
+        "INSUFFICIENT_CREDITS",
+        "the organisation cannot pay for the invitations. Nothing was created or sent."
+      ],
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "the campaign is paused, finished, has no candidates, its job is closed, or it is being sent right now (see `Retry-After`)."
+      ]
+    ],
+    "danger": true
+  },
+  "pauseWcCampaign": {
+    "title": "Pause a campaign: nobody new is invited until you resume it",
+    "description": "Candidates who have not been emailed yet wait. Candidates already invited keep their link and can still take the assessment. Only a campaign that has been sent can be paused.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "only a campaign that has been sent can be paused."
+      ]
+    ]
+  },
+  "resumeWcCampaign": {
+    "title": "Resume a paused campaign",
+    "description": "The invitations that were held go out, in the background. 402 if the organisation cannot pay for them. A closed job cannot resume its campaigns: reopen it first.",
+    "errors": [
+      [
+        402,
+        "INSUFFICIENT_CREDITS",
+        "the organisation cannot pay for the invitations. Nothing was created or sent."
+      ],
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "the campaign is not paused, or its job is closed."
+      ]
+    ],
+    "danger": true
+  },
+  "resendWcCampaignInvite": {
+    "title": "Send a candidate's invitation again",
+    "description": "Emails the same assessment link again. Only for a candidate who was invited and has not finished, while the campaign is running. A candidate waits a minute between two resends (429).",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "the campaign is not running, or the candidate has not been invited yet or has finished."
+      ],
+      [
+        429,
+        "RATE_LIMITED",
+        "an invitation was sent to this candidate in the last minute."
+      ]
+    ],
+    "danger": true
+  },
+  "reassignWcCampaignCandidate": {
+    "title": "Let a candidate take the assessment again",
+    "description": "Archives the candidate's current attempt (it stays on record) and emails a fresh invitation. Only once the candidate has started or finished the assessment; before that, 409.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "the candidate has not started the assessment yet."
+      ]
+    ],
+    "danger": true
+  },
+  "getWcCampaign": {
+    "title": "One campaign: its status and how many candidates have been invited",
+    "description": "",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ]
+    ]
+  },
+  "listWcMandateResults": {
+    "title": "Every invited candidate across a job mandate's campaigns",
+    "description": "The candidates of all the job's campaigns that have been invited (or have started), newest first, with score and verdict. Filter by campaign, status, verdict or part of a name or email. Candidates still waiting for their invitation are left out.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ]
+    ]
+  },
+  "getWcCandidateResult": {
+    "title": "A candidate's full result",
+    "description": "Status, score, verdict and feedback, the attempt's start and end, and which attempt this is: the same record the campaign's results list. `is_final` says whether it can still change.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ]
+    ]
+  },
+  "getWcCandidateRecording": {
+    "title": "A link to the candidate's screen and camera recording",
+    "description": "A fresh private link to the video of the candidate's latest attempt: their screen with the camera on it. The link works for 15 minutes (`expires_at`), so do not store it: call this again when you need to watch. `url` is null until `status` is `ready`, a little after the candidate submits; the result's `recording_status` and `updated_at` change then, so your next poll shows it. Needs `wc_recordings:read`.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such candidate for this key's organisation, project and mode."
+      ],
+      [
+        503,
+        "SERVICE_DISABLED",
+        "recordings are temporarily unavailable; try again after the `Retry-After` seconds."
+      ]
+    ]
+  },
+  "getWcMandateAnalytics": {
+    "title": "Analytics of a job mandate",
+    "description": "How the job's candidates did, in total and campaign by campaign: invited, completed, hired, rejected, average score, completion and pass rate.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ]
+    ]
+  },
+  "getWcCampaignAnalytics": {
+    "title": "Analytics of a campaign",
+    "description": "",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ]
+    ]
+  },
+  "listWcQuestionTypes": {
+    "title": "The question types and difficulties an assessment can use",
+    "description": "The `id` values `assessment.question_types[].id` takes when you create or change a job mandate.",
+    "errors": []
+  },
+  "getWcCredits": {
+    "title": "Your available credits",
+    "description": "The credits your organisation can spend on white-collar assessments, for the mode of your key: a test key reads the test credits, a live key the live credits. The two are separate balances at the same prices. `wallet` is null, with `wallet_configured` false, when there is no balance for this mode (for example test credits that were never set up). `prices` is what one candidate costs per kind of question. Credits are used when an invitation is sent and are added only by Record. Needs `wc_credits:read`.",
+    "errors": []
+  },
+  "listWcCreditUsage": {
+    "title": "Where your credits were used",
+    "description": "The entries that moved your key's wallet, newest first. Sending an invitation to a candidate is one entry per kind of question, so each credit is tied to a candidate and a campaign; a refund or a correction is its own entry. `credits` is negative when credits were used and positive when they were given back. Filter by `campaign_id`, `candidate_id` and a time window (`from` included, `to` not). `totals.credits_used` covers everything that matches, not just this page. Needs `wc_credits:read`.",
+    "errors": [
+      [
+        400,
+        "VALIDATION_FAILED",
+        "`from` is after `to`, or a filter or the cursor is not valid."
+      ]
+    ]
+  },
+  "listWcCampaignResults": {
+    "title": "Results of a campaign",
+    "description": "One full result record per candidate. This is how you receive results: poll with `updated_since` and read `is_final`, which says whether a result can still change.",
+    "errors": [
+      [
+        400,
+        "VALIDATION_FAILED",
+        "`updated_since` is not an ISO 8601 time, or `status` is not one of the candidate statuses."
+      ],
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
+      ]
+    ]
+  },
+  "searchWcSkills": {
+    "title": "Search skills",
+    "description": "Typeahead over the skill library: up to 20 results, white-collar first. `coding` says whether the skill counts for coding questions.",
+    "errors": [
+      [
+        429,
+        "DAILY_CAP",
+        "too many different skills today; wait `Retry-After`."
+      ]
+    ]
+  },
+  "listWcSkillDomains": {
+    "title": "Skill domains",
+    "description": "The primary domains of the library, for a browse tree.",
+    "errors": []
+  },
+  "listWcSkillSubDomains": {
+    "title": "Skill sub-domains",
+    "description": "The sub-domains of one domain.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such domain."
+      ]
+    ]
+  },
+  "browseWcSubDomainSkills": {
+    "title": "Skills in a sub-domain",
+    "description": "50 per page, 700 in all.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such sub-domain."
+      ],
+      [
+        429,
+        "DAILY_CAP",
+        "too many different skills today; wait `Retry-After`."
+      ]
+    ]
+  },
+  "getWcSkill": {
+    "title": "One skill",
+    "description": "One skill of the library by its id.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such skill."
+      ]
+    ]
+  },
+  "lookupWcSkills": {
+    "title": "Re-check stored skills",
+    "description": "1 to 50 ids; each comes back `active` or `not_found`.",
+    "errors": []
+  },
+  "matchWcSkills": {
+    "title": "Match your own words",
+    "description": "Maps free text to library skills, with a confidence and a suggestion: `auto`, `confirm` or `none`.",
+    "errors": []
+  },
+  "suggestWcSkills": {
+    "title": "Suggest skills for a job",
+    "description": "Record's AI picks up to 5 library skills from the job title and description. A job mandate takes at most 3.",
+    "errors": []
+  }
+}

@@ -489,6 +489,145 @@
         ]
       },
       {
+        "tab": "White Collar API Guides",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "white-collar-api/index",
+              "white-collar-api/quickstart",
+              "white-collar-api/authentication"
+            ]
+          },
+          {
+            "group": "Integration",
+            "pages": [
+              "white-collar-api/guides/workflows",
+              "white-collar-api/guides/skills",
+              "white-collar-api/guides/job-mandates",
+              "white-collar-api/guides/campaigns",
+              "white-collar-api/guides/credits",
+              "white-collar-api/guides/results"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "white-collar-api/reference/requests-and-responses",
+              "white-collar-api/reference/errors",
+              "white-collar-api/reference/limits",
+              "white-collar-api/reference/statuses"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "White Collar API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "white-collar-api/api-reference/introduction"
+            ]
+          },
+          {
+            "group": "Workflows",
+            "openapi": "white-collar-api/api-reference/openapi.json",
+            "pages": [
+              "POST /workflows",
+              "GET /workflows",
+              "GET /workflows/{workflow_id}",
+              "PATCH /workflows/{workflow_id}",
+              "DELETE /workflows/{workflow_id}"
+            ]
+          },
+          {
+            "group": "Skills",
+            "openapi": "white-collar-api/api-reference/openapi.json",
+            "pages": [
+              "GET /skills/search",
+              "POST /skills/suggest",
+              "POST /skills/match",
+              "GET /skills/domains",
+              "GET /skills/domains/{domain_id}/sub-domains",
+              "GET /skills/sub-domains/{sub_domain_id}/skills",
+              "GET /skills/{skill_id}",
+              "POST /skills/lookup"
+            ]
+          },
+          {
+            "group": "Job mandates",
+            "openapi": "white-collar-api/api-reference/openapi.json",
+            "pages": [
+              "POST /mandates",
+              "GET /mandates",
+              "GET /mandates/{mandate_id}",
+              "PATCH /mandates/{mandate_id}",
+              "POST /mandates/{mandate_id}/close",
+              "POST /mandates/{mandate_id}/reopen"
+            ]
+          },
+          {
+            "group": "Questions",
+            "openapi": "white-collar-api/api-reference/openapi.json",
+            "pages": [
+              "GET /mandates/{mandate_id}/questions",
+              "PUT /mandates/{mandate_id}/questions",
+              "POST /mandates/{mandate_id}/questions/generate"
+            ]
+          },
+          {
+            "group": "Campaigns",
+            "openapi": "white-collar-api/api-reference/openapi.json",
+            "pages": [
+              "POST /campaigns",
+              "GET /campaigns",
+              "POST /campaigns/{campaign_id}/candidates",
+              "POST /campaigns/{campaign_id}/start",
+              "POST /campaigns/{campaign_id}/pause",
+              "POST /campaigns/{campaign_id}/resume",
+              "POST /campaigns/{campaign_id}/candidates/{candidate_id}/resend",
+              "POST /campaigns/{campaign_id}/candidates/{candidate_id}/reassign",
+              "GET /campaigns/{campaign_id}"
+            ]
+          },
+          {
+            "group": "Results",
+            "openapi": "white-collar-api/api-reference/openapi.json",
+            "pages": [
+              "GET /campaigns/{campaign_id}/candidates",
+              "GET /mandates/{mandate_id}/results",
+              "GET /campaigns/{campaign_id}/results",
+              "GET /candidates/{candidate_id}/result",
+              "GET /candidates/{candidate_id}/recording"
+            ]
+          },
+          {
+            "group": "Analytics",
+            "openapi": "white-collar-api/api-reference/openapi.json",
+            "pages": [
+              "GET /analytics/mandates/{mandate_id}",
+              "GET /analytics/campaigns/{campaign_id}"
+            ]
+          },
+          {
+            "group": "Credits",
+            "openapi": "white-collar-api/api-reference/openapi.json",
+            "pages": [
+              "GET /credits",
+              "GET /credits/usage"
+            ]
+          },
+          {
+            "group": "Lookups",
+            "openapi": "white-collar-api/api-reference/openapi.json",
+            "pages": [
+              "GET /question-types"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "Meta Config",
         "hidden": true,
         "pages": [
