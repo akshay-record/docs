@@ -790,13 +790,12 @@
               "POST /workflows",
               "GET /workflows",
               "GET /workflows/{workflow_id}",
-              "PATCH /workflows/{workflow_id}",
-              "DELETE /workflows/{workflow_id}"
+              "PATCH /workflows/{workflow_id}"
             ]
           },
           {
             "group": "Skills",
-            "openapi": "white-collar-api/api-reference/openapi.json",
+            "openapi": { "source": "white-collar-api/api-reference/openapi.json", "directory": "white-collar-api/api-reference" },
             "pages": [
               "GET /skills/search",
               "POST /skills/suggest",
@@ -810,7 +809,7 @@
           },
           {
             "group": "Job mandates",
-            "openapi": "white-collar-api/api-reference/openapi.json",
+            "openapi": { "source": "white-collar-api/api-reference/openapi.json", "directory": "white-collar-api/api-reference" },
             "pages": [
               "POST /mandates",
               "GET /mandates",
@@ -822,7 +821,7 @@
           },
           {
             "group": "Questions",
-            "openapi": "white-collar-api/api-reference/openapi.json",
+            "openapi": { "source": "white-collar-api/api-reference/openapi.json", "directory": "white-collar-api/api-reference" },
             "pages": [
               "GET /mandates/{mandate_id}/questions",
               "PUT /mandates/{mandate_id}/questions",
@@ -831,7 +830,7 @@
           },
           {
             "group": "Campaigns",
-            "openapi": "white-collar-api/api-reference/openapi.json",
+            "openapi": { "source": "white-collar-api/api-reference/openapi.json", "directory": "white-collar-api/api-reference" },
             "pages": [
               "POST /campaigns",
               "GET /campaigns",
@@ -846,7 +845,7 @@
           },
           {
             "group": "Results",
-            "openapi": "white-collar-api/api-reference/openapi.json",
+            "openapi": { "source": "white-collar-api/api-reference/openapi.json", "directory": "white-collar-api/api-reference" },
             "pages": [
               "GET /campaigns/{campaign_id}/candidates",
               "GET /mandates/{mandate_id}/results",
@@ -856,7 +855,7 @@
           },
           {
             "group": "Analytics",
-            "openapi": "white-collar-api/api-reference/openapi.json",
+            "openapi": { "source": "white-collar-api/api-reference/openapi.json", "directory": "white-collar-api/api-reference" },
             "pages": [
               "GET /analytics/mandates/{mandate_id}",
               "GET /analytics/campaigns/{campaign_id}"
@@ -864,7 +863,7 @@
           },
           {
             "group": "Lookups",
-            "openapi": "white-collar-api/api-reference/openapi.json",
+            "openapi": { "source": "white-collar-api/api-reference/openapi.json", "directory": "white-collar-api/api-reference" },
             "pages": [
               "GET /question-types"
             ]
