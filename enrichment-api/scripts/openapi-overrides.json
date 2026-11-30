@@ -1,0 +1,220 @@
+{
+  "createEnrichment": {
+    "title": "Create an enrichment",
+    "description": "Create the questions you want candidates to answer and the window they are contacted in. It is created once and never edited: different questions mean a new enrichment. Returns `enrichment_id`. Record prepares translations and voice in the background: read the enrichment until `questions_status` is `ready`.",
+    "fields": {
+      "name": "Display name, 1–120 characters.",
+      "external_id": "Your own id (A-Z a-z 0-9 . _ : -, up to 128). Unique per organisation and mode.",
+      "description": "Optional note, up to 500 characters.",
+      "schedule": "Required. Send these six: `start_time` and `end_time` (\"HH:MM\", start before end), `days` (mon…sun, each once), `timezone` (IANA), `max_retries` 1 to 20 and `retry_after_hours` 1 to 48. `language` is optional and defaults to `english`: english, hindi, tamil, kannada, telugu, malayalam, bengali or marathi.",
+      "questions": "Required. 1 to 15 of `{ question_text, type, preferred_answer?, required? }`. `type` is `yes_no` (needs `preferred_answer`) or `voice`. `required` defaults to true."
+    },
+    "errors": [
+      [
+        400,
+        "VALIDATION_FAILED",
+        "`name`, `schedule` or `questions` missing, a `yes_no` question without `preferred_answer`, `start_time` not before `end_time`, an unknown language, empty or repeated `days`, or an unknown field."
+      ],
+      [
+        403,
+        "FORBIDDEN",
+        "A TEST key's organisation already has 5 active enrichments. Archive one in the Record playground."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "`external_id` is already used by another enrichment."
+      ]
+    ]
+  },
+  "listEnrichments": {
+    "title": "List enrichments",
+    "description": "List your organisation's enrichments, made here or on the Enrichment page of the playground (`is_external` says which), newest first.",
+    "errors": [
+      [
+        400,
+        "VALIDATION_FAILED",
+        "Bad `status`, `language` or `cursor`."
+      ]
+    ]
+  },
+  "getEnrichment": {
+    "title": "Get an enrichment",
+    "description": "One enrichment with its questions. Use it to wait for `questions_status` to reach `ready`.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such enrichment in your organisation and mode."
+      ]
+    ]
+  },
+  "getEnrichmentOverview": {
+    "title": "Get the overview of an enrichment",
+    "description": "Funnel numbers across all campaigns: uploaded, rejected, sent, delivered, link opened, completed and opted out, and how many candidates stand in each status.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such enrichment."
+      ]
+    ]
+  },
+  "createEnrichmentCampaign": {
+    "title": "Create a campaign",
+    "danger": true,
+    "description": "Add candidates (name and mobile number) to one of your enrichments. Record starts contacting them straight away: there is no separate start step. If the questions are still being prepared, the campaign waits and goes out by itself. Returns `campaign_id`, the candidates and every row that was skipped. Credits are charged per candidate added and checked for the whole batch first.",
+    "fields": {
+      "name": "Campaign name, 1–200 characters.",
+      "language": "Optional invite language. Defaults to the enrichment's schedule language.",
+      "candidates": "Required. 1 to 1,000 of `{ name, phone_number, external_id? }`. `phone_number` is an Indian mobile: 10 digits, or with `+91`. A row with an invalid number, a number that opted out, or a number already earlier in the list is skipped and returned in `skipped`; it never fails the call. `external_id` comes back on every candidate and result."
+    },
+    "errors": [
+      [
+        400,
+        "VALIDATION_FAILED",
+        "No candidate has a contactable number (`details` say why), or a field is missing or unknown."
+      ],
+      [
+        402,
+        "INSUFFICIENT_CREDITS",
+        "The organisation's credits do not cover every candidate in the batch (live wallet for a live key, test wallet for a TEST key). Nothing is created."
+      ],
+      [
+        403,
+        "FORBIDDEN",
+        "A TEST key would exceed 50 candidates in this enrichment."
+      ],
+      [
+        404,
+        "NOT_FOUND",
+        "No such enrichment, or it is archived."
+      ],
+      [
+        429,
+        "DAILY_CAP",
+        "The key has put its daily allowance of different people into campaigns (2,000, or 200 for a TEST key). Resets at midnight IST."
+      ]
+    ]
+  },
+  "listEnrichmentCampaigns": {
+    "title": "List campaigns",
+    "description": "The campaigns of an enrichment, newest first, with how many candidates were sent to and finished.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such enrichment."
+      ]
+    ]
+  },
+  "getEnrichmentCampaign": {
+    "title": "Get a campaign",
+    "description": "Progress of one campaign: the funnel, numbers per channel and where candidates drop off per question.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such enrichment or campaign."
+      ]
+    ]
+  },
+  "pauseEnrichmentCampaign": {
+    "title": "Pause a campaign",
+    "danger": false,
+    "description": "Stop everything still to go out (invites, follow-ups, SMS, calls) until you resume. Only a live campaign can be paused, and one whose candidates have all finished has nothing left to pause.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such enrichment or campaign."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "The campaign is not live, or every candidate has already finished."
+      ]
+    ]
+  },
+  "resumeEnrichmentCampaign": {
+    "title": "Resume a campaign",
+    "description": "Carry on where the campaign stopped. Only a paused campaign can be resumed.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such enrichment or campaign."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "The campaign is not paused."
+      ]
+    ]
+  },
+  "listEnrichmentCandidates": {
+    "title": "List candidates",
+    "description": "Every candidate of an enrichment and where each stands. Phone numbers are returned in full. Filter by campaign, status or a part of the name or number.",
+    "errors": [
+      [
+        400,
+        "VALIDATION_FAILED",
+        "Bad `status`, `campaign_id` or `cursor`."
+      ],
+      [
+        404,
+        "NOT_FOUND",
+        "No such enrichment."
+      ]
+    ]
+  },
+  "getEnrichmentCandidate": {
+    "title": "Get a candidate",
+    "description": "One candidate in full: what was sent and when, every answer, and the result once they finish. The English transcript of a spoken answer is translated the first time it is read, so that read can be slower.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such enrichment or candidate."
+      ]
+    ]
+  },
+  "listEnrichmentResults": {
+    "title": "List results",
+    "description": "The final result of each candidate who finished or declined, newest first. A result is written once and never changes. Answers are self-reported and not verified.",
+    "errors": [
+      [
+        400,
+        "VALIDATION_FAILED",
+        "Bad `campaign_id` or `cursor`."
+      ],
+      [
+        404,
+        "NOT_FOUND",
+        "No such enrichment."
+      ]
+    ]
+  },
+  "getEnrichmentCredits": {
+    "title": "Your available credits",
+    "description": "The credits your organisation can spend on enrichments, in the wallet of the key you signed with: a `VFN_TEST_` key sees the test wallet and a `VFN_LIVE_` key the live one. `unit_price` is what one candidate costs and `candidates_affordable` is how many more the balance covers. A campaign that costs more than the balance is refused with `402 INSUFFICIENT_CREDITS` and nothing is created. This call changes nothing. With no billing account or no test wallet you still get `200`, with `billing_configured` or `wallet_configured` false and `wallet` null."
+  },
+  "listEnrichmentCreditUsage": {
+    "title": "Where your enrichment credits were used",
+    "description": "One row for every candidate added to an enrichment campaign, newest first, in the wallet of the key you signed with. `credits` is negative when credits were spent and positive when they were given back. `summary.net_credits` adds up every row that matches your filters, not only the page you are on. An id from another organisation returns an empty list. This call changes nothing.",
+    "fields": {
+      "enrichment_id": "Only credits spent in this enrichment.",
+      "campaign_id": "Only credits spent in this campaign.",
+      "candidate_id": "Only credits spent on this candidate.",
+      "from": "Only rows from this moment on (included). ISO 8601 date-time.",
+      "to": "Only rows before this moment (not included). ISO 8601 date-time."
+    },
+    "errors": [
+      [
+        400,
+        "VALIDATION_FAILED",
+        "Bad `from`, `to` or `cursor`."
+      ]
+    ]
+  }
+}

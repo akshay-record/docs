@@ -42,7 +42,7 @@ A campaign is one batch of candidates invited to the assessment of one job manda
 
 ```json Request
 {
-  "mandate_id": "wcm_0123456789abcdef",
+  "mandate_id": "W_JM_260101120000000ABCDEFGHIJKLMN",
   "name": "October batch",
   "start": "now",
   "candidates": [
@@ -60,7 +60,7 @@ A campaign is one batch of candidates invited to the assessment of one job manda
   "data": {
     "campaign": {
       "campaign_id": "asmnt_9f2c41d7a8b3e65f",
-      "mandate_id": "wcm_0123456789abcdef",
+      "mandate_id": "W_JM_260101120000000ABCDEFGHIJKLMN",
       "name": "October batch",
       "status": "sending",
       "candidates": { "total": 2, "pending": 2, "sent": 0, "completed": 0, "failed": 0 },
@@ -113,7 +113,7 @@ All three need `wc_campaigns:write`; `start` and `resume` can answer `402`. Anot
 ## Resend and reassign
 
 - `POST /campaigns/{campaign_id}/candidates/{candidate_id}/resend` — emails the **same** link again. Only for a candidate who was invited and has not finished, while the campaign is running. One resend per candidate per minute (`429`).
-- `POST /campaigns/{campaign_id}/candidates/{candidate_id}/reassign` — lets the candidate take the assessment **again**: the current attempt is archived (it stays on record) and a fresh invitation goes out. Only once the candidate has started or finished (`409` before that). The next result is a new event with `attempt: 2`.
+- `POST /campaigns/{campaign_id}/candidates/{candidate_id}/reassign` — lets the candidate take the assessment **again**: the current attempt is archived (it stays on record) and a fresh invitation goes out. Only once the candidate has started or finished (`409` before that). The next result carries `attempt: 2`.
 
 ## List and get campaigns
 

@@ -14,13 +14,13 @@ Do the steps in this order. Each one returns an id that the next one needs.
     The container your roles run under, and whether Record emails the candidates. Create it once and reuse it. You get `workflow_id`.
   </Step>
   <Step title="Job mandate and questions">
-    The role and its assessment: difficulty, which question types, how many, marks, pass mark and duration. Then have Record write the questions, or supply your own. Needs `workflow_id`, you get `mandate_id`.
+    The role and its assessment: difficulty, which question types, how many, marks, pass mark and duration. Record starts writing the questions as soon as you post it, or you can supply your own. Needs `workflow_id`, you get `mandate_id`.
   </Step>
   <Step title="Campaign">
     The people: name and email of each candidate. Record emails them. Needs `mandate_id` with `ready` questions, you get `campaign_id`.
   </Step>
   <Step title="Results">
-    Score and verdict for each candidate, sent to your webhook as soon as they finish. You get `candidate_id`.
+    Score and verdict for each candidate. Poll the campaign's results and read `is_final`. You get `candidate_id`.
   </Step>
 </Steps>
 
@@ -28,10 +28,10 @@ Do the steps in this order. Each one returns an id that the next one needs.
 
 1. [`POST /workflows`](/white-collar-api/guides/workflows#create-a-workflow) → save `workflow_id`
 2. [`POST /mandates`](/white-collar-api/guides/job-mandates#create-a-job-mandate) → save `mandate_id`
-3. [`POST /mandates/{mandate_id}/questions/generate`](/white-collar-api/guides/job-mandates#have-record-write-the-questions) → `questions.status` becomes `ready`
+3. [`GET /mandates/{mandate_id}/questions`](/white-collar-api/guides/job-mandates#have-record-write-the-questions) → wait until `status` is `ready`; Record started writing them when you posted the mandate
 4. [`POST /campaigns`](/white-collar-api/guides/campaigns#create-a-campaign) → save `campaign_id`; invitations go out in the background
 5. [`GET /campaigns/{campaign_id}`](/white-collar-api/guides/campaigns#list-and-get-campaigns) → watch it go from `sending` to `sent`
-6. [`POST /webhooks/endpoints`](/white-collar-api/guides/webhooks#create-an-endpoint) → results are sent to you, signed; answer 2xx to confirm. No public URL? Pull them with [`POST /events/pull`](/white-collar-api/guides/webhooks#pull-and-confirm-events)
+6. [`GET /campaigns/{campaign_id}/results?updated_since=…`](/white-collar-api/guides/results#poll-for-results) → the results that changed since your last poll; `is_final` says when a result is settled
 7. [`GET /campaigns/{campaign_id}/candidates`](/white-collar-api/guides/results#list-the-candidates-of-a-campaign) → catch up or check: status, score and verdict
 8. [`GET /analytics/mandates/{mandate_id}`](/white-collar-api/guides/results#analytics) → invited, completed, hired, rejected, average score
 
@@ -66,8 +66,8 @@ A candidate gets an email with a link, takes the assessment in the time you set,
   <Card title="Authentication" icon="key" href="/white-collar-api/authentication">
     API keys, scopes and request signing.
   </Card>
-  <Card title="Webhooks" icon="bell" href="/white-collar-api/guides/webhooks">
-    Receive each result as soon as the candidate finishes.
+  <Card title="Results" icon="square-poll-vertical" href="/white-collar-api/guides/results">
+    Poll for each result and know when it is final.
   </Card>
   <Card title="API reference" icon="code" href="/white-collar-api/api-reference/introduction">
     Every endpoint with its request and response schema.

@@ -1,13 +1,13 @@
 # Record White Collar API docs
 
-Mintlify pages for the Record White Collar API (`/api/v1/partner/white-collar` in `unified-playground-backend`; code in `src/white-collar/partner-api`). It is a separate API from the Blue Collar API (`../blue-collar-api`): its own base path, scopes (`wc_*`), objects and webhooks. Not to be confused with `../whitecollar`, which documents the older assessment API.
+Mintlify pages for the Record White Collar API (`/api/v1/partner/white-collar` in `unified-playground-backend`; code in `src/white-collar/partner-api`). It is a separate API from the Blue Collar API (`../blue-collar-api`): its own base path, scopes (`wc_*`) and objects. Not to be confused with `../whitecollar`, which documents the older assessment API.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `index.mdx`, `quickstart.mdx`, `authentication.mdx` | Get started |
-| `guides/` | Workflows, job mandates and questions, campaigns, results and analytics, webhooks and events |
+| `guides/` | Workflows, job mandates and questions, campaigns, results and analytics |
 | `reference/` | Requests and responses, errors, limits, statuses |
 | `api-reference/openapi.json` | Generated. Do not edit by hand |
 | `scripts/` | Builds `openapi.json` from the backend's spec |

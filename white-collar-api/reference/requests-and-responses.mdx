@@ -25,12 +25,11 @@ Every list is paged. Send `limit` and, for the next page, `cursor` set to the `n
 | Object | Looks like |
 |---|---|
 | Workflow | `WF_WC_…` |
-| Job mandate | `wcm_` and 16 hex characters |
+| Job mandate | `W_JM_…` (older ones: `wcm_` and 16 hex characters) |
 | Campaign | `asmnt_…` |
 | Candidate | A UUID |
-| Event, endpoint, delivery | `evt_…`, `we_…`, `dlv_…` |
 
-You can attach your own id to a workflow, job mandate, campaign or candidate (`external_id`). It comes back on every answer and event so you can match records without a lookup.
+You can attach your own id to a workflow, job mandate, campaign or candidate (`external_id`). It comes back on every answer so you can match records without a lookup.
 
 ## What you can read and change
 

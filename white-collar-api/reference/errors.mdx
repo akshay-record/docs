@@ -32,7 +32,7 @@ Quote `request_id` (also the `x-request-id` header) to Record support.
 | 409 | `IDEMPOTENCY_IN_PROGRESS` | Wait for `Retry-After`, then retry with the same key. |
 | 413 | `PAYLOAD_TOO_LARGE` | Bodies are limited to 256 KB. |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Send `application/json`. |
-| 422 | `LIMIT_EXCEEDED` | A business limit, such as 2000 candidates in a campaign or 5 webhook endpoints. |
+| 422 | `LIMIT_EXCEEDED` | A business limit, such as 2000 candidates in a campaign. |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | That key was used for a different request. Use a new one. |
 | 429 | `RATE_LIMITED`, `COOLDOWN`, `DAILY_CAP` | Wait `Retry-After` seconds. |
 | 500 | `SERVER_ERROR` | Retry with backoff and the same `Idempotency-Key`. A `502` from question generation means the questions could not be written: nothing changed. |

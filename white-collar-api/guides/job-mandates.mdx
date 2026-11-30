@@ -9,7 +9,7 @@ A job mandate is one role. It holds the job details, the assessment settings (di
 
 | Field | Meaning |
 |---|---|
-| `mandate_id` | Record's id, `wcm_…`. |
+| `mandate_id` | Record's id, `W_JM_…` (older ones `wcm_…`). |
 | `workflow_id` | The workflow it runs under. |
 | `external_id` | Your own job id. Unique among your mandates. |
 | `job_title`, `company`, `experience`, `job_description`, `skills` | The job. The questions are written from these and the assessment settings. |
@@ -61,7 +61,7 @@ Returns the `id` values `assessment.question_types[].id` takes — `mcq`, `true-
 {
   "success": true,
   "data": {
-    "mandate_id": "wcm_0123456789abcdef",
+    "mandate_id": "W_JM_260101120000000ABCDEFGHIJKLMN",
     "workflow_id": "WF_WC_261029141523878IEIL336Z36ZO7E",
     "external_id": "JOB-1042",
     "job_title": "Senior Backend Engineer",
@@ -90,7 +90,7 @@ Rules the API checks:
 
 - `total_marks` is optional. It defaults to the sum of the enabled question types; if you send it, it must equal that sum (`400` otherwise).
 - `pass_mark` cannot be higher than the total marks.
-- `skills`: up to 20. `job_description`: up to 5000 characters. `question_types`: each type at most once, at least one enabled.
+- `skills`: at most 3, as free text. `job_description`: up to 5000 characters. `question_types`: each type at most once, at least one enabled. A workflow made in the playground may run only knowledge questions or only coding; a type it does not run is refused with `400`. Workflows made through the API run all of them.
 - The workflow must be a white-collar, recruiter-led workflow of yours and not archived (`404` / `409`).
 
 ## Read and change
@@ -118,7 +118,9 @@ A campaign can be created once the job's questions are `ready`. You have two way
 
 `POST /mandates/{mandate_id}/questions/generate` · scope `wc_mandates:write` · `Idempotency-Key` required
 
-Record's AI writes the assessment from the job details and the assessment settings, replacing any questions the job had. The call waits for the questions and **can take up to a minute**: if it times out, send the same call again with the same `Idempotency-Key`. A `502` means the questions could not be written; nothing changed, so try again.
+Record starts writing the questions **as soon as you post a mandate**, so you do not need this call for a new job: read `GET /mandates/{mandate_id}/questions` until `status` is `ready`. Send `generate_questions: false` when you post the mandate if you will supply your own. While questions are being written, saving questions, generating again or changing the job answers `409`; retry after a few seconds.
+
+Use this call to write them again, for example after a change marked them `outdated` or if they never became `ready`. Record's AI writes the assessment from the job details and the assessment settings, replacing any questions the job had. The call waits for the questions and **can take up to a minute**: if it times out, send the same call again with the same `Idempotency-Key`. A `502` means the questions could not be written; nothing changed, so try again.
 
 ### Supply your own questions
 
@@ -157,7 +159,7 @@ The questions a campaign created now would be sent with, **including correct ans
 {
   "success": true,
   "data": {
-    "mandate_id": "wcm_0123456789abcdef",
+    "mandate_id": "W_JM_260101120000000ABCDEFGHIJKLMN",
     "status": "ready",
     "generated_at": "2026-10-29T08:50:00.000Z",
     "count": 3,

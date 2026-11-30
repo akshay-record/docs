@@ -44,18 +44,22 @@ Use a **TEST** key. Copy the [signing helper](/white-collar-api/authentication#s
         duration_minutes: 60,
       },
     })).json()).data;
-    // mandate.mandate_id  →  "wcm_…";  total_marks is worked out for you (100)
+    // mandate.mandate_id  →  "W_JM_…";  total_marks is worked out for you (100)
     ```
   </Step>
 
-  <Step title="Have Record write the questions">
+  <Step title="Wait for the questions">
+    Record starts writing them as soon as the mandate is posted. Ask until they are ready, usually within a minute.
     ```javascript
-    const questions = (await (await call(
-      "POST", `/api/v1/partner/white-collar/mandates/${mandate.mandate_id}/questions/generate`,
-    )).json()).data;
-    // questions.status === "ready"
+    let questions;
+    do {
+      await new Promise((resolve) => setTimeout(resolve, 10_000));
+      questions = (await (await call(
+        "GET", `/api/v1/partner/white-collar/mandates/${mandate.mandate_id}/questions`,
+      )).json()).data;
+    } while (questions.status !== "ready");
     ```
-    This waits for the questions and can take up to a minute. If it times out, send the same call again with the same `Idempotency-Key`.
+    If they are still not ready after a few minutes, send `POST /mandates/{mandate_id}/questions/generate`.
   </Step>
 
   <Step title="Invite candidates">
@@ -81,7 +85,7 @@ Use a **TEST** key. Copy the [signing helper](/white-collar-api/authentication#s
     )).json()).data;
     // each item: status, score, total_marks, verdict ("hire" | "reject" | null)
     ```
-    Better than polling: [add a webhook](/white-collar-api/guides/webhooks) and Record sends you each result.
+    To receive full results, [poll the campaign's results](/white-collar-api/guides/results#poll-for-results) with `updated_since`.
   </Step>
 </Steps>
 

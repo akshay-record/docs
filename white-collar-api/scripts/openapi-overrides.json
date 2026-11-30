@@ -65,7 +65,7 @@
   },
   "createWcMandate": {
     "title": "Create a job mandate under one of your workflows",
-    "description": "A job mandate is one role: its details and the assessment candidates sit (difficulty, which question types, how many, marks, pass mark, duration). It starts with no questions: write them with `POST /mandates/{mandate_id}/questions/generate` (Record's AI writes them from the job) or supply your own with `PUT /mandates/{mandate_id}/questions`. A campaign can be created once the questions are `ready`. The workflow must be a white-collar, recruiter-led one of your organisation.",
+    "description": "A job mandate is one role: its details and the assessment candidates sit (difficulty, which question types, how many, marks, pass mark, duration). Record's AI starts writing the questions as soon as it is posted: read `GET /mandates/{mandate_id}/questions` until they are `ready`, then create campaigns. Send `generate_questions: false` to supply your own with `PUT /mandates/{mandate_id}/questions` instead. The workflow must be a white-collar, recruiter-led one of your organisation.",
     "errors": [
       [
         404,
@@ -369,7 +369,7 @@
   },
   "getWcCandidateResult": {
     "title": "A candidate's full result",
-    "description": "Status, score, verdict and feedback, the attempt's start and end, and which attempt this is. It is the very record the `assessment.result` event delivers, so a webhook and this call always agree.",
+    "description": "Status, score, verdict and feedback, the attempt's start and end, and which attempt this is: the same record the campaign's results list. `is_final` says whether it can still change.",
     "errors": [
       [
         404,
@@ -380,7 +380,7 @@
   },
   "getWcCandidateRecording": {
     "title": "A link to the candidate's screen and camera recording",
-    "description": "A fresh private link to the video of the candidate's latest attempt: their screen with the camera on it. The link works for 15 minutes (`expires_at`), so do not store it: call this again when you need to watch. `url` is null until `status` is `ready`, a little after the candidate submits; the result's `recording_status` and an `assessment.result` event with a higher `version` tell you when. Needs `wc_recordings:read`.",
+    "description": "A fresh private link to the video of the candidate's latest attempt: their screen with the camera on it. The link works for 15 minutes (`expires_at`), so do not store it: call this again when you need to watch. `url` is null until `status` is `ready`, a little after the candidate submits; the result's `recording_status` and `updated_at` change then, so your next poll shows it. Needs `wc_recordings:read`.",
     "errors": [
       [
         404,
@@ -421,125 +421,6 @@
     "description": "The `id` values `assessment.question_types[].id` takes when you create or change a job mandate.",
     "errors": []
   },
-  "pullWcEvents": {
-    "title": "Pull your result events and confirm the last ones",
-    "description": "The same `assessment.result` events the webhook sends, for pulling, in one call: send the `ack` ids of the events you processed from the previous call, and get the next page back. With the default `status=unacked` you get every event you have not acknowledged, oldest first, so one you missed or failed to process comes again. Loop: process the page, pass its ids as `ack` of the next call, repeat. A call whose response is lost loses nothing: its events were not acknowledged yet and come again. Acknowledging is safe to repeat (ids already acknowledged, or unknown, are accepted) and also closes a webhook delivery still waiting for them. `status=all` (with `from`) replays history; events are kept 30 days. `after` is only a paging shortcut: rely on `unacked`. An event is written once a candidate's attempt has ended (completed, timed out, disqualified, or the invitation failed) and its result is final: the score, the written feedback and the recording status are in, normally shortly after the submit and at the latest 10 minutes after the attempt ended.",
-    "errors": []
-  },
-  "getWcEvent": {
-    "title": "One event",
-    "description": "",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ]
-    ]
-  },
-  "createWcWebhookEndpoint": {
-    "title": "Add a webhook endpoint",
-    "description": "Record sends every white-collar result event (`assessment.result`) to this URL and retries until you answer 2xx (about 52 hours, then the delivery is kept as dead and can be replayed). Each request is signed with your API secret key (VFN_SK_...), so there is no extra secret to keep. Registering a URL you already have returns that endpoint (`existing: true`), never a second one. At most 5 endpoints. `backfill_from` also sends results from the past 30 days; leave it out to receive only new ones.",
-    "errors": [
-      [
-        422,
-        "LIMIT_EXCEEDED",
-        "you already have 5 endpoints."
-      ],
-      [
-        400,
-        "VALIDATION_FAILED",
-        "the URL is not a public `https://` address on port 443."
-      ]
-    ]
-  },
-  "listWcWebhookEndpoints": {
-    "title": "Your webhook endpoints",
-    "description": "",
-    "errors": []
-  },
-  "getWcWebhookEndpoint": {
-    "title": "One webhook endpoint",
-    "description": "",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ]
-    ]
-  },
-  "updateWcWebhookEndpoint": {
-    "title": "Change, pause or resume an endpoint",
-    "description": "Send only what changes. `status: paused` holds deliveries (nothing is lost); `status: active` resumes them, oldest first.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "another of your endpoints already uses this URL."
-      ]
-    ]
-  },
-  "deleteWcWebhookEndpoint": {
-    "title": "Delete an endpoint",
-    "description": "Deliveries still waiting for it stop. The events stay in the feed (`POST /events/pull`) for 30 days.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ]
-    ]
-  },
-  "testWcWebhookEndpoint": {
-    "title": "Send a test event",
-    "description": "Sends a signed `webhook.test` event now and reports what your server answered. It is not stored and not retried.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ]
-    ]
-  },
-  "backfillWcWebhookEndpoint": {
-    "title": "Send past results to an endpoint",
-    "description": "Queues the events of the past 30 days at most, from `from`, as normal deliveries. Safe to repeat: an event already delivered is not sent twice.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ]
-    ]
-  },
-  "listWcWebhookDeliveries": {
-    "title": "Delivery log of an endpoint",
-    "description": "Every send to this endpoint with its outcome, newest first: attempts, last HTTP status or error, when the next retry is due. Kept 30 days.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ]
-    ]
-  },
-  "retryWcWebhookDelivery": {
-    "title": "Send one delivery again now",
-    "description": "Works on dead, waiting or already delivered ones. Its attempts count from zero again.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ]
-    ]
-  },
   "getWcCredits": {
     "title": "Your available credits",
     "description": "The credits your organisation can spend on white-collar assessments, for the mode of your key: a test key reads the test credits, a live key the live credits. The two are separate balances at the same prices. `wallet` is null, with `wallet_configured` false, when there is no balance for this mode (for example test credits that were never set up). `prices` is what one candidate costs per kind of question. Credits are used when an invitation is sent and are added only by Record. Needs `wc_credits:read`.",
@@ -553,6 +434,22 @@
         400,
         "VALIDATION_FAILED",
         "`from` is after `to`, or a filter or the cursor is not valid."
+      ]
+    ]
+  },
+  "listWcCampaignResults": {
+    "title": "Results of a campaign",
+    "description": "One full result record per candidate. This is how you receive results: poll with `updated_since` and read `is_final`, which says whether a result can still change.",
+    "errors": [
+      [
+        400,
+        "VALIDATION_FAILED",
+        "`updated_since` is not an ISO 8601 time, or `status` is not one of the candidate statuses."
+      ],
+      [
+        404,
+        "NOT_FOUND",
+        "no such object for this key's organisation, project and mode."
       ]
     ]
   }
