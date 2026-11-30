@@ -1,0 +1,58 @@
+---
+title: "Skills"
+description: "Find the skills a job mandate takes. They come from Record's skill library, as in the playground."
+---
+
+A job mandate takes up to 3 skills, each sent as a `skill_id` from the skill library. Free text is not accepted. All skill calls need `wc_mandates:read` or `wc_mandates:write`.
+
+## Find a skill
+
+| You have | Call |
+|---|---|
+| A few letters, for a picker | `GET /skills/search?q=postgres` |
+| A job title and description | `POST /skills/suggest` |
+| The skill words your system already holds | `POST /skills/match` |
+| Nothing yet: browse | `GET /skills/domains`, then `/skills/domains/{domain_id}/sub-domains`, then `/skills/sub-domains/{sub_domain_id}/skills` |
+| Stored ids to re-check | `GET /skills/{skill_id}` or `POST /skills/lookup` |
+
+```json Response of GET /skills/search?q=postgres (one item shown)
+{
+  "success": true,
+  "data": {
+    "query": "postgres",
+    "count": 1,
+    "items": [
+      {
+        "skill_id": "sk_27371",
+        "name": "PostgreSQL",
+        "sub_domain": { "id": "…", "name": "…" },
+        "domain": { "id": "…", "name": "…" },
+        "collar": "white",
+        "coding": true
+      }
+    ]
+  }
+}
+```
+
+White-collar skills are ranked first; send `collar` to rank another first.
+
+## Suggest from a job
+
+`POST /skills/suggest` with `title` and, optionally, `description`. Record's AI picks up to 5 skills of the library, best first. Show them to the recruiter and send the ones they keep (at most 3). If the AI cannot answer, `source` is `keyword` and the items are skills named in your text.
+
+## Match your own words
+
+`POST /skills/match` takes 1 to 20 texts. Each comes back with up to 3 matches and a `suggestion`: `auto` (safe to use), `confirm` (ask the recruiter) or `none`.
+
+## Coding questions
+
+If the assessment has coding questions, at least one skill must have `coding: true`; otherwise the mandate is refused with `400`.
+
+## On a job mandate
+
+```json
+"skills": [{ "skill_id": "sk_29218" }, { "skill_id": "sk_27371" }]
+```
+
+Reading a mandate returns each skill's `skill_id` and `name`. A mandate edited in the playground can hold a name that is not in the library; its `skill_id` is `null`.

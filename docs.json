@@ -503,6 +503,7 @@
             "group": "Integration",
             "pages": [
               "white-collar-api/guides/workflows",
+              "white-collar-api/guides/skills",
               "white-collar-api/guides/job-mandates",
               "white-collar-api/guides/campaigns",
               "white-collar-api/guides/credits",
@@ -538,6 +539,20 @@
               "GET /workflows/{workflow_id}",
               "PATCH /workflows/{workflow_id}",
               "DELETE /workflows/{workflow_id}"
+            ]
+          },
+          {
+            "group": "Skills",
+            "openapi": "white-collar-api/api-reference/openapi.json",
+            "pages": [
+              "GET /skills/search",
+              "POST /skills/suggest",
+              "POST /skills/match",
+              "GET /skills/domains",
+              "GET /skills/domains/{domain_id}/sub-domains",
+              "GET /skills/sub-domains/{sub_domain_id}/skills",
+              "GET /skills/{skill_id}",
+              "POST /skills/lookup"
             ]
           },
           {

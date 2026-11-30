@@ -14,7 +14,7 @@ Do the steps in this order. Each one returns an id that the next one needs.
     The container your roles run under, and whether Record emails the candidates. Create it once and reuse it. You get `workflow_id`.
   </Step>
   <Step title="Job mandate and questions">
-    The role and its assessment: difficulty, which question types, how many, marks, pass mark and duration. Record starts writing the questions as soon as you post it, or you can supply your own. Needs `workflow_id`, you get `mandate_id`.
+    The role and its assessment: difficulty, which question types, how many, marks, pass mark and duration. Its skills (up to 3) come from the [skill library](/white-collar-api/guides/skills). Record starts writing the questions as soon as you post it, or you can supply your own. Needs `workflow_id`, you get `mandate_id`.
   </Step>
   <Step title="Campaign">
     The people: name and email of each candidate. Record emails them. Needs `mandate_id` with `ready` questions, you get `campaign_id`.

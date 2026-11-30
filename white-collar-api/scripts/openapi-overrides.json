@@ -452,5 +452,74 @@
         "no such object for this key's organisation, project and mode."
       ]
     ]
+  },
+  "searchWcSkills": {
+    "title": "Search skills",
+    "description": "Typeahead over the skill library: up to 20 results, white-collar first. `coding` says whether the skill counts for coding questions.",
+    "errors": [
+      [
+        429,
+        "DAILY_CAP",
+        "too many different skills today; wait `Retry-After`."
+      ]
+    ]
+  },
+  "listWcSkillDomains": {
+    "title": "Skill domains",
+    "description": "The primary domains of the library, for a browse tree.",
+    "errors": []
+  },
+  "listWcSkillSubDomains": {
+    "title": "Skill sub-domains",
+    "description": "The sub-domains of one domain.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such domain."
+      ]
+    ]
+  },
+  "browseWcSubDomainSkills": {
+    "title": "Skills in a sub-domain",
+    "description": "50 per page, 700 in all.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such sub-domain."
+      ],
+      [
+        429,
+        "DAILY_CAP",
+        "too many different skills today; wait `Retry-After`."
+      ]
+    ]
+  },
+  "getWcSkill": {
+    "title": "One skill",
+    "description": "One skill of the library by its id.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "no such skill."
+      ]
+    ]
+  },
+  "lookupWcSkills": {
+    "title": "Re-check stored skills",
+    "description": "1 to 50 ids; each comes back `active` or `not_found`.",
+    "errors": []
+  },
+  "matchWcSkills": {
+    "title": "Match your own words",
+    "description": "Maps free text to library skills, with a confidence and a suggestion: `auto`, `confirm` or `none`.",
+    "errors": []
+  },
+  "suggestWcSkills": {
+    "title": "Suggest skills for a job",
+    "description": "Record's AI picks up to 5 library skills from the job title and description. A job mandate takes at most 3.",
+    "errors": []
   }
 }

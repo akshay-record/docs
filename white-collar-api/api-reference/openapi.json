@@ -17,6 +17,10 @@
       "description": "Lookups for filling in a job mandate"
     },
     {
+      "name": "Skills",
+      "description": "The skill library a job mandate takes its skills from: search, browse, match and suggest"
+    },
+    {
       "name": "Workflows",
       "description": "Your organisation's white-collar workflows (read, change and archive any of them, made in the playground or through the API)"
     },
@@ -46,6 +50,1342 @@
     }
   ],
   "paths": {
+    "/skills/search": {
+      "get": {
+        "operationId": "searchWcSkills",
+        "tags": [
+          "Skills"
+        ],
+        "summary": "Search skills",
+        "description": "Typeahead over the skill library: up to 20 results, white-collar first. `coding` says whether the skill counts for coding questions.\n\n**Scope:** `wc_mandates:read` or `wc_mandates:write`",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "2 to 60 characters; matches the start of words, tolerates small typos",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 60
+            }
+          },
+          {
+            "name": "collar",
+            "in": "query",
+            "required": false,
+            "description": "Ranks this collar first (default white); does not hide the others",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "blue",
+                "grey",
+                "white"
+              ]
+            }
+          },
+          {
+            "name": "domain_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]{3,200}$"
+            }
+          },
+          {
+            "name": "sub_domain_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]{3,200}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 20, default 10",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching skills",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "query": {
+                          "type": "string"
+                        },
+                        "count": {
+                          "type": "integer"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "skill_id": {
+                                "type": "string",
+                                "description": "Send this on a job mandate"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "sub_domain": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "domain": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "collar": {
+                                "type": "string",
+                                "enum": [
+                                  "blue",
+                                  "grey",
+                                  "white"
+                                ]
+                              },
+                              "coding": {
+                                "type": "boolean",
+                                "description": "A job mandate with coding questions needs at least one skill where this is true"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`DAILY_CAP`: too many different skills today; wait `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall GET \"/api/v1/partner/white-collar/skills/search\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"GET\", \"/api/v1/partner/white-collar/skills/search\");\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"GET\", \"/api/v1/partner/white-collar/skills/search\")\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
+    "/skills/domains": {
+      "get": {
+        "operationId": "listWcSkillDomains",
+        "tags": [
+          "Skills"
+        ],
+        "summary": "Skill domains",
+        "description": "The primary domains of the library, for a browse tree.\n\n**Scope:** `wc_mandates:read` or `wc_mandates:write`",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All primary domains, in one page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "sub_domain_count": {
+                                "type": "integer"
+                              },
+                              "skill_count": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        },
+                        "count": {
+                          "type": "integer",
+                          "description": "How many items this page holds"
+                        },
+                        "total": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "How many items match your filters across all pages. null when that cannot be counted cheaply: a filter worked out per item (status, progress) on a list that is large"
+                        },
+                        "next_cursor": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Pass as `cursor` for the next page; null on the last page"
+                        },
+                        "has_more": {
+                          "type": "boolean",
+                          "description": "true while there is a next page (with a status or progress filter that page can still come back empty)"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall GET \"/api/v1/partner/white-collar/skills/domains\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"GET\", \"/api/v1/partner/white-collar/skills/domains\");\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"GET\", \"/api/v1/partner/white-collar/skills/domains\")\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
+    "/skills/domains/{domain_id}/sub-domains": {
+      "get": {
+        "operationId": "listWcSkillSubDomains",
+        "tags": [
+          "Skills"
+        ],
+        "summary": "Skill sub-domains",
+        "description": "The sub-domains of one domain.\n\n**Scope:** `wc_mandates:read` or `wc_mandates:write`",
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]{3,200}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The domain's sub-domains, in one page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "skill_count": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        },
+                        "count": {
+                          "type": "integer",
+                          "description": "How many items this page holds"
+                        },
+                        "total": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "How many items match your filters across all pages. null when that cannot be counted cheaply: a filter worked out per item (status, progress) on a list that is large"
+                        },
+                        "next_cursor": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Pass as `cursor` for the next page; null on the last page"
+                        },
+                        "has_more": {
+                          "type": "boolean",
+                          "description": "true while there is a next page (with a status or progress filter that page can still come back empty)"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND`: no such domain.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall GET \"/api/v1/partner/white-collar/skills/domains/{domain_id}/sub-domains\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"GET\", \"/api/v1/partner/white-collar/skills/domains/{domain_id}/sub-domains\");\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"GET\", \"/api/v1/partner/white-collar/skills/domains/{domain_id}/sub-domains\")\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
+    "/skills/sub-domains/{sub_domain_id}/skills": {
+      "get": {
+        "operationId": "browseWcSubDomainSkills",
+        "tags": [
+          "Skills"
+        ],
+        "summary": "Skills in a sub-domain",
+        "description": "50 per page, 700 in all.\n\n**Scope:** `wc_mandates:read` or `wc_mandates:write`",
+        "parameters": [
+          {
+            "name": "sub_domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]{3,200}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 50, default 50",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The next_cursor of the previous page",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "collar",
+            "in": "query",
+            "required": false,
+            "description": "Ranks this collar first (default white); does not hide the others",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "blue",
+                "grey",
+                "white"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of skills",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "skill_id": {
+                                "type": "string",
+                                "description": "Send this on a job mandate"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "sub_domain": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "domain": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "collar": {
+                                "type": "string",
+                                "enum": [
+                                  "blue",
+                                  "grey",
+                                  "white"
+                                ]
+                              },
+                              "coding": {
+                                "type": "boolean",
+                                "description": "A job mandate with coding questions needs at least one skill where this is true"
+                              }
+                            }
+                          }
+                        },
+                        "count": {
+                          "type": "integer",
+                          "description": "How many items this page holds"
+                        },
+                        "total": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "How many items match your filters across all pages. null when that cannot be counted cheaply: a filter worked out per item (status, progress) on a list that is large"
+                        },
+                        "next_cursor": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Pass as `cursor` for the next page; null on the last page"
+                        },
+                        "has_more": {
+                          "type": "boolean",
+                          "description": "true while there is a next page (with a status or progress filter that page can still come back empty)"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND`: no such sub-domain.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`DAILY_CAP`: too many different skills today; wait `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall GET \"/api/v1/partner/white-collar/skills/sub-domains/{sub_domain_id}/skills\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"GET\", \"/api/v1/partner/white-collar/skills/sub-domains/{sub_domain_id}/skills\");\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"GET\", \"/api/v1/partner/white-collar/skills/sub-domains/{sub_domain_id}/skills\")\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
+    "/skills/lookup": {
+      "post": {
+        "operationId": "lookupWcSkills",
+        "tags": [
+          "Skills"
+        ],
+        "summary": "Re-check stored skills",
+        "description": "1 to 50 ids; each comes back `active` or `not_found`.\n\n**Scope:** `wc_mandates:read` or `wc_mandates:write` · **Idempotency-Key:** optional",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "skill_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^sk_\\d{1,9}$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                  }
+                },
+                "required": [
+                  "skill_ids"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "skill_ids": [
+                  "sk_27371",
+                  "sk_29218"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One item per id, in the order sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "skill_id": {
+                                    "type": "string",
+                                    "description": "Send this on a job mandate"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "sub_domain": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "domain": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "collar": {
+                                    "type": "string",
+                                    "enum": [
+                                      "blue",
+                                      "grey",
+                                      "white"
+                                    ]
+                                  },
+                                  "coding": {
+                                    "type": "boolean",
+                                    "description": "A job mandate with coding questions needs at least one skill where this is true"
+                                  },
+                                  "status": {
+                                    "const": "active",
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "skill_id": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "const": "not_found",
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall POST \"/api/v1/partner/white-collar/skills/lookup\" '{\n  \"skill_ids\": [\n    \"sk_27371\",\n    \"sk_29218\"\n  ]\n}'"
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"POST\", \"/api/v1/partner/white-collar/skills/lookup\", {\n  \"skill_ids\": [\n    \"sk_27371\",\n    \"sk_29218\"\n  ]\n});\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"POST\", \"/api/v1/partner/white-collar/skills/lookup\", {\n    \"skill_ids\": [\n        \"sk_27371\",\n        \"sk_29218\"\n    ]\n})\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
+    "/skills/match": {
+      "post": {
+        "operationId": "matchWcSkills",
+        "tags": [
+          "Skills"
+        ],
+        "summary": "Match your own words",
+        "description": "Maps free text to library skills, with a confidence and a suggestion: `auto`, `confirm` or `none`.\n\n**Scope:** `wc_mandates:read` or `wc_mandates:write` · **Idempotency-Key:** optional",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "minItems": 1,
+                    "maxItems": 20
+                  },
+                  "collar": {
+                    "type": "string",
+                    "enum": [
+                      "blue",
+                      "grey",
+                      "white"
+                    ],
+                    "description": "Ranks this collar first (default white); does not hide the others"
+                  },
+                  "top_k": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3,
+                    "default": 3
+                  }
+                },
+                "required": [
+                  "texts"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "texts": [
+                  "node js",
+                  "postgres"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One result per text, in the order sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "suggestion": {
+                                "type": "string",
+                                "enum": [
+                                  "auto",
+                                  "confirm",
+                                  "none"
+                                ]
+                              },
+                              "matches": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "skill": {
+                                      "type": "object",
+                                      "properties": {
+                                        "skill_id": {
+                                          "type": "string",
+                                          "description": "Send this on a job mandate"
+                                        },
+                                        "name": {
+                                          "type": "string"
+                                        },
+                                        "sub_domain": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": "string"
+                                            },
+                                            "name": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "domain": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": "string"
+                                            },
+                                            "name": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "collar": {
+                                          "type": "string",
+                                          "enum": [
+                                            "blue",
+                                            "grey",
+                                            "white"
+                                          ]
+                                        },
+                                        "coding": {
+                                          "type": "boolean",
+                                          "description": "A job mandate with coding questions needs at least one skill where this is true"
+                                        }
+                                      }
+                                    },
+                                    "confidence": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall POST \"/api/v1/partner/white-collar/skills/match\" '{\n  \"texts\": [\n    \"node js\",\n    \"postgres\"\n  ]\n}'"
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"POST\", \"/api/v1/partner/white-collar/skills/match\", {\n  \"texts\": [\n    \"node js\",\n    \"postgres\"\n  ]\n});\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"POST\", \"/api/v1/partner/white-collar/skills/match\", {\n    \"texts\": [\n        \"node js\",\n        \"postgres\"\n    ]\n})\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
+    "/skills/suggest": {
+      "post": {
+        "operationId": "suggestWcSkills",
+        "tags": [
+          "Skills"
+        ],
+        "summary": "Suggest skills for a job",
+        "description": "Record's AI picks up to 5 library skills from the job title and description. A job mandate takes at most 3.\n\n**Scope:** `wc_mandates:read` or `wc_mandates:write` · **Idempotency-Key:** optional",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The job title, for example Backend Engineer"
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "default": "",
+                    "description": "The job description; optional, but it improves the suggestions"
+                  },
+                  "collar": {
+                    "type": "string",
+                    "enum": [
+                      "blue",
+                      "grey",
+                      "white"
+                    ],
+                    "description": "Ranks this collar first (default white); does not hide the others"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "title": "Senior Backend Engineer",
+                "description": "Design and run Node.js services on AWS."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Suggestions, best first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "ai",
+                            "keyword"
+                          ]
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "skill": {
+                                "type": "object",
+                                "properties": {
+                                  "skill_id": {
+                                    "type": "string",
+                                    "description": "Send this on a job mandate"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "sub_domain": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "domain": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "collar": {
+                                    "type": "string",
+                                    "enum": [
+                                      "blue",
+                                      "grey",
+                                      "white"
+                                    ]
+                                  },
+                                  "coding": {
+                                    "type": "boolean",
+                                    "description": "A job mandate with coding questions needs at least one skill where this is true"
+                                  }
+                                }
+                              },
+                              "confidence": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "matched_text": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall POST \"/api/v1/partner/white-collar/skills/suggest\" '{\n  \"title\": \"Senior Backend Engineer\",\n  \"description\": \"Design and run Node.js services on AWS.\"\n}'"
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"POST\", \"/api/v1/partner/white-collar/skills/suggest\", {\n  \"title\": \"Senior Backend Engineer\",\n  \"description\": \"Design and run Node.js services on AWS.\"\n});\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"POST\", \"/api/v1/partner/white-collar/skills/suggest\", {\n    \"title\": \"Senior Backend Engineer\",\n    \"description\": \"Design and run Node.js services on AWS.\"\n})\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
+    "/skills/{skill_id}": {
+      "get": {
+        "operationId": "getWcSkill",
+        "tags": [
+          "Skills"
+        ],
+        "summary": "One skill",
+        "description": "One skill of the library by its id.\n\n**Scope:** `wc_mandates:read` or `wc_mandates:write`",
+        "parameters": [
+          {
+            "name": "skill_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^sk_\\d{1,9}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The skill",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "skill_id": {
+                          "type": "string",
+                          "description": "Send this on a job mandate"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "sub_domain": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "domain": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "collar": {
+                          "type": "string",
+                          "enum": [
+                            "blue",
+                            "grey",
+                            "white"
+                          ]
+                        },
+                        "coding": {
+                          "type": "boolean",
+                          "description": "A job mandate with coding questions needs at least one skill where this is true"
+                        },
+                        "status": {
+                          "const": "active",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND`: no such skill.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall GET \"/api/v1/partner/white-collar/skills/{skill_id}\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"GET\", \"/api/v1/partner/white-collar/skills/{skill_id}\");\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"GET\", \"/api/v1/partner/white-collar/skills/{skill_id}\")\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
     "/workflows": {
       "post": {
         "operationId": "createWcWorkflow",
@@ -1025,12 +2365,20 @@
                   "skills": {
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 100
+                      "type": "object",
+                      "properties": {
+                        "skill_id": {
+                          "type": "string",
+                          "pattern": "^sk_\\d{1,9}$"
+                        }
+                      },
+                      "required": [
+                        "skill_id"
+                      ],
+                      "additionalProperties": false
                     },
                     "maxItems": 3,
-                    "description": "Skills the assessment should cover: at most 3, as in the playground"
+                    "description": "Skills the assessment should cover, from the skill library (GET /skills/search): at most 3, as in the playground"
                   },
                   "assessment": {
                     "type": "object",
@@ -1134,9 +2482,15 @@
                 "experience": "5 to 8 years",
                 "job_description": "Design and run Node.js services on AWS; own reliability of the payments APIs.",
                 "skills": [
-                  "Node.js",
-                  "PostgreSQL",
-                  "System design"
+                  {
+                    "skill_id": "sk_29218"
+                  },
+                  {
+                    "skill_id": "sk_27371"
+                  },
+                  {
+                    "skill_id": "sk_33123"
+                  }
                 ],
                 "assessment": {
                   "difficulty": "medium",
@@ -1220,7 +2574,23 @@
                         "skills": {
                           "type": "array",
                           "items": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                              "skill_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "null for a skill whose name is not in the library"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
                           }
                         },
                         "assessment": {
@@ -1352,17 +2722,17 @@
           {
             "lang": "bash",
             "label": "cURL",
-            "source": "pcall POST \"/api/v1/partner/white-collar/mandates\" '{\n  \"workflow_id\": \"WF_WC_260101120000000ABCDEFGHIJKLMN\",\n  \"external_id\": \"JOB-1042\",\n  \"job_title\": \"Senior Backend Engineer\",\n  \"company\": \"Acme Technologies\",\n  \"experience\": \"5 to 8 years\",\n  \"job_description\": \"Design and run Node.js services on AWS; own reliability of the payments APIs.\",\n  \"skills\": [\n    \"Node.js\",\n    \"PostgreSQL\",\n    \"System design\"\n  ],\n  \"assessment\": {\n    \"difficulty\": \"medium\",\n    \"question_types\": [\n      {\n        \"id\": \"mcq\",\n        \"count\": 10,\n        \"marks_each\": 5\n      },\n      {\n        \"id\": \"short-answer\",\n        \"count\": 5,\n        \"marks_each\": 4\n      },\n      {\n        \"id\": \"coding\",\n        \"count\": 1,\n        \"marks_each\": 30\n      }\n    ],\n    \"pass_mark\": 60,\n    \"duration_minutes\": 60\n  }\n}'"
+            "source": "pcall POST \"/api/v1/partner/white-collar/mandates\" '{\n  \"workflow_id\": \"WF_WC_260101120000000ABCDEFGHIJKLMN\",\n  \"external_id\": \"JOB-1042\",\n  \"job_title\": \"Senior Backend Engineer\",\n  \"company\": \"Acme Technologies\",\n  \"experience\": \"5 to 8 years\",\n  \"job_description\": \"Design and run Node.js services on AWS; own reliability of the payments APIs.\",\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_29218\"\n    },\n    {\n      \"skill_id\": \"sk_27371\"\n    },\n    {\n      \"skill_id\": \"sk_33123\"\n    }\n  ],\n  \"assessment\": {\n    \"difficulty\": \"medium\",\n    \"question_types\": [\n      {\n        \"id\": \"mcq\",\n        \"count\": 10,\n        \"marks_each\": 5\n      },\n      {\n        \"id\": \"short-answer\",\n        \"count\": 5,\n        \"marks_each\": 4\n      },\n      {\n        \"id\": \"coding\",\n        \"count\": 1,\n        \"marks_each\": 30\n      }\n    ],\n    \"pass_mark\": 60,\n    \"duration_minutes\": 60\n  }\n}'"
           },
           {
             "lang": "javascript",
             "label": "JavaScript",
-            "source": "const res = await call(\"POST\", \"/api/v1/partner/white-collar/mandates\", {\n  \"workflow_id\": \"WF_WC_260101120000000ABCDEFGHIJKLMN\",\n  \"external_id\": \"JOB-1042\",\n  \"job_title\": \"Senior Backend Engineer\",\n  \"company\": \"Acme Technologies\",\n  \"experience\": \"5 to 8 years\",\n  \"job_description\": \"Design and run Node.js services on AWS; own reliability of the payments APIs.\",\n  \"skills\": [\n    \"Node.js\",\n    \"PostgreSQL\",\n    \"System design\"\n  ],\n  \"assessment\": {\n    \"difficulty\": \"medium\",\n    \"question_types\": [\n      {\n        \"id\": \"mcq\",\n        \"count\": 10,\n        \"marks_each\": 5\n      },\n      {\n        \"id\": \"short-answer\",\n        \"count\": 5,\n        \"marks_each\": 4\n      },\n      {\n        \"id\": \"coding\",\n        \"count\": 1,\n        \"marks_each\": 30\n      }\n    ],\n    \"pass_mark\": 60,\n    \"duration_minutes\": 60\n  }\n});\nconst { data } = await res.json();"
+            "source": "const res = await call(\"POST\", \"/api/v1/partner/white-collar/mandates\", {\n  \"workflow_id\": \"WF_WC_260101120000000ABCDEFGHIJKLMN\",\n  \"external_id\": \"JOB-1042\",\n  \"job_title\": \"Senior Backend Engineer\",\n  \"company\": \"Acme Technologies\",\n  \"experience\": \"5 to 8 years\",\n  \"job_description\": \"Design and run Node.js services on AWS; own reliability of the payments APIs.\",\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_29218\"\n    },\n    {\n      \"skill_id\": \"sk_27371\"\n    },\n    {\n      \"skill_id\": \"sk_33123\"\n    }\n  ],\n  \"assessment\": {\n    \"difficulty\": \"medium\",\n    \"question_types\": [\n      {\n        \"id\": \"mcq\",\n        \"count\": 10,\n        \"marks_each\": 5\n      },\n      {\n        \"id\": \"short-answer\",\n        \"count\": 5,\n        \"marks_each\": 4\n      },\n      {\n        \"id\": \"coding\",\n        \"count\": 1,\n        \"marks_each\": 30\n      }\n    ],\n    \"pass_mark\": 60,\n    \"duration_minutes\": 60\n  }\n});\nconst { data } = await res.json();"
           },
           {
             "lang": "python",
             "label": "Python",
-            "source": "res = call(\"POST\", \"/api/v1/partner/white-collar/mandates\", {\n    \"workflow_id\": \"WF_WC_260101120000000ABCDEFGHIJKLMN\",\n    \"external_id\": \"JOB-1042\",\n    \"job_title\": \"Senior Backend Engineer\",\n    \"company\": \"Acme Technologies\",\n    \"experience\": \"5 to 8 years\",\n    \"job_description\": \"Design and run Node.js services on AWS; own reliability of the payments APIs.\",\n    \"skills\": [\n        \"Node.js\",\n        \"PostgreSQL\",\n        \"System design\"\n    ],\n    \"assessment\": {\n        \"difficulty\": \"medium\",\n        \"question_types\": [\n            {\n                \"id\": \"mcq\",\n                \"count\": 10,\n                \"marks_each\": 5\n            },\n            {\n                \"id\": \"short-answer\",\n                \"count\": 5,\n                \"marks_each\": 4\n            },\n            {\n                \"id\": \"coding\",\n                \"count\": 1,\n                \"marks_each\": 30\n            }\n        ],\n        \"pass_mark\": 60,\n        \"duration_minutes\": 60\n    }\n})\ndata = res.json()[\"data\"]"
+            "source": "res = call(\"POST\", \"/api/v1/partner/white-collar/mandates\", {\n    \"workflow_id\": \"WF_WC_260101120000000ABCDEFGHIJKLMN\",\n    \"external_id\": \"JOB-1042\",\n    \"job_title\": \"Senior Backend Engineer\",\n    \"company\": \"Acme Technologies\",\n    \"experience\": \"5 to 8 years\",\n    \"job_description\": \"Design and run Node.js services on AWS; own reliability of the payments APIs.\",\n    \"skills\": [\n        {\n            \"skill_id\": \"sk_29218\"\n        },\n        {\n            \"skill_id\": \"sk_27371\"\n        },\n        {\n            \"skill_id\": \"sk_33123\"\n        }\n    ],\n    \"assessment\": {\n        \"difficulty\": \"medium\",\n        \"question_types\": [\n            {\n                \"id\": \"mcq\",\n                \"count\": 10,\n                \"marks_each\": 5\n            },\n            {\n                \"id\": \"short-answer\",\n                \"count\": 5,\n                \"marks_each\": 4\n            },\n            {\n                \"id\": \"coding\",\n                \"count\": 1,\n                \"marks_each\": 30\n            }\n        ],\n        \"pass_mark\": 60,\n        \"duration_minutes\": 60\n    }\n})\ndata = res.json()[\"data\"]"
           }
         ],
         "x-mint": {
@@ -1496,7 +2866,23 @@
                               "skills": {
                                 "type": "array",
                                 "items": {
-                                  "type": "string"
+                                  "type": "object",
+                                  "properties": {
+                                    "skill_id": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "null for a skill whose name is not in the library"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  }
                                 }
                               },
                               "assessment": {
@@ -1736,7 +3122,23 @@
                         "skills": {
                           "type": "array",
                           "items": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                              "skill_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "null for a skill whose name is not in the library"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
                           }
                         },
                         "assessment": {
@@ -1941,12 +3343,20 @@
                   "skills": {
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 100
+                      "type": "object",
+                      "properties": {
+                        "skill_id": {
+                          "type": "string",
+                          "pattern": "^sk_\\d{1,9}$"
+                        }
+                      },
+                      "required": [
+                        "skill_id"
+                      ],
+                      "additionalProperties": false
                     },
                     "maxItems": 3,
-                    "description": "Skills the assessment should cover: at most 3, as in the playground"
+                    "description": "Skills the assessment should cover, from the skill library (GET /skills/search): at most 3, as in the playground"
                   },
                   "assessment": {
                     "type": "object",
@@ -2092,7 +3502,23 @@
                         "skills": {
                           "type": "array",
                           "items": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                              "skill_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "null for a skill whose name is not in the library"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
                           }
                         },
                         "assessment": {
@@ -2329,7 +3755,23 @@
                         "skills": {
                           "type": "array",
                           "items": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                              "skill_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "null for a skill whose name is not in the library"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
                           }
                         },
                         "assessment": {
@@ -2556,7 +3998,23 @@
                         "skills": {
                           "type": "array",
                           "items": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                              "skill_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "null for a skill whose name is not in the library"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
                           }
                         },
                         "assessment": {
