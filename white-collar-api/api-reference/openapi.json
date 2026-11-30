@@ -22,7 +22,7 @@
     },
     {
       "name": "Workflows",
-      "description": "Your organisation's white-collar workflows (read, change and archive any of them, made in the playground or through the API)"
+      "description": "Your organisation's white-collar workflows (read and change any of them, made in the playground or through the API)"
     },
     {
       "name": "Job mandates",
@@ -837,6 +837,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`DAILY_CAP`: too many different skills today; wait `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1035,6 +1045,16 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`DAILY_CAP`: too many different skills today; wait `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -1354,6 +1374,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "`DAILY_CAP`: too many different skills today; wait `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1430,8 +1460,7 @@
                       "inactive",
                       "draft"
                     ],
-                    "default": "active",
-                    "description": "archived is reached only through DELETE"
+                    "default": "active"
                   },
                   "delivery": {
                     "type": "object",
@@ -1514,8 +1543,7 @@
                           "enum": [
                             "active",
                             "inactive",
-                            "draft",
-                            "archived"
+                            "draft"
                           ]
                         },
                         "delivery": {
@@ -1599,7 +1627,7 @@
           "Workflows"
         ],
         "summary": "Your organisation's white-collar workflows",
-        "description": "Every white-collar workflow your organisation has in this project and mode, made in the Record playground or through this API (`is_external` tells which). You can change and archive any of them, wherever it was made.\n\n**Scope:** `wc_workflows:read` or `wc_workflows:write`",
+        "description": "Every white-collar workflow your organisation has in this project and mode, made in the Record playground or through this API (`is_external` tells which). You can change any of them, wherever it was made.\n\n**Scope:** `wc_workflows:read` or `wc_workflows:write`",
         "parameters": [
           {
             "name": "status",
@@ -1610,23 +1638,8 @@
               "enum": [
                 "active",
                 "inactive",
-                "draft",
-                "archived"
+                "draft"
               ]
-            }
-          },
-          {
-            "name": "include_archived",
-            "in": "query",
-            "required": false,
-            "description": "Archived workflows are left out unless true",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ],
-              "default": "false"
             }
           },
           {
@@ -1708,8 +1721,7 @@
                                 "enum": [
                                   "active",
                                   "inactive",
-                                  "draft",
-                                  "archived"
+                                  "draft"
                                 ]
                               },
                               "delivery": {
@@ -1871,8 +1883,7 @@
                           "enum": [
                             "active",
                             "inactive",
-                            "draft",
-                            "archived"
+                            "draft"
                           ]
                         },
                         "delivery": {
@@ -2066,8 +2077,7 @@
                           "enum": [
                             "active",
                             "inactive",
-                            "draft",
-                            "archived"
+                            "draft"
                           ]
                         },
                         "delivery": {
@@ -2106,7 +2116,7 @@
             }
           },
           "409": {
-            "description": "`CONFLICT`: the workflow is archived, or `external_id` is already used.",
+            "description": "`CONFLICT`: `external_id` is already used.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2137,164 +2147,6 @@
             "lang": "python",
             "label": "Python",
             "source": "res = call(\"PATCH\", \"/api/v1/partner/white-collar/workflows/{workflow_id}\", {\n    \"name\": \"Backend hiring 2026 (H2)\"\n})\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      },
-      "delete": {
-        "operationId": "archiveWcWorkflow",
-        "tags": [
-          "Workflows"
-        ],
-        "summary": "Archive one of your workflows (soft delete)",
-        "description": "The workflow is archived, not erased: past mandates and results keep pointing at it. Refused with 409 WORKFLOW_IN_USE while it has open job mandates. Archiving an archived workflow again changes nothing.\n\n**Scope:** `wc_workflows:write` · **Idempotency-Key:** optional",
-        "parameters": [
-          {
-            "name": "workflow_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^WF_WC_[A-Z0-9]{10,40}$"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 255
-            },
-            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The archived workflow",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "workflow_id": {
-                          "type": "string"
-                        },
-                        "external_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "collar": {
-                          "const": "white",
-                          "type": "string"
-                        },
-                        "integration_type": {
-                          "type": "string",
-                          "enum": [
-                            "candidate-led",
-                            "recruiter-led"
-                          ],
-                          "description": "Workflows made here are recruiter-led: Record invites the candidates"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "active",
-                            "inactive",
-                            "draft",
-                            "archived"
-                          ]
-                        },
-                        "delivery": {
-                          "type": "object",
-                          "properties": {
-                            "email_notification": {
-                              "type": "boolean"
-                            }
-                          }
-                        },
-                        "is_external": {
-                          "type": "boolean",
-                          "description": "true when the workflow was created through this API, false when it was made in the Record playground"
-                        },
-                        "created_at": {
-                          "type": "string"
-                        },
-                        "updated_at": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`NOT_FOUND`: no such object for this key's organisation, project and mode.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`WORKFLOW_IN_USE`: a job mandate under it is still open. Close it first.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall DELETE \"/api/v1/partner/white-collar/workflows/{workflow_id}\""
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"DELETE\", \"/api/v1/partner/white-collar/workflows/{workflow_id}\");\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"DELETE\", \"/api/v1/partner/white-collar/workflows/{workflow_id}\")\ndata = res.json()[\"data\"]"
           }
         ],
         "x-mint": {
@@ -2702,7 +2554,7 @@
             }
           },
           "409": {
-            "description": "`CONFLICT`: the workflow is archived, or `external_id` is already used.",
+            "description": "`CONFLICT`: `external_id` is already used.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9400,7 +9252,6 @@
                   "HTTPS_REQUIRED",
                   "NOT_FOUND",
                   "CONFLICT",
-                  "WORKFLOW_IN_USE",
                   "INSUFFICIENT_CREDITS",
                   "IDEMPOTENCY_KEY_REQUIRED",
                   "IDEMPOTENCY_KEY_REUSED",

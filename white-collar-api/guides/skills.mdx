@@ -37,6 +37,8 @@ A job mandate takes up to 3 skills, each sent as a `skill_id` from the skill lib
 
 White-collar skills are ranked first; send `collar` to rank another first.
 
+A key may receive 15,000 different skills a day (a test key too) through search, browse, one skill, lookup and match together; a skill seen again does not count twice. Past that these calls answer `429 DAILY_CAP` until midnight IST.
+
 ## Suggest from a job
 
 `POST /skills/suggest` with `title` and, optionally, `description`. Record's AI picks up to 5 skills of the library, best first. Show them to the recruiter and send the ones they keep (at most 3). If the AI cannot answer, `source` is `keyword` and the items are skills named in your text.

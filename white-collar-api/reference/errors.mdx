@@ -28,7 +28,6 @@ Quote `request_id` (also the `x-request-id` header) to Record support.
 | 403 | `HTTPS_REQUIRED` | Use `https://`. |
 | 404 | `NOT_FOUND` | No such object for this key's organisation, project and mode. |
 | 409 | `CONFLICT` | The object is in the wrong state: a closed job, questions not `ready`, a paused campaign, an `external_id` already used. Read it and retry. |
-| 409 | `WORKFLOW_IN_USE` | Close the open job mandates first. |
 | 409 | `IDEMPOTENCY_IN_PROGRESS` | Wait for `Retry-After`, then retry with the same key. |
 | 413 | `PAYLOAD_TOO_LARGE` | Bodies are limited to 256 KB. |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Send `application/json`. |

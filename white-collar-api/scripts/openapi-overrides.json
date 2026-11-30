@@ -17,7 +17,7 @@
   },
   "listWcWorkflows": {
     "title": "Your organisation's white-collar workflows",
-    "description": "Every white-collar workflow your organisation has in this project and mode, made in the Record playground or through this API (`is_external` tells which). You can change and archive any of them, wherever it was made.",
+    "description": "Every white-collar workflow your organisation has in this project and mode, made in the Record playground or through this API (`is_external` tells which). You can change any of them, wherever it was made.",
     "errors": []
   },
   "getWcWorkflow": {
@@ -43,23 +43,7 @@
       [
         409,
         "CONFLICT",
-        "the workflow is archived, or `external_id` is already used."
-      ]
-    ]
-  },
-  "archiveWcWorkflow": {
-    "title": "Archive one of your workflows (soft delete)",
-    "description": "The workflow is archived, not erased: past mandates and results keep pointing at it. Refused with 409 WORKFLOW_IN_USE while it has open job mandates. Archiving an archived workflow again changes nothing.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ],
-      [
-        409,
-        "WORKFLOW_IN_USE",
-        "a job mandate under it is still open. Close it first."
+        "`external_id` is already used."
       ]
     ]
   },
@@ -75,7 +59,7 @@
       [
         409,
         "CONFLICT",
-        "the workflow is archived, or `external_id` is already used."
+        "`external_id` is already used."
       ]
     ]
   },
@@ -504,18 +488,35 @@
         404,
         "NOT_FOUND",
         "no such skill."
+      ],
+      [
+        429,
+        "DAILY_CAP",
+        "too many different skills today; wait `Retry-After`."
       ]
     ]
   },
   "lookupWcSkills": {
     "title": "Re-check stored skills",
     "description": "1 to 50 ids; each comes back `active` or `not_found`.",
-    "errors": []
+    "errors": [
+      [
+        429,
+        "DAILY_CAP",
+        "too many different skills today; wait `Retry-After`."
+      ]
+    ]
   },
   "matchWcSkills": {
     "title": "Match your own words",
     "description": "Maps free text to library skills, with a confidence and a suggestion: `auto`, `confirm` or `none`.",
-    "errors": []
+    "errors": [
+      [
+        429,
+        "DAILY_CAP",
+        "too many different skills today; wait `Retry-After`."
+      ]
+    ]
   },
   "suggestWcSkills": {
     "title": "Suggest skills for a job",
