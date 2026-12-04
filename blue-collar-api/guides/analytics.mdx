@@ -13,10 +13,11 @@ The same numbers the Record playground shows on a workflow's Overview: how many 
 
 | Section | Contents |
 |---|---|
+| `overview` | The playground's Overview card, from the same service so the numbers always agree: `sent` (anyone still Queued is not counted), `responded` (started, said Yes or No, or answered a call), `completed` (`graded` plus `not_interested`), `graded`, `not_interested`, `good_fit`, `not_responded_yet`, `verdicts`, `by_channel` and more. |
 | `queue` | `total_queued`: candidates whose invite has not gone out yet and who will still be sent. They wait for their questions to be ready, or are held by the WhatsApp daily limit or the number's health, and go out by themselves when the questions are ready or sending capacity returns. Current state, never date-filtered. The same number as the playground's Queue stats card. |
 | `assigned_candidates` | Candidates added to the campaigns in scope. |
 | `tracked_candidates` | Candidates with a status row in the logs. |
-| `funnel` | `sent` (invites sent), `started` (replied interested or started the verification; leaves out candidates who said No), `not_started` and `completed` (finished with a verdict). |
+| `funnel` | `sent` (invites sent), `started` (replied interested or started the verification; leaves out candidates who said No), `not_started`, `completed` (finished with a verdict) and `not_interested` (said No, on WhatsApp, a call or the job card). |
 | `verification_methods` | Completions by `video` (verification link) and `audio` (phone call). |
 | `whatsapp` | Messages `sent`, `delivered`, `replied`, `failed`, and completions through WhatsApp. `replied` counts everyone who responded in any way: Yes, No, call back later, calling or completed. |
 | `follow_ups` | Candidates reached by the first message and each follow-up, and `completed_after_follow_up` (completed after at least one nudge). |
@@ -27,7 +28,7 @@ The same numbers the Record playground shows on a workflow's Overview: how many 
 | `other_interests` | How many completed candidates are `open_to_other` roles, the roles they named, and their experience. |
 
 <Note>
-To match the playground's **Responded** step, use `whatsapp.replied`, not `funnel.started`. The playground also counts a candidate who said No as completed; to get that number, add the candidates who said No to `funnel.completed`. Queued candidates are not counted as sent.
+To get the numbers the playground shows on its Overview, read `overview`. It counts a candidate who said No as completed and responded, and it does not count queued candidates as sent. `funnel` and `whatsapp` keep their own definitions: `funnel.started` leaves out candidates who said No, and `whatsapp.replied` counts every kind of reply.
 </Note>
 
 ## Endpoints
@@ -69,10 +70,22 @@ pcall GET "/api/v1/partner/analytics/workflows/WF_BG_261009101530123K7M2P9Q4X7R5
     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
     "campaign_id": null,
     "analytics": {
+      "overview": {
+        "sent": 236, "sent_by": { "whatsapp": 200, "phone": 36, "sms": 0 },
+        "responded": 171, "completed": 109, "graded": 78, "not_interested": 31,
+        "good_fit": 52, "not_responded_yet": 65, "avg_time_to_complete_ms": 412000,
+        "verdicts": { "good_fit": 52, "maybe": 14, "not_fit": 12, "no_skill_check": 0, "verified": 78 },
+        "by_channel": {
+          "whatsapp": { "sent": 200, "responded": 150, "completed": 95 },
+          "phone": { "sent": 36, "responded": 21, "completed": 14 },
+          "sms": { "sent": 0, "responded": 0, "completed": 0 }
+        },
+        "completed_after_follow_up": 24
+      },
       "queue": { "total_queued": 12 },
       "assigned_candidates": 240,
       "tracked_candidates": 240,
-      "funnel": { "sent": 236, "started": 132, "not_started": 104, "completed": 78 },
+      "funnel": { "sent": 236, "started": 132, "not_started": 104, "completed": 78, "not_interested": 31 },
       "verification_methods": { "total_completed": 78, "video": 60, "audio": 18 },
       "whatsapp": {
         "sent": 236,
@@ -198,6 +211,18 @@ pcall GET "/api/v1/partner/analytics/mandates/JM_261009101612456H3N8W2L5C9V1Z4"
     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
     "campaign_id": null,
     "analytics": {
+      "overview": {
+        "sent": 236, "sent_by": { "whatsapp": 200, "phone": 36, "sms": 0 },
+        "responded": 171, "completed": 109, "graded": 78, "not_interested": 31,
+        "good_fit": 52, "not_responded_yet": 65, "avg_time_to_complete_ms": 412000,
+        "verdicts": { "good_fit": 52, "maybe": 14, "not_fit": 12, "no_skill_check": 0, "verified": 78 },
+        "by_channel": {
+          "whatsapp": { "sent": 200, "responded": 150, "completed": 95 },
+          "phone": { "sent": 36, "responded": 21, "completed": 14 },
+          "sms": { "sent": 0, "responded": 0, "completed": 0 }
+        },
+        "completed_after_follow_up": 24
+      },
       "queue": { "total_queued": 12 },
       "campaigns": [
         { "campaign_id": "asmnt_9f2c41d7a8b3e65f", "name": "Forklift drive, October" }
@@ -294,10 +319,22 @@ pcall GET "/api/v1/partner/analytics/campaigns/asmnt_9f2c41d7a8b3e65f"
     "mandate_id": null,
     "campaign_id": "asmnt_9f2c41d7a8b3e65f",
     "analytics": {
+      "overview": {
+        "sent": 236, "sent_by": { "whatsapp": 200, "phone": 36, "sms": 0 },
+        "responded": 171, "completed": 109, "graded": 78, "not_interested": 31,
+        "good_fit": 52, "not_responded_yet": 65, "avg_time_to_complete_ms": 412000,
+        "verdicts": { "good_fit": 52, "maybe": 14, "not_fit": 12, "no_skill_check": 0, "verified": 78 },
+        "by_channel": {
+          "whatsapp": { "sent": 200, "responded": 150, "completed": 95 },
+          "phone": { "sent": 36, "responded": 21, "completed": 14 },
+          "sms": { "sent": 0, "responded": 0, "completed": 0 }
+        },
+        "completed_after_follow_up": 24
+      },
       "queue": { "total_queued": 12 },
       "assigned_candidates": 240,
       "tracked_candidates": 240,
-      "funnel": { "sent": 236, "started": 132, "not_started": 104, "completed": 78 },
+      "funnel": { "sent": 236, "started": 132, "not_started": 104, "completed": 78, "not_interested": 31 },
       "verification_methods": { "total_completed": 78, "video": 60, "audio": 18 },
       "whatsapp": {
         "sent": 236,
