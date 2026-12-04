@@ -141,12 +141,15 @@ Progress of one campaign: the funnel, numbers per channel and where candidates d
         { "order": 0, "question_text": "Are you open to a new job right now?", "answered": 1 },
         { "order": 1, "question_text": "Tell us about the work you do and where you want to work.", "answered": 1 }
       ]
-    }
+    },
+    "queue": { "total_queued": 1 }
   }
 }
 ```
 
 `link_opened` counts candidates who responded (the same as the playground's Responded step). `failed` is always `0`: a WhatsApp delivery error keeps the candidate `sent`.
+
+`queue.total_queued` is the number of candidates not sent yet who will still be sent: waiting for the questions to be ready, or held by the WhatsApp daily limit or the number's health. They go out by themselves when the questions are ready or sending capacity returns. The enrichment overview has the same `queue` for all its campaigns.
 
 
 ### Pause a campaign
