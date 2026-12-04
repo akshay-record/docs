@@ -13,17 +13,22 @@ The same numbers the Record playground shows on a job mandate's Overview: how ma
 
 | Section | Contents |
 |---|---|
+| `queue` | `total_queued`: candidates whose invite has not gone out yet and who will still be sent. They wait for their questions to be ready, or are held by the WhatsApp daily limit or the number's health, and go out by themselves when the questions are ready or sending capacity returns. Current state, never date-filtered. The same number as the playground's Queue stats card. |
 | `assigned_candidates` | Candidates added to the campaigns in scope. |
 | `tracked_candidates` | Candidates with a status row in the logs. |
-| `funnel` | `sent` (invites sent), `started` (replied interested or started the verification), `not_started` and `completed` (finished with a verdict). |
+| `funnel` | `sent` (invites sent), `started` (replied interested or started the verification; leaves out candidates who said No), `not_started` and `completed` (finished with a verdict). |
 | `verification_methods` | Completions by `video` (verification link) and `audio` (phone call). |
-| `whatsapp` | Messages `sent`, `delivered`, `replied`, `failed`, and completions through WhatsApp. |
+| `whatsapp` | Messages `sent`, `delivered`, `replied`, `failed`, and completions through WhatsApp. `replied` counts everyone who responded in any way: Yes, No, call back later, calling or completed. |
 | `follow_ups` | Candidates reached by the first message and each follow-up, and `completed_after_follow_up` (completed after at least one nudge). |
 | `calls` | Calls `initiated`, `completed`, `not_answered` and `not_interested`. |
 | `channel_conversions` | Completions by `whatsapp`, `sms` and `phone_call`. |
 | `drop_offs` | Count and percentage for `sent_not_started`, `started_no_verification` and `completed_no_verdict`. |
 | `completion_by_language` | `reached`, `completed` and `completion_rate` per language. |
 | `other_interests` | How many completed candidates are `open_to_other` roles, the roles they named, and their experience. |
+
+<Note>
+To match the playground's **Responded** step, use `whatsapp.replied`, not `funnel.started`. The playground also counts a candidate who said No as completed; to get that number, add the candidates who said No to `funnel.completed`. Queued candidates are not counted as sent.
+</Note>
 
 ## Endpoints
 
@@ -205,6 +210,10 @@ Can also return the [common errors](/blue-collar-api/reference/errors).
 `GET /analytics/mandates/{mandate_id}`
 
 The numbers shown on the job mandate Overview in the Record playground: funnel, verdicts, channels, languages, other interests and follow-ups. Adds up all campaigns sent on the mandate; add `campaign_id` to look at one of them.
+
+<Note>
+Each person counts **once** across all campaigns of the mandate, by phone number, using their latest invite. If the same person is invited in three campaigns, `reached` and `completed` go up by one, not three. The playground's Logs list shows one row per campaign, so its totals can be higher than these. For one row per campaign, use the campaign analytics below.
+</Note>
 
 **Scope:** `analytics:read`
 
