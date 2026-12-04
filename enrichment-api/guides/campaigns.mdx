@@ -146,6 +146,9 @@ Progress of one campaign: the funnel, numbers per channel and where candidates d
 }
 ```
 
+`link_opened` counts candidates who responded (the same as the playground's Responded step). `failed` is always `0`: a WhatsApp delivery error keeps the candidate `sent`.
+
+
 ### Pause a campaign
 
 `POST /enrichments/{enrichment_id}/campaigns/{campaign_id}/pause`
