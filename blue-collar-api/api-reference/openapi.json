@@ -4714,9 +4714,6 @@
                                       "type": "string",
                                       "description": "The current name (it follows taxonomy renames)"
                                     },
-                                    "verify": {
-                                      "type": "boolean"
-                                    },
                                     "status": {
                                       "type": "string",
                                       "enum": [
@@ -4856,19 +4853,16 @@
                           {
                             "skill_id": "sk_36440",
                             "name": "Forklift Basic Operation",
-                            "verify": true,
                             "status": "active"
                           },
                           {
                             "skill_id": "sk_38973",
                             "name": "Pallet Jack Safety Check",
-                            "verify": true,
                             "status": "active"
                           },
                           {
                             "skill_id": "sk_38824",
                             "name": "Packing Station Setup",
-                            "verify": true,
                             "status": "active"
                           }
                         ],
@@ -5098,7 +5092,7 @@
                       "Rotational",
                       "General"
                     ],
-                    "description": "Optional. One of the playground's Shift choices (the same list as GET /shifts)"
+                    "description": "Required. One of the playground's Shift choices (the same list as GET /shifts)"
                   },
                   "employment_type": {
                     "type": "string",
@@ -5141,11 +5135,6 @@
                             "skill_id": {
                               "type": "string",
                               "pattern": "^sk_\\d{1,9}$"
-                            },
-                            "verify": {
-                              "type": "boolean",
-                              "default": false,
-                              "description": "Verify candidates on this skill with a question. Only verifiable skills; at most 3 per mandate"
                             }
                           },
                           "required": [
@@ -5241,6 +5230,7 @@
                   "experience",
                   "salary",
                   "description",
+                  "shift",
                   "employment_type",
                   "skills",
                   "enrichment_questions"
@@ -5278,16 +5268,13 @@
                 ],
                 "skills": [
                   {
-                    "skill_id": "sk_36440",
-                    "verify": true
+                    "skill_id": "sk_36440"
                   },
                   {
-                    "skill_id": "sk_38973",
-                    "verify": true
+                    "skill_id": "sk_38973"
                   },
                   {
-                    "skill_id": "sk_38824",
-                    "verify": true
+                    "skill_id": "sk_38824"
                   }
                 ],
                 "enrichment_questions": [
@@ -5398,7 +5385,7 @@
             }
           },
           "400": {
-            "description": "`VALIDATION_FAILED`: Unknown skill, `verify` on a skill that cannot be verified, repeated skill / question key, a check without its data, `abroad` without `countries` (or with `location`), `countries` on an India job, an unknown or non-selectable country code, or experience above 50 years.",
+            "description": "`VALIDATION_FAILED`: Unknown skill, repeated skill / question key, a check without its data, `abroad` without `countries` (or with `location`), `countries` on an India job, an unknown or non-selectable country code, or experience above 50 years.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5448,17 +5435,17 @@
           {
             "lang": "bash",
             "label": "cURL",
-            "source": "pcall POST \"/api/v1/partner/mandates\" '{\n  \"workflow_id\": \"WF_BG_261009101530123K7M2P9Q4X7R5T8\",\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\",\n      \"verify\": true\n    },\n    {\n      \"skill_id\": \"sk_38973\",\n      \"verify\": true\n    },\n    {\n      \"skill_id\": \"sk_38824\",\n      \"verify\": true\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n}'"
+            "source": "pcall POST \"/api/v1/partner/mandates\" '{\n  \"workflow_id\": \"WF_BG_261009101530123K7M2P9Q4X7R5T8\",\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n}'"
           },
           {
             "lang": "javascript",
             "label": "JavaScript",
-            "source": "const res = await call(\"POST\", \"/api/v1/partner/mandates\", {\n  \"workflow_id\": \"WF_BG_261009101530123K7M2P9Q4X7R5T8\",\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\",\n      \"verify\": true\n    },\n    {\n      \"skill_id\": \"sk_38973\",\n      \"verify\": true\n    },\n    {\n      \"skill_id\": \"sk_38824\",\n      \"verify\": true\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n});\nconst { data } = await res.json();"
+            "source": "const res = await call(\"POST\", \"/api/v1/partner/mandates\", {\n  \"workflow_id\": \"WF_BG_261009101530123K7M2P9Q4X7R5T8\",\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n});\nconst { data } = await res.json();"
           },
           {
             "lang": "python",
             "label": "Python",
-            "source": "res = call(\"POST\", \"/api/v1/partner/mandates\", {\n    \"workflow_id\": \"WF_BG_261009101530123K7M2P9Q4X7R5T8\",\n    \"title\": \"Warehouse Associate (Forklift)\",\n    \"company_name\": \"Acme Logistics Pvt Ltd\",\n    \"location_type\": \"india\",\n    \"location\": {\n        \"city\": \"Chennai\",\n        \"state\": \"Tamil Nadu\",\n        \"pincode\": \"600001\"\n    },\n    \"experience\": {\n        \"min_years\": 1,\n        \"max_years\": 5\n    },\n    \"openings\": 12,\n    \"salary\": {\n        \"min\": 18000,\n        \"max\": 24000,\n        \"currency\": \"INR\",\n        \"period\": \"month\"\n    },\n    \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n    \"shift\": \"Day shift\",\n    \"employment_type\": \"Full-time\",\n    \"methods\": [\n        \"data_enrichment\",\n        \"skill_verification\",\n        \"interest_collection\"\n    ],\n    \"skills\": [\n        {\n            \"skill_id\": \"sk_36440\",\n            \"verify\": True\n        },\n        {\n            \"skill_id\": \"sk_38973\",\n            \"verify\": True\n        },\n        {\n            \"skill_id\": \"sk_38824\",\n            \"verify\": True\n        }\n    ],\n    \"enrichment_questions\": [\n        {\n            \"key\": \"has_licence\",\n            \"type\": \"yes_no\",\n            \"text\": \"Do you hold a valid forklift licence?\",\n            \"knockout\": \"no\",\n            \"required\": True\n        },\n        {\n            \"key\": \"why_this_job\",\n            \"type\": \"voice\",\n            \"text\": \"Tell us in your own words why you want this job.\",\n            \"required\": False\n        }\n    ]\n})\ndata = res.json()[\"data\"]"
+            "source": "res = call(\"POST\", \"/api/v1/partner/mandates\", {\n    \"workflow_id\": \"WF_BG_261009101530123K7M2P9Q4X7R5T8\",\n    \"title\": \"Warehouse Associate (Forklift)\",\n    \"company_name\": \"Acme Logistics Pvt Ltd\",\n    \"location_type\": \"india\",\n    \"location\": {\n        \"city\": \"Chennai\",\n        \"state\": \"Tamil Nadu\",\n        \"pincode\": \"600001\"\n    },\n    \"experience\": {\n        \"min_years\": 1,\n        \"max_years\": 5\n    },\n    \"openings\": 12,\n    \"salary\": {\n        \"min\": 18000,\n        \"max\": 24000,\n        \"currency\": \"INR\",\n        \"period\": \"month\"\n    },\n    \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n    \"shift\": \"Day shift\",\n    \"employment_type\": \"Full-time\",\n    \"methods\": [\n        \"data_enrichment\",\n        \"skill_verification\",\n        \"interest_collection\"\n    ],\n    \"skills\": [\n        {\n            \"skill_id\": \"sk_36440\"\n        },\n        {\n            \"skill_id\": \"sk_38973\"\n        },\n        {\n            \"skill_id\": \"sk_38824\"\n        }\n    ],\n    \"enrichment_questions\": [\n        {\n            \"key\": \"has_licence\",\n            \"type\": \"yes_no\",\n            \"text\": \"Do you hold a valid forklift licence?\",\n            \"knockout\": \"no\",\n            \"required\": True\n        },\n        {\n            \"key\": \"why_this_job\",\n            \"type\": \"voice\",\n            \"text\": \"Tell us in your own words why you want this job.\",\n            \"required\": False\n        }\n    ]\n})\ndata = res.json()[\"data\"]"
           }
         ],
         "x-mint": {
@@ -5708,9 +5695,6 @@
                                 "type": "string",
                                 "description": "The current name (it follows taxonomy renames)"
                               },
-                              "verify": {
-                                "type": "boolean"
-                              },
                               "status": {
                                 "type": "string",
                                 "enum": [
@@ -5815,19 +5799,16 @@
                       {
                         "skill_id": "sk_36440",
                         "name": "Forklift Basic Operation",
-                        "verify": true,
                         "status": "active"
                       },
                       {
                         "skill_id": "sk_38973",
                         "name": "Pallet Jack Safety Check",
-                        "verify": true,
                         "status": "active"
                       },
                       {
                         "skill_id": "sk_38824",
                         "name": "Packing Station Setup",
-                        "verify": true,
                         "status": "active"
                       }
                     ],
@@ -6059,7 +6040,7 @@
                       "Rotational",
                       "General"
                     ],
-                    "description": "Optional. One of the playground's Shift choices (the same list as GET /shifts)"
+                    "description": "Required. One of the playground's Shift choices (the same list as GET /shifts)"
                   },
                   "employment_type": {
                     "type": "string",
@@ -6102,11 +6083,6 @@
                             "skill_id": {
                               "type": "string",
                               "pattern": "^sk_\\d{1,9}$"
-                            },
-                            "verify": {
-                              "type": "boolean",
-                              "default": false,
-                              "description": "Verify candidates on this skill with a question. Only verifiable skills; at most 3 per mandate"
                             }
                           },
                           "required": [
@@ -6196,6 +6172,7 @@
                   "experience",
                   "salary",
                   "description",
+                  "shift",
                   "employment_type",
                   "skills",
                   "enrichment_questions"
@@ -6233,16 +6210,13 @@
                 ],
                 "skills": [
                   {
-                    "skill_id": "sk_36440",
-                    "verify": true
+                    "skill_id": "sk_36440"
                   },
                   {
-                    "skill_id": "sk_38973",
-                    "verify": true
+                    "skill_id": "sk_38973"
                   },
                   {
-                    "skill_id": "sk_38824",
-                    "verify": true
+                    "skill_id": "sk_38824"
                   }
                 ],
                 "enrichment_questions": [
@@ -6403,17 +6377,17 @@
           {
             "lang": "bash",
             "label": "cURL",
-            "source": "pcall PUT \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4\" '{\n  \"workflow_id\": \"WF_BG_261009101530123K7M2P9Q4X7R5T8\",\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\",\n      \"verify\": true\n    },\n    {\n      \"skill_id\": \"sk_38973\",\n      \"verify\": true\n    },\n    {\n      \"skill_id\": \"sk_38824\",\n      \"verify\": true\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n}'"
+            "source": "pcall PUT \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4\" '{\n  \"workflow_id\": \"WF_BG_261009101530123K7M2P9Q4X7R5T8\",\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n}'"
           },
           {
             "lang": "javascript",
             "label": "JavaScript",
-            "source": "const res = await call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4\", {\n  \"workflow_id\": \"WF_BG_261009101530123K7M2P9Q4X7R5T8\",\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\",\n      \"verify\": true\n    },\n    {\n      \"skill_id\": \"sk_38973\",\n      \"verify\": true\n    },\n    {\n      \"skill_id\": \"sk_38824\",\n      \"verify\": true\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n});\nconst { data } = await res.json();"
+            "source": "const res = await call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4\", {\n  \"workflow_id\": \"WF_BG_261009101530123K7M2P9Q4X7R5T8\",\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n});\nconst { data } = await res.json();"
           },
           {
             "lang": "python",
             "label": "Python",
-            "source": "res = call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4\", {\n    \"workflow_id\": \"WF_BG_261009101530123K7M2P9Q4X7R5T8\",\n    \"title\": \"Warehouse Associate (Forklift)\",\n    \"company_name\": \"Acme Logistics Pvt Ltd\",\n    \"location_type\": \"india\",\n    \"location\": {\n        \"city\": \"Chennai\",\n        \"state\": \"Tamil Nadu\",\n        \"pincode\": \"600001\"\n    },\n    \"experience\": {\n        \"min_years\": 1,\n        \"max_years\": 5\n    },\n    \"openings\": 12,\n    \"salary\": {\n        \"min\": 18000,\n        \"max\": 24000,\n        \"currency\": \"INR\",\n        \"period\": \"month\"\n    },\n    \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n    \"shift\": \"Day shift\",\n    \"employment_type\": \"Full-time\",\n    \"methods\": [\n        \"data_enrichment\",\n        \"skill_verification\",\n        \"interest_collection\"\n    ],\n    \"skills\": [\n        {\n            \"skill_id\": \"sk_36440\",\n            \"verify\": True\n        },\n        {\n            \"skill_id\": \"sk_38973\",\n            \"verify\": True\n        },\n        {\n            \"skill_id\": \"sk_38824\",\n            \"verify\": True\n        }\n    ],\n    \"enrichment_questions\": [\n        {\n            \"key\": \"has_licence\",\n            \"type\": \"yes_no\",\n            \"text\": \"Do you hold a valid forklift licence?\",\n            \"knockout\": \"no\",\n            \"required\": True\n        },\n        {\n            \"key\": \"why_this_job\",\n            \"type\": \"voice\",\n            \"text\": \"Tell us in your own words why you want this job.\",\n            \"required\": False\n        }\n    ]\n})\ndata = res.json()[\"data\"]"
+            "source": "res = call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4\", {\n    \"workflow_id\": \"WF_BG_261009101530123K7M2P9Q4X7R5T8\",\n    \"title\": \"Warehouse Associate (Forklift)\",\n    \"company_name\": \"Acme Logistics Pvt Ltd\",\n    \"location_type\": \"india\",\n    \"location\": {\n        \"city\": \"Chennai\",\n        \"state\": \"Tamil Nadu\",\n        \"pincode\": \"600001\"\n    },\n    \"experience\": {\n        \"min_years\": 1,\n        \"max_years\": 5\n    },\n    \"openings\": 12,\n    \"salary\": {\n        \"min\": 18000,\n        \"max\": 24000,\n        \"currency\": \"INR\",\n        \"period\": \"month\"\n    },\n    \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n    \"shift\": \"Day shift\",\n    \"employment_type\": \"Full-time\",\n    \"methods\": [\n        \"data_enrichment\",\n        \"skill_verification\",\n        \"interest_collection\"\n    ],\n    \"skills\": [\n        {\n            \"skill_id\": \"sk_36440\"\n        },\n        {\n            \"skill_id\": \"sk_38973\"\n        },\n        {\n            \"skill_id\": \"sk_38824\"\n        }\n    ],\n    \"enrichment_questions\": [\n        {\n            \"key\": \"has_licence\",\n            \"type\": \"yes_no\",\n            \"text\": \"Do you hold a valid forklift licence?\",\n            \"knockout\": \"no\",\n            \"required\": True\n        },\n        {\n            \"key\": \"why_this_job\",\n            \"type\": \"voice\",\n            \"text\": \"Tell us in your own words why you want this job.\",\n            \"required\": False\n        }\n    ]\n})\ndata = res.json()[\"data\"]"
           }
         ],
         "x-mint": {
@@ -6689,11 +6663,6 @@
                             "skill_id": {
                               "type": "string",
                               "pattern": "^sk_\\d{1,9}$"
-                            },
-                            "verify": {
-                              "type": "boolean",
-                              "default": false,
-                              "description": "Verify candidates on this skill with a question. Only verifiable skills; at most 3 per mandate"
                             }
                           },
                           "required": [
@@ -6736,16 +6705,13 @@
               "example": {
                 "skills": [
                   {
-                    "skill_id": "sk_36440",
-                    "verify": true
+                    "skill_id": "sk_36440"
                   },
                   {
-                    "skill_id": "sk_38973",
-                    "verify": true
+                    "skill_id": "sk_38973"
                   },
                   {
-                    "skill_id": "sk_38824",
-                    "verify": true
+                    "skill_id": "sk_38824"
                   }
                 ]
               }
@@ -6891,17 +6857,17 @@
           {
             "lang": "bash",
             "label": "cURL",
-            "source": "pcall PUT \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills\" '{\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\",\n      \"verify\": true\n    },\n    {\n      \"skill_id\": \"sk_38973\",\n      \"verify\": true\n    },\n    {\n      \"skill_id\": \"sk_38824\",\n      \"verify\": true\n    }\n  ]\n}'"
+            "source": "pcall PUT \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills\" '{\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ]\n}'"
           },
           {
             "lang": "javascript",
             "label": "JavaScript",
-            "source": "const res = await call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills\", {\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\",\n      \"verify\": true\n    },\n    {\n      \"skill_id\": \"sk_38973\",\n      \"verify\": true\n    },\n    {\n      \"skill_id\": \"sk_38824\",\n      \"verify\": true\n    }\n  ]\n});\nconst { data } = await res.json();"
+            "source": "const res = await call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills\", {\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ]\n});\nconst { data } = await res.json();"
           },
           {
             "lang": "python",
             "label": "Python",
-            "source": "res = call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills\", {\n    \"skills\": [\n        {\n            \"skill_id\": \"sk_36440\",\n            \"verify\": True\n        },\n        {\n            \"skill_id\": \"sk_38973\",\n            \"verify\": True\n        },\n        {\n            \"skill_id\": \"sk_38824\",\n            \"verify\": True\n        }\n    ]\n})\ndata = res.json()[\"data\"]"
+            "source": "res = call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills\", {\n    \"skills\": [\n        {\n            \"skill_id\": \"sk_36440\"\n        },\n        {\n            \"skill_id\": \"sk_38973\"\n        },\n        {\n            \"skill_id\": \"sk_38824\"\n        }\n    ]\n})\ndata = res.json()[\"data\"]"
           }
         ],
         "x-mint": {
@@ -7959,9 +7925,6 @@
                                 "type": "string",
                                 "description": "The current name (it follows taxonomy renames)"
                               },
-                              "verify": {
-                                "type": "boolean"
-                              },
                               "status": {
                                 "type": "string",
                                 "enum": [
@@ -8066,19 +8029,16 @@
                       {
                         "skill_id": "sk_36440",
                         "name": "Forklift Basic Operation",
-                        "verify": true,
                         "status": "active"
                       },
                       {
                         "skill_id": "sk_38973",
                         "name": "Pallet Jack Safety Check",
-                        "verify": true,
                         "status": "active"
                       },
                       {
                         "skill_id": "sk_38824",
                         "name": "Packing Station Setup",
-                        "verify": true,
                         "status": "active"
                       }
                     ],
@@ -8398,9 +8358,6 @@
                                 "type": "string",
                                 "description": "The current name (it follows taxonomy renames)"
                               },
-                              "verify": {
-                                "type": "boolean"
-                              },
                               "status": {
                                 "type": "string",
                                 "enum": [
@@ -8505,19 +8462,16 @@
                       {
                         "skill_id": "sk_36440",
                         "name": "Forklift Basic Operation",
-                        "verify": true,
                         "status": "active"
                       },
                       {
                         "skill_id": "sk_38973",
                         "name": "Pallet Jack Safety Check",
-                        "verify": true,
                         "status": "active"
                       },
                       {
                         "skill_id": "sk_38824",
                         "name": "Packing Station Setup",
-                        "verify": true,
                         "status": "active"
                       }
                     ],
@@ -8617,12 +8571,7 @@
                   "mandate_id": {
                     "type": "string",
                     "pattern": "^(?:B_)?JM_[A-Z0-9]{10,40}$",
-                    "description": "Record's job mandate id: the mandate_id returned when you created the job mandate. Send this or job_id, not both"
-                  },
-                  "job_id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9._:-]{1,128}$",
-                    "description": "Your own job id, if the mandate was created with one. Send this or mandate_id, not both"
+                    "description": "Required. Record's job mandate id: the mandate_id returned when you created the job mandate"
                   },
                   "name": {
                     "type": "string",
@@ -8709,6 +8658,7 @@
                   }
                 },
                 "required": [
+                  "mandate_id",
                   "start",
                   "candidates"
                 ],
@@ -8956,7 +8906,7 @@
             }
           },
           "400": {
-            "description": "`VALIDATION_FAILED`: Both or neither of `mandate_id` / `job_id`, or no usable phone number.",
+            "description": "`VALIDATION_FAILED`: Missing or malformed `mandate_id`, a `job_id` (not accepted here), or no usable phone number.",
             "content": {
               "application/json": {
                 "schema": {
