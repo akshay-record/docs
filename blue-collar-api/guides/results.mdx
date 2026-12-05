@@ -16,7 +16,7 @@ A result is what Record **collected** from the candidate: the answers to your sc
 | `pending` | Invited or answering; not finished. |
 | `completed` | Finished. `output` holds what Record collected. |
 | `declined` | The candidate said they are not interested. |
-| `failed` | No result could be got. `reason` is `undeliverable` (the invite could not be delivered) or `no_response` (every attempt went unanswered). |
+| `failed` | No result could be got. `reason` is `no_response` (every attempt went unanswered). A WhatsApp delivery error alone does not make a result `failed`: the candidate stays pending. |
 
 ## The record
 
@@ -510,7 +510,7 @@ One row per candidate: `candidate_id`, interested or not, progress, verdict and 
 
 | Query | Type | Description |
 |---|---|---|
-| `status` | `string` | One of `interested`, `not_interested`, `no_answer_yet`, `unreachable`. |
+| `status` | `string` | One of `interested`, `not_interested`, `no_answer_yet`. A candidate whose WhatsApp could not be delivered stays `no_answer_yet`; check `delivery` for it. |
 | `progress` | `string` | One of `not_yet_started`, `in_progress`, `completed`. |
 | `updated_since` | `string` | ISO 8601 date-time. |
 | `limit` | `integer` | 1 to 200, default 100. |

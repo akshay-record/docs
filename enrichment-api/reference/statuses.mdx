@@ -5,19 +5,21 @@ description: "Candidate, campaign and question statuses in the Enrichment API."
 
 ## Candidate status
 
-A candidate's `status` follows the first rule that matches, from the top.
+A candidate has one of five statuses, in the order they move through.
 
 | Status | Meaning |
 |---|---|
-| `not_interested` | Declined the invite (WhatsApp **No**) or the link. A result is written with `status: not_interested`. |
-| `opted_out` | Replied STOP. Never contacted again. |
-| `completed` | Finished: answered every required question, or a call ended part-way. A result is written. |
-| `in_progress` | Started answering, not finished. |
-| `failed` | The message could not be delivered. |
-| `interested` | Tapped **Yes** on the WhatsApp invite, not started yet. |
-| `link_opened` | Opened the link, not started. |
-| `sent` | The WhatsApp invite went out, no action yet. |
 | `queued` | Not sent yet. |
+| `sent` | The WhatsApp invite went out. A WhatsApp delivery error does not change this: the candidate stays `sent`. |
+| `responded` | Replied to the invite or started answering, not finished. |
+| `completed` | Finished: answered every required question, or a call ended part-way. A result is written. |
+| `not_interested` | Declined the invite (WhatsApp **No**) or the link. A result is written with `status: not_interested`. |
+
+A STOP reply is not a status. The candidate keeps their status and is counted in `opted_out` on the overview and campaign KPIs. The number is never contacted again.
+
+<Note>
+`opted_out`, `failed`, `link_opened`, `interested` and `in_progress` are no longer candidate statuses. In KPIs, `link_opened` now counts candidates who responded, and `failed` is always `0`.
+</Note>
 
 ## Campaign status
 
