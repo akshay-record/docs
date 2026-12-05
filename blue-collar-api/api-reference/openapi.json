@@ -10331,6 +10331,7 @@
             "name": "status",
             "in": "query",
             "required": false,
+            "description": "unreachable is no longer returned: a WhatsApp delivery error keeps the candidate as no_answer_yet",
             "schema": {
               "type": "string",
               "enum": [
@@ -10435,7 +10436,8 @@
                                   "not_interested",
                                   "no_answer_yet",
                                   "unreachable"
-                                ]
+                                ],
+                                "description": "unreachable is no longer returned: a WhatsApp delivery error keeps the candidate as no_answer_yet"
                               },
                               "progress": {
                                 "anyOf": [
@@ -11384,7 +11386,8 @@
                             "not_interested",
                             "no_answer_yet",
                             "unreachable"
-                          ]
+                          ],
+                          "description": "unreachable is no longer returned: a WhatsApp delivery error keeps the candidate as no_answer_yet"
                         },
                         "progress": {
                           "anyOf": [
@@ -12163,7 +12166,7 @@
                                     "type": "null"
                                   }
                                 ],
-                                "description": "Only for failed. undeliverable: the invite could not be delivered. no_response: every attempt went unanswered"
+                                "description": "Only for failed. no_response: every attempt went unanswered. (undeliverable is no longer returned: a WhatsApp delivery error keeps the candidate Sent)"
                               },
                               "attempts": {
                                 "type": "integer",
@@ -12832,7 +12835,7 @@
                               "type": "null"
                             }
                           ],
-                          "description": "Only for failed. undeliverable: the invite could not be delivered. no_response: every attempt went unanswered"
+                          "description": "Only for failed. no_response: every attempt went unanswered. (undeliverable is no longer returned: a WhatsApp delivery error keeps the candidate Sent)"
                         },
                         "attempts": {
                           "type": "integer",
@@ -13412,7 +13415,7 @@
                               "type": "null"
                             }
                           ],
-                          "description": "Why the status is failed; null otherwise"
+                          "description": "Why the status is failed (no_response: every attempt went unanswered); null otherwise"
                         },
                         "steps": {
                           "type": "array",
@@ -13732,6 +13735,145 @@
                         "analytics": {
                           "type": "object",
                           "properties": {
+                            "overview": {
+                              "type": "object",
+                              "properties": {
+                                "sent": {
+                                  "type": "integer",
+                                  "description": "Invites sent. Anyone still Queued is not counted"
+                                },
+                                "sent_by": {
+                                  "type": "object",
+                                  "properties": {
+                                    "whatsapp": {
+                                      "type": "integer"
+                                    },
+                                    "phone": {
+                                      "type": "integer"
+                                    },
+                                    "sms": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                },
+                                "responded": {
+                                  "type": "integer",
+                                  "description": "Anyone who responded: started the verification, said Yes or No, or answered a call"
+                                },
+                                "completed": {
+                                  "type": "integer",
+                                  "description": "Finished with a grade (`graded`) plus those who said No (`not_interested`), as the playground counts it"
+                                },
+                                "graded": {
+                                  "type": "integer",
+                                  "description": "Finished the verification and were graded"
+                                },
+                                "not_interested": {
+                                  "type": "integer",
+                                  "description": "Said No, on WhatsApp, a call or the job card"
+                                },
+                                "good_fit": {
+                                  "type": "integer",
+                                  "description": "Graded as a Good Fit"
+                                },
+                                "not_responded_yet": {
+                                  "type": "integer"
+                                },
+                                "avg_time_to_complete_ms": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Average time from first answer to completion; null when unknown"
+                                },
+                                "verdicts": {
+                                  "type": "object",
+                                  "properties": {
+                                    "good_fit": {
+                                      "type": "integer"
+                                    },
+                                    "maybe": {
+                                      "type": "integer"
+                                    },
+                                    "not_fit": {
+                                      "type": "integer"
+                                    },
+                                    "no_skill_check": {
+                                      "type": "integer"
+                                    },
+                                    "verified": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                },
+                                "by_channel": {
+                                  "type": "object",
+                                  "properties": {
+                                    "whatsapp": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sent": {
+                                          "type": "integer"
+                                        },
+                                        "responded": {
+                                          "type": "integer"
+                                        },
+                                        "completed": {
+                                          "type": "integer"
+                                        }
+                                      }
+                                    },
+                                    "phone": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sent": {
+                                          "type": "integer"
+                                        },
+                                        "responded": {
+                                          "type": "integer"
+                                        },
+                                        "completed": {
+                                          "type": "integer"
+                                        }
+                                      }
+                                    },
+                                    "sms": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sent": {
+                                          "type": "integer"
+                                        },
+                                        "responded": {
+                                          "type": "integer"
+                                        },
+                                        "completed": {
+                                          "type": "integer"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "completed_after_follow_up": {
+                                  "type": "integer",
+                                  "description": "Completed after at least one nudge"
+                                }
+                              },
+                              "description": "The Overview card exactly as the playground shows it, from the same service, so the numbers always agree"
+                            },
+                            "queue": {
+                              "type": "object",
+                              "properties": {
+                                "total_queued": {
+                                  "type": "integer",
+                                  "description": "Candidates whose invite has not gone out yet and who will still be sent: waiting for their questions, or held by the WhatsApp daily limit or the number's health. Retried automatically when the questions are ready or sending capacity returns. Current state, not date-filtered."
+                                }
+                              },
+                              "description": "Queue stats: the same number as the playground Overview's Queue stats card"
+                            },
                             "assigned_candidates": {
                               "type": "integer",
                               "description": "Candidates added to the campaigns in scope"
@@ -13758,6 +13900,10 @@
                                 "completed": {
                                   "type": "integer",
                                   "description": "Finished the verification and have a verdict"
+                                },
+                                "not_interested": {
+                                  "type": "integer",
+                                  "description": "Said No (WhatsApp, a call or the job card), even if they then answered the other-jobs questions. The playground counts these as completed and as responded, so `completed + not_interested` is its Completed"
                                 }
                               }
                             },
@@ -13974,13 +14120,57 @@
                     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
                     "campaign_id": null,
                     "analytics": {
+                      "queue": {
+                        "total_queued": 12
+                      },
+                      "overview": {
+                        "sent": 236,
+                        "sent_by": {
+                          "whatsapp": 200,
+                          "phone": 36,
+                          "sms": 0
+                        },
+                        "responded": 171,
+                        "completed": 109,
+                        "graded": 78,
+                        "not_interested": 31,
+                        "good_fit": 52,
+                        "not_responded_yet": 65,
+                        "avg_time_to_complete_ms": 412000,
+                        "verdicts": {
+                          "good_fit": 52,
+                          "maybe": 14,
+                          "not_fit": 12,
+                          "no_skill_check": 0,
+                          "verified": 78
+                        },
+                        "by_channel": {
+                          "whatsapp": {
+                            "sent": 200,
+                            "responded": 150,
+                            "completed": 95
+                          },
+                          "phone": {
+                            "sent": 36,
+                            "responded": 21,
+                            "completed": 14
+                          },
+                          "sms": {
+                            "sent": 0,
+                            "responded": 0,
+                            "completed": 0
+                          }
+                        },
+                        "completed_after_follow_up": 24
+                      },
                       "assigned_candidates": 240,
                       "tracked_candidates": 240,
                       "funnel": {
                         "sent": 236,
                         "started": 132,
                         "not_started": 104,
-                        "completed": 78
+                        "completed": 78,
+                        "not_interested": 31
                       },
                       "verification_methods": {
                         "total_completed": 78,
@@ -14183,6 +14373,145 @@
                         "analytics": {
                           "type": "object",
                           "properties": {
+                            "overview": {
+                              "type": "object",
+                              "properties": {
+                                "sent": {
+                                  "type": "integer",
+                                  "description": "Invites sent. Anyone still Queued is not counted"
+                                },
+                                "sent_by": {
+                                  "type": "object",
+                                  "properties": {
+                                    "whatsapp": {
+                                      "type": "integer"
+                                    },
+                                    "phone": {
+                                      "type": "integer"
+                                    },
+                                    "sms": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                },
+                                "responded": {
+                                  "type": "integer",
+                                  "description": "Anyone who responded: started the verification, said Yes or No, or answered a call"
+                                },
+                                "completed": {
+                                  "type": "integer",
+                                  "description": "Finished with a grade (`graded`) plus those who said No (`not_interested`), as the playground counts it"
+                                },
+                                "graded": {
+                                  "type": "integer",
+                                  "description": "Finished the verification and were graded"
+                                },
+                                "not_interested": {
+                                  "type": "integer",
+                                  "description": "Said No, on WhatsApp, a call or the job card"
+                                },
+                                "good_fit": {
+                                  "type": "integer",
+                                  "description": "Graded as a Good Fit"
+                                },
+                                "not_responded_yet": {
+                                  "type": "integer"
+                                },
+                                "avg_time_to_complete_ms": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Average time from first answer to completion; null when unknown"
+                                },
+                                "verdicts": {
+                                  "type": "object",
+                                  "properties": {
+                                    "good_fit": {
+                                      "type": "integer"
+                                    },
+                                    "maybe": {
+                                      "type": "integer"
+                                    },
+                                    "not_fit": {
+                                      "type": "integer"
+                                    },
+                                    "no_skill_check": {
+                                      "type": "integer"
+                                    },
+                                    "verified": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                },
+                                "by_channel": {
+                                  "type": "object",
+                                  "properties": {
+                                    "whatsapp": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sent": {
+                                          "type": "integer"
+                                        },
+                                        "responded": {
+                                          "type": "integer"
+                                        },
+                                        "completed": {
+                                          "type": "integer"
+                                        }
+                                      }
+                                    },
+                                    "phone": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sent": {
+                                          "type": "integer"
+                                        },
+                                        "responded": {
+                                          "type": "integer"
+                                        },
+                                        "completed": {
+                                          "type": "integer"
+                                        }
+                                      }
+                                    },
+                                    "sms": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sent": {
+                                          "type": "integer"
+                                        },
+                                        "responded": {
+                                          "type": "integer"
+                                        },
+                                        "completed": {
+                                          "type": "integer"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "completed_after_follow_up": {
+                                  "type": "integer",
+                                  "description": "Completed after at least one nudge"
+                                }
+                              },
+                              "description": "The Overview card exactly as the playground shows it, from the same service, so the numbers always agree"
+                            },
+                            "queue": {
+                              "type": "object",
+                              "properties": {
+                                "total_queued": {
+                                  "type": "integer",
+                                  "description": "Candidates whose invite has not gone out yet and who will still be sent: waiting for their questions, or held by the WhatsApp daily limit or the number's health. Retried automatically when the questions are ready or sending capacity returns. Current state, not date-filtered."
+                                }
+                              },
+                              "description": "Queue stats: the same number as the playground Overview's Queue stats card"
+                            },
                             "campaigns": {
                               "type": "array",
                               "items": {
@@ -14508,6 +14837,49 @@
                     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
                     "campaign_id": null,
                     "analytics": {
+                      "queue": {
+                        "total_queued": 12
+                      },
+                      "overview": {
+                        "sent": 236,
+                        "sent_by": {
+                          "whatsapp": 200,
+                          "phone": 36,
+                          "sms": 0
+                        },
+                        "responded": 171,
+                        "completed": 109,
+                        "graded": 78,
+                        "not_interested": 31,
+                        "good_fit": 52,
+                        "not_responded_yet": 65,
+                        "avg_time_to_complete_ms": 412000,
+                        "verdicts": {
+                          "good_fit": 52,
+                          "maybe": 14,
+                          "not_fit": 12,
+                          "no_skill_check": 0,
+                          "verified": 78
+                        },
+                        "by_channel": {
+                          "whatsapp": {
+                            "sent": 200,
+                            "responded": 150,
+                            "completed": 95
+                          },
+                          "phone": {
+                            "sent": 36,
+                            "responded": 21,
+                            "completed": 14
+                          },
+                          "sms": {
+                            "sent": 0,
+                            "responded": 0,
+                            "completed": 0
+                          }
+                        },
+                        "completed_after_follow_up": 24
+                      },
                       "campaigns": [
                         {
                           "campaign_id": "asmnt_9f2c41d7a8b3e65f",
@@ -14744,6 +15116,145 @@
                         "analytics": {
                           "type": "object",
                           "properties": {
+                            "overview": {
+                              "type": "object",
+                              "properties": {
+                                "sent": {
+                                  "type": "integer",
+                                  "description": "Invites sent. Anyone still Queued is not counted"
+                                },
+                                "sent_by": {
+                                  "type": "object",
+                                  "properties": {
+                                    "whatsapp": {
+                                      "type": "integer"
+                                    },
+                                    "phone": {
+                                      "type": "integer"
+                                    },
+                                    "sms": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                },
+                                "responded": {
+                                  "type": "integer",
+                                  "description": "Anyone who responded: started the verification, said Yes or No, or answered a call"
+                                },
+                                "completed": {
+                                  "type": "integer",
+                                  "description": "Finished with a grade (`graded`) plus those who said No (`not_interested`), as the playground counts it"
+                                },
+                                "graded": {
+                                  "type": "integer",
+                                  "description": "Finished the verification and were graded"
+                                },
+                                "not_interested": {
+                                  "type": "integer",
+                                  "description": "Said No, on WhatsApp, a call or the job card"
+                                },
+                                "good_fit": {
+                                  "type": "integer",
+                                  "description": "Graded as a Good Fit"
+                                },
+                                "not_responded_yet": {
+                                  "type": "integer"
+                                },
+                                "avg_time_to_complete_ms": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Average time from first answer to completion; null when unknown"
+                                },
+                                "verdicts": {
+                                  "type": "object",
+                                  "properties": {
+                                    "good_fit": {
+                                      "type": "integer"
+                                    },
+                                    "maybe": {
+                                      "type": "integer"
+                                    },
+                                    "not_fit": {
+                                      "type": "integer"
+                                    },
+                                    "no_skill_check": {
+                                      "type": "integer"
+                                    },
+                                    "verified": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                },
+                                "by_channel": {
+                                  "type": "object",
+                                  "properties": {
+                                    "whatsapp": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sent": {
+                                          "type": "integer"
+                                        },
+                                        "responded": {
+                                          "type": "integer"
+                                        },
+                                        "completed": {
+                                          "type": "integer"
+                                        }
+                                      }
+                                    },
+                                    "phone": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sent": {
+                                          "type": "integer"
+                                        },
+                                        "responded": {
+                                          "type": "integer"
+                                        },
+                                        "completed": {
+                                          "type": "integer"
+                                        }
+                                      }
+                                    },
+                                    "sms": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sent": {
+                                          "type": "integer"
+                                        },
+                                        "responded": {
+                                          "type": "integer"
+                                        },
+                                        "completed": {
+                                          "type": "integer"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "completed_after_follow_up": {
+                                  "type": "integer",
+                                  "description": "Completed after at least one nudge"
+                                }
+                              },
+                              "description": "The Overview card exactly as the playground shows it, from the same service, so the numbers always agree"
+                            },
+                            "queue": {
+                              "type": "object",
+                              "properties": {
+                                "total_queued": {
+                                  "type": "integer",
+                                  "description": "Candidates whose invite has not gone out yet and who will still be sent: waiting for their questions, or held by the WhatsApp daily limit or the number's health. Retried automatically when the questions are ready or sending capacity returns. Current state, not date-filtered."
+                                }
+                              },
+                              "description": "Queue stats: the same number as the playground Overview's Queue stats card"
+                            },
                             "assigned_candidates": {
                               "type": "integer",
                               "description": "Candidates added to the campaigns in scope"
@@ -14770,6 +15281,10 @@
                                 "completed": {
                                   "type": "integer",
                                   "description": "Finished the verification and have a verdict"
+                                },
+                                "not_interested": {
+                                  "type": "integer",
+                                  "description": "Said No (WhatsApp, a call or the job card), even if they then answered the other-jobs questions. The playground counts these as completed and as responded, so `completed + not_interested` is its Completed"
                                 }
                               }
                             },
@@ -14986,13 +15501,57 @@
                     "mandate_id": null,
                     "campaign_id": "asmnt_9f2c41d7a8b3e65f",
                     "analytics": {
+                      "queue": {
+                        "total_queued": 12
+                      },
+                      "overview": {
+                        "sent": 236,
+                        "sent_by": {
+                          "whatsapp": 200,
+                          "phone": 36,
+                          "sms": 0
+                        },
+                        "responded": 171,
+                        "completed": 109,
+                        "graded": 78,
+                        "not_interested": 31,
+                        "good_fit": 52,
+                        "not_responded_yet": 65,
+                        "avg_time_to_complete_ms": 412000,
+                        "verdicts": {
+                          "good_fit": 52,
+                          "maybe": 14,
+                          "not_fit": 12,
+                          "no_skill_check": 0,
+                          "verified": 78
+                        },
+                        "by_channel": {
+                          "whatsapp": {
+                            "sent": 200,
+                            "responded": 150,
+                            "completed": 95
+                          },
+                          "phone": {
+                            "sent": 36,
+                            "responded": 21,
+                            "completed": 14
+                          },
+                          "sms": {
+                            "sent": 0,
+                            "responded": 0,
+                            "completed": 0
+                          }
+                        },
+                        "completed_after_follow_up": 24
+                      },
                       "assigned_candidates": 240,
                       "tracked_candidates": 240,
                       "funnel": {
                         "sent": 236,
                         "started": 132,
                         "not_started": 104,
-                        "completed": 78
+                        "completed": 78,
+                        "not_interested": 31
                       },
                       "verification_methods": {
                         "total_completed": 78,
