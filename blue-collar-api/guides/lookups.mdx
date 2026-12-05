@@ -9,7 +9,7 @@ Where the job is:
 - **In India:** search a place with `GET /locations` and send it as the mandate's `location` (`name` → `city`, `state` → `state`).
 - **Outside India:** list the countries with `GET /countries`, then send `location_type: "abroad"` and the picked `code`s (1–10) as `countries`.
 
-Employment type and shift are fixed lists too: read them with `GET /employment-types` and `GET /shifts`, and send the pick as `employment_type` / `shift` so the playground shows it as a choice (other text is still accepted as sent).
+Employment type and shift are fixed lists too: read them with `GET /employment-types` and `GET /shifts`, and send the pick as `employment_type` / `shift` so the playground shows it as a choice. Both take only values from their lists; any other text is refused.
 
 All four are optional lookups that hold no data of yours; `mandates:read` or `mandates:write` opens them.
 
@@ -132,7 +132,7 @@ Can also return the [common errors](/blue-collar-api/reference/errors). [Full sc
 
 `GET /employment-types`
 
-The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. Other text is still accepted and kept as sent.
+The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. `employment_type` takes only these values; any other text is refused.
 
 **Scope:** `mandates:read` or `mandates:write`
 
@@ -186,7 +186,7 @@ Can also return the [common errors](/blue-collar-api/reference/errors). [Full sc
 
 `GET /shifts`
 
-The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. Other text is still accepted and kept as sent.
+The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. `shift` takes only these values; any other text is refused.
 
 **Scope:** `mandates:read` or `mandates:write`
 

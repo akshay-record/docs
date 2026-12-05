@@ -67,8 +67,8 @@ Create the job Record verifies candidates against. Returns `mandate_id`; questio
 | `location` | `object` | **Required for an India job.** A place in India: `{ city, state?, pincode? }` (find it with `GET /locations`). Not allowed when `location_type` is `abroad`, which takes `countries` instead. |
 | `countries` | `array<string>` | **With `abroad`.** Needed when `location_type` is `abroad`: 1–10 different ISO 3166-1 alpha-2 codes such as `SG` (list them with `GET /countries`; lower case is accepted and stored upper case). India (`IN`) cannot be picked. Not allowed for an India job. |
 | `experience` | `object` | **Required.** `{ min_years, max_years }`, whole years 0–50, `max_years` at least `min_years`. Send both. |
-| `employment_type` | `string` | **Required.** Pick from `GET /employment-types` (Full-time, Part-time, Contract, …). Other text up to 100 characters is kept as sent. |
-| `shift` | `string` | Optional. Pick from `GET /shifts` (Day shift, Night shift, Rotational, General). Other text up to 100 characters is kept as sent. |
+| `employment_type` | `string` | **Required.** One of the values from `GET /employment-types` (Full-time, Part-time, Contract, Temporary, Internship, Apprenticeship, Freelance, Trainee, Seasonal, Gig / On-demand). Any other text is refused. |
+| `shift` | `string` | Optional. One of the values from `GET /shifts`: Day shift, Night shift, Rotational, General. Any other text is refused. |
 | `salary` | `object` | **Required.** `{ min, max }` per month in INR; `max` at least `min`. |
 | `description` | `string` | **Required.** Up to 1,500 characters. |
 | `openings` | `integer` | Optional. 1 to 100000. |
@@ -608,8 +608,8 @@ Replace the whole mandate (send the full body again). An identical resend change
 | `openings` | `integer` | 1 to 100000. |
 | `salary` | `object` | **Required.** Monthly range in INR. Fields: `min`, `max`, `currency`, `period`. |
 | `description` | `string` | **Required.** Up to 1,500 characters (the question generator's limit). |
-| `shift` | `string` | Use a value from GET /shifts so the playground shows it as a choice; any other text is kept as sent. |
-| `employment_type` | `string` | **Required.** Use a value from GET /employment-types so the playground shows it as a choice; any other text is kept as sent. |
+| `shift` | `string` | Optional. One of the playground's Shift choices (the same list as GET /shifts). Any other text is refused. |
+| `employment_type` | `string` | **Required.** One of the playground's Employment type choices (the same list as GET /employment-types). Any other text is refused. |
 | `methods` | `array<string>` | Any non-empty mix; candidates always go enrichment → skills → interest. Omit to use the workflow's default. Each one of `data_enrichment`, `skill_verification`, `interest_collection`. |
 | `skills` | `array<object>` | **Required.** Exactly 3 skills. Fields: `skill_id`, `verify`, `name`, `pending`. |
 | `enrichment_questions` | `array<object>` | **Required.** 1 to 5 enrichment questions (10 when `data_enrichment` is the only method). Fields: `key`, `type`, `text`, `knockout`, `required`. |
