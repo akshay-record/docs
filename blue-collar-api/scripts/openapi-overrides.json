@@ -231,7 +231,7 @@
     "fields": {
       "workflow_id": "From step 1.",
       "title, company_name": "Plain text, up to 200 characters.",
-      "skills": "`{ skill_id, verify }` or `{ name, pending: true }` (a skill you requested). Exactly 3 skills.",
+      "skills": "`{ skill_id }` or `{ name, pending: true }` (a skill you requested). Exactly 3 skills.",
       "methods": "Which checks run. Leave out to use the workflow’s `default_methods`.",
       "enrichment_questions": "Required. 1–5 items (up to 10 when `data_enrichment` is the only method) `{ key, type: yes_no | voice, text, knockout: yes | no, required }`.",
       "job_id": "Optional. Your own job id. If you send it, it must not be in use. Without it, use `mandate_id`.",
@@ -240,7 +240,7 @@
       "countries": "Needed when `location_type` is `abroad`: 1–10 different ISO 3166-1 alpha-2 codes such as `SG` (list them with `GET /countries`; lower case is accepted and stored upper case). India (`IN`) cannot be picked. Not allowed for an India job.",
       "experience": "Required. `{ min_years, max_years }`, whole years 0–50, `max_years` at least `min_years`. Send both.",
       "employment_type": "Required. One of the values from `GET /employment-types` (Full-time, Part-time, Contract, Temporary, Internship, Apprenticeship, Freelance, Trainee, Seasonal, Gig / On-demand). Any other text is refused.",
-      "shift": "Optional. One of the values from `GET /shifts`: Day shift, Night shift, Rotational, General. Any other text is refused.",
+      "shift": "Required. One of the values from `GET /shifts`: Day shift, Night shift, Rotational, General. Any other text is refused.",
       "salary": "Required. `{ min, max }` per month in INR; `max` at least `min`.",
       "description": "Required. Up to 1,500 characters.",
       "openings": "Optional. 1 to 100000."
@@ -249,7 +249,7 @@
       [
         400,
         "VALIDATION_FAILED",
-        "Unknown skill, `verify` on a skill that cannot be verified, repeated skill / question key, a check without its data, `abroad` without `countries` (or with `location`), `countries` on an India job, an unknown or non-selectable country code, or experience above 50 years."
+        "Unknown skill, repeated skill / question key, a check without its data, `abroad` without `countries` (or with `location`), `countries` on an India job, an unknown or non-selectable country code, or experience above 50 years."
       ],
       [
         422,
@@ -441,7 +441,7 @@
     "description": "Send your candidates (name + phone) for a mandate. Record contacts and verifies them. Returns `campaign_id`.",
     "danger": true,
     "fields": {
-      "mandate_id": "From step 2 (or send your own `job_id` instead, never both).",
+      "mandate_id": "From step 2.",
       "start": "`now` sends at once; `manual` only creates a draft (start it later).",
       "candidates": "1–1,000 of `{ name, phone, external_id? }`. Phone: exactly 10 digits (`9876543210`), no `+91`, spaces or dashes. Bad numbers come back in `rejected`.",
       "name, external_id, language": "Campaign name, your unique id for it, language `en` `hi` `ta` `te` `kn` `ml` `bn` `mr` (default `en`)."
@@ -450,7 +450,7 @@
       [
         400,
         "VALIDATION_FAILED",
-        "Both or neither of `mandate_id` / `job_id`, or no usable phone number."
+        "Missing or malformed `mandate_id`, a `job_id` (not accepted here), or no usable phone number."
       ],
       [
         402,

@@ -14,7 +14,7 @@ Before you create one, pick its [skills](/blue-collar-api/guides/skills) and, if
 ## Rules the server checks
 
 - Exactly 3 skills. The playground keeps three.
-- `verify: true` means candidates are tested on that skill. In the skill verification step, Raya asks a spoken question on each verified skill and scores the answer into the candidate's result. A skill with `verify: false` is listed on the job but not tested. Only skills marked `verifiable` can be verified.
+- In the skill verification step, Raya asks a spoken question on each of the job's skills and scores the answer into the candidate's result, as in the playground. There is no per-skill switch. A skill that is not `verifiable` is listed on the job but not tested.
 - At most 5 screening questions (10 when `data_enrichment` is the only method, as in the playground), each a `yes_no` (Yes / No) or `voice` (the candidate answers in their own words) question. Any other `type`, or an `options` field, answers `400 VALIDATION_FAILED`.
 - If `skill_verification` is on, you need at least 1 verified skill.
 - `enrichment_questions` is required: send 1 to 5 questions (10 when `data_enrichment` is the only method).
@@ -40,7 +40,7 @@ Repeat `GET /mandates/{mandate_id}` until `status` is `ready`. A campaign create
 | Screening questions | Yes | `PUT …/questions` or `PUT …/enrichment-questions` (1–5, or 10 with enrichment only; your own text) |
 | Which checks run | Yes | `PUT …/methods` |
 | Open or closed | Yes | `POST …/close` and `POST …/reopen` |
-| Skill questions (the 3 Record writes) | Regenerate only | `PUT …/questions` with `skill_questions.regenerate`: all 3 or chosen slots. Record writes the new text; you cannot supply or edit it. Changing which skills have `verify: true` also regenerates them. Read them with `GET …/questions`. |
+| Skill questions (the 3 Record writes) | Regenerate only | `PUT …/questions` with `skill_questions.regenerate`: all 3 or chosen slots. Record writes the new text; you cannot supply or edit it. Changing the skills also regenerates them. Read them with `GET …/questions`. |
 | Interest questions | No | A fixed prompt per language ("Apart from the job, what other work have you done?"). You can only switch it on or off by adding or removing `interest_collection` in `methods`. |
 
 Any change is refused with `409 CONFLICT` while the mandate is `preparing` (wait for `Retry-After`), and a mandate takes at most 10 changes an hour. Mandates made in the playground can be changed the same way as ones made through the API. A full replace overwrites the questions and settings with what you send; a partial change (methods, skills, questions) starts from what the playground stored.
@@ -59,7 +59,7 @@ Create the job Record verifies candidates against. Returns `mandate_id`; questio
 |---|---|---|
 | `workflow_id` | `string` | **Required.** From step 1. |
 | `title`, `company_name` | `string` | **Required.** Plain text, up to 200 characters. |
-| `skills` | `array<object>` | **Required.** Exactly 3 skills: `{ skill_id, verify }` or `{ name, pending: true }` (a skill you requested). `verify: true` marks the skills candidates are tested on; none has to be marked. |
+| `skills` | `array<object>` | **Required.** Exactly 3 skills: `{ skill_id }` or `{ name, pending: true }` (a skill you requested). |
 | `methods` | `array<string>` | Which checks run. Leave out to use the workflow’s `default_methods`. |
 | `enrichment_questions` | `array<object>` | **Required.** 1–5 items (up to 10 when `data_enrichment` is the only method) `{ key, type: yes_no \| voice, text, knockout: yes \| no, required }`. |
 | `job_id` | `string` | **Optional.** Your own job id. If you send it, it must not be in use. Without it, use `mandate_id`. |
@@ -68,7 +68,7 @@ Create the job Record verifies candidates against. Returns `mandate_id`; questio
 | `countries` | `array<string>` | **With `abroad`.** Needed when `location_type` is `abroad`: 1–10 different ISO 3166-1 alpha-2 codes such as `SG` (list them with `GET /countries`; lower case is accepted and stored upper case). India (`IN`) cannot be picked. Not allowed for an India job. |
 | `experience` | `object` | **Required.** `{ min_years, max_years }`, whole years 0–50, `max_years` at least `min_years`. Send both. |
 | `employment_type` | `string` | **Required.** One of the values from `GET /employment-types` (Full-time, Part-time, Contract, Temporary, Internship, Apprenticeship, Freelance, Trainee, Seasonal, Gig / On-demand). Any other text is refused. |
-| `shift` | `string` | Optional. One of the values from `GET /shifts`: Day shift, Night shift, Rotational, General. Any other text is refused. |
+| `shift` | `string` | **Required.** One of the values from `GET /shifts`: Day shift, Night shift, Rotational, General. Any other text is refused. |
 | `salary` | `object` | **Required.** `{ min, max }` per month in INR; `max` at least `min`. |
 | `description` | `string` | **Required.** Up to 1,500 characters. |
 | `openings` | `integer` | Optional. 1 to 100000. |
@@ -90,9 +90,9 @@ const res = await call("POST", "/api/v1/partner/mandates", {
   "employment_type": "Full-time",
   "methods": ["data_enrichment", "skill_verification", "interest_collection"],
   "skills": [
-    { "skill_id": "sk_36440", "verify": true },
-    { "skill_id": "sk_38973", "verify": true },
-    { "skill_id": "sk_38824", "verify": true }
+    { "skill_id": "sk_36440" },
+    { "skill_id": "sk_38973" },
+    { "skill_id": "sk_38824" }
   ],
   "enrichment_questions": [
     {
@@ -128,9 +128,9 @@ res = call("POST", "/api/v1/partner/mandates", {
     "employment_type": "Full-time",
     "methods": ["data_enrichment", "skill_verification", "interest_collection"],
     "skills": [
-        {"skill_id": "sk_36440", "verify": True},
-        {"skill_id": "sk_38973", "verify": True},
-        {"skill_id": "sk_38824", "verify": True}
+        {"skill_id": "sk_36440" },
+        {"skill_id": "sk_38973" },
+        {"skill_id": "sk_38824" }
     ],
     "enrichment_questions": [
         {
@@ -166,9 +166,9 @@ pcall POST "/api/v1/partner/mandates" '{
   "employment_type": "Full-time",
   "methods": ["data_enrichment", "skill_verification", "interest_collection"],
   "skills": [
-    { "skill_id": "sk_36440", "verify": true },
-    { "skill_id": "sk_38973", "verify": true },
-    { "skill_id": "sk_38824", "verify": true }
+    { "skill_id": "sk_36440" },
+    { "skill_id": "sk_38973" },
+    { "skill_id": "sk_38824" }
   ],
   "enrichment_questions": [
     {
@@ -209,7 +209,7 @@ Save `data.mandate_id` for the next step.
 
 | Error | When |
 |---|---|
-| 400 `VALIDATION_FAILED` | Unknown skill, `verify` on a skill that cannot be verified, repeated skill / question key, a check without its data, `abroad` without `countries` (or with `location`), `countries` on an India job, an unknown or non-selectable country code, or experience above 50 years. |
+| 400 `VALIDATION_FAILED` | Unknown skill, repeated skill / question key, a check without its data, `abroad` without `countries` (or with `location`), `countries` on an India job, an unknown or non-selectable country code, or experience above 50 years. |
 | 422 `LIMIT_EXCEEDED` | More than 3 skills or 5 questions. |
 | 404 `NOT_FOUND` | `workflow_id` not found. |
 | 409 `CONFLICT` | Workflow is archived, or `job_id` is already used. |
@@ -268,19 +268,16 @@ pcall GET "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4"
       {
         "skill_id": "sk_36440",
         "name": "Forklift Basic Operation",
-        "verify": true,
         "status": "active"
       },
       {
         "skill_id": "sk_38973",
         "name": "Pallet Jack Safety Check",
-        "verify": true,
         "status": "active"
       },
       {
         "skill_id": "sk_38824",
         "name": "Packing Station Setup",
-        "verify": true,
         "status": "active"
       }
     ],
@@ -389,19 +386,16 @@ pcall GET "/api/v1/partner/mandates?limit=50"
           {
             "skill_id": "sk_36440",
             "name": "Forklift Basic Operation",
-            "verify": true,
             "status": "active"
           },
           {
             "skill_id": "sk_38973",
             "name": "Pallet Jack Safety Check",
-            "verify": true,
             "status": "active"
           },
           {
             "skill_id": "sk_38824",
             "name": "Packing Station Setup",
-            "verify": true,
             "status": "active"
           }
         ],
@@ -608,10 +602,10 @@ Replace the whole mandate (send the full body again). An identical resend change
 | `openings` | `integer` | 1 to 100000. |
 | `salary` | `object` | **Required.** Monthly range in INR. Fields: `min`, `max`, `currency`, `period`. |
 | `description` | `string` | **Required.** Up to 1,500 characters (the question generator's limit). |
-| `shift` | `string` | Optional. One of the playground's Shift choices (the same list as GET /shifts). Any other text is refused. |
+| `shift` | `string` | **Required.** One of the playground's Shift choices (the same list as GET /shifts). Any other text is refused. |
 | `employment_type` | `string` | **Required.** One of the playground's Employment type choices (the same list as GET /employment-types). Any other text is refused. |
 | `methods` | `array<string>` | Any non-empty mix; candidates always go enrichment → skills → interest. Omit to use the workflow's default. Each one of `data_enrichment`, `skill_verification`, `interest_collection`. |
-| `skills` | `array<object>` | **Required.** Exactly 3 skills. Fields: `skill_id`, `verify`, `name`, `pending`. |
+| `skills` | `array<object>` | **Required.** Exactly 3 skills. Fields: `skill_id`, `name`, `pending`. |
 | `enrichment_questions` | `array<object>` | **Required.** 1 to 5 enrichment questions (10 when `data_enrichment` is the only method). Fields: `key`, `type`, `text`, `knockout`, `required`. |
 
 <CodeGroup>
@@ -631,9 +625,9 @@ const res = await call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2
   "employment_type": "Full-time",
   "methods": ["data_enrichment", "skill_verification", "interest_collection"],
   "skills": [
-    { "skill_id": "sk_36440", "verify": true },
-    { "skill_id": "sk_38973", "verify": true },
-    { "skill_id": "sk_38824", "verify": true }
+    { "skill_id": "sk_36440" },
+    { "skill_id": "sk_38973" },
+    { "skill_id": "sk_38824" }
   ],
   "enrichment_questions": [
     {
@@ -669,9 +663,9 @@ res = call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4", {
     "employment_type": "Full-time",
     "methods": ["data_enrichment", "skill_verification", "interest_collection"],
     "skills": [
-        {"skill_id": "sk_36440", "verify": True},
-        {"skill_id": "sk_38973", "verify": True},
-        {"skill_id": "sk_38824", "verify": True}
+        {"skill_id": "sk_36440" },
+        {"skill_id": "sk_38973" },
+        {"skill_id": "sk_38824" }
     ],
     "enrichment_questions": [
         {
@@ -707,9 +701,9 @@ pcall PUT "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4" '{
   "employment_type": "Full-time",
   "methods": ["data_enrichment", "skill_verification", "interest_collection"],
   "skills": [
-    { "skill_id": "sk_36440", "verify": true },
-    { "skill_id": "sk_38973", "verify": true },
-    { "skill_id": "sk_38824", "verify": true }
+    { "skill_id": "sk_36440" },
+    { "skill_id": "sk_38973" },
+    { "skill_id": "sk_38824" }
   ],
   "enrichment_questions": [
     {
@@ -828,16 +822,16 @@ Replace only the skill list. Changing the verified skills regenerates the skill 
 
 | Field | Type | Description |
 |---|---|---|
-| `skills` | `array<object>` | **Required.** Exactly 3 skills. Fields: `skill_id`, `verify`, `name`, `pending`. |
+| `skills` | `array<object>` | **Required.** Exactly 3 skills. Fields: `skill_id`, `name`, `pending`. |
 
 <CodeGroup>
 
 ```javascript JavaScript
 const res = await call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills", {
   "skills": [
-    { "skill_id": "sk_36440", "verify": true },
-    { "skill_id": "sk_38973", "verify": true },
-    { "skill_id": "sk_38824", "verify": true }
+    { "skill_id": "sk_36440" },
+    { "skill_id": "sk_38973" },
+    { "skill_id": "sk_38824" }
   ]
 });
 const { data } = await res.json();
@@ -846,9 +840,9 @@ const { data } = await res.json();
 ```python Python
 res = call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills", {
     "skills": [
-        {"skill_id": "sk_36440", "verify": True},
-        {"skill_id": "sk_38973", "verify": True},
-        {"skill_id": "sk_38824", "verify": True}
+        {"skill_id": "sk_36440" },
+        {"skill_id": "sk_38973" },
+        {"skill_id": "sk_38824" }
     ]
 })
 data = res.json()["data"]
@@ -857,9 +851,9 @@ data = res.json()["data"]
 ```bash cURL
 pcall PUT "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills" '{
   "skills": [
-    { "skill_id": "sk_36440", "verify": true },
-    { "skill_id": "sk_38973", "verify": true },
-    { "skill_id": "sk_38824", "verify": true }
+    { "skill_id": "sk_36440" },
+    { "skill_id": "sk_38973" },
+    { "skill_id": "sk_38824" }
   ]
 }'
 ```
