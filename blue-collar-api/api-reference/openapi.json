@@ -4610,7 +4610,7 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 100000,
-                    "description": "Job details. `description` up to 1,500 characters."
+                    "description": "Optional. 1 to 100000."
                   },
                   "salary": {
                     "type": "object",
