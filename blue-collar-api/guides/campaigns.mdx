@@ -165,7 +165,7 @@ Save `data.campaign.campaign_id` for the next step.
 
 | Error | When |
 |---|---|
-| 400 `VALIDATION_FAILED` | Both or neither of `mandate_id` / `job_id`, or no usable phone number. |
+| 400 `VALIDATION_FAILED` | Missing or malformed `mandate_id`, a `job_id` (not accepted here), or no usable phone number. |
 | 402 `INSUFFICIENT_CREDITS` | Not enough credits (1 per candidate when skill verification is on). |
 | 403 `FORBIDDEN` | TEST key with a number not on its list. |
 | 404 `NOT_FOUND` | No such mandate. |

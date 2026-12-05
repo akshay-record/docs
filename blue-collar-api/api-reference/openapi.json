@@ -9582,7 +9582,7 @@
             }
           },
           "400": {
-            "description": "`VALIDATION_FAILED`: Both or neither of `mandate_id` / `job_id`, or no usable phone number.",
+            "description": "`VALIDATION_FAILED`: Missing or malformed `mandate_id`, a `job_id` (not accepted here), or no usable phone number.",
             "content": {
               "application/json": {
                 "schema": {

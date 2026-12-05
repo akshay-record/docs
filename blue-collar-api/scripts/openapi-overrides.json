@@ -357,7 +357,7 @@
       [
         400,
         "VALIDATION_FAILED",
-        "Both or neither of `mandate_id` / `job_id`, or no usable phone number."
+        "Missing or malformed `mandate_id`, a `job_id` (not accepted here), or no usable phone number."
       ],
       [
         402,
