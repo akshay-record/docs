@@ -2772,7 +2772,7 @@
           "Lookups"
         ],
         "summary": "List employment types",
-        "description": "The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. Other text is still accepted and kept as sent.\n\n**Scope:** `mandates:read` or `mandates:write`",
+        "description": "The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. `employment_type` takes only these values; any other text is refused.\n\n**Scope:** `mandates:read` or `mandates:write`",
         "parameters": [],
         "responses": {
           "200": {
@@ -2920,7 +2920,7 @@
           "Lookups"
         ],
         "summary": "List shifts",
-        "description": "The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. Other text is still accepted and kept as sent.\n\n**Scope:** `mandates:read` or `mandates:write`",
+        "description": "The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. `shift` takes only these values; any other text is refused.\n\n**Scope:** `mandates:read` or `mandates:write`",
         "parameters": [],
         "responses": {
           "200": {
@@ -5092,14 +5092,29 @@
                   },
                   "shift": {
                     "type": "string",
-                    "maxLength": 100,
-                    "description": "Use a value from GET /shifts so the playground shows it as a choice; any other text is kept as sent"
+                    "enum": [
+                      "Day shift",
+                      "Night shift",
+                      "Rotational",
+                      "General"
+                    ],
+                    "description": "Optional. One of the playground's Shift choices (the same list as GET /shifts)"
                   },
                   "employment_type": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 100,
-                    "description": "Required. Use a value from GET /employment-types so the playground shows it as a choice; any other text is kept as sent"
+                    "enum": [
+                      "Full-time",
+                      "Part-time",
+                      "Contract",
+                      "Temporary",
+                      "Internship",
+                      "Apprenticeship",
+                      "Freelance",
+                      "Trainee",
+                      "Seasonal",
+                      "Gig / On-demand"
+                    ],
+                    "description": "Required. One of the playground's Employment type choices (the same list as GET /employment-types)"
                   },
                   "methods": {
                     "type": "array",
@@ -5222,6 +5237,7 @@
                   "workflow_id",
                   "title",
                   "company_name",
+                  "location",
                   "experience",
                   "salary",
                   "description",
@@ -6037,14 +6053,29 @@
                   },
                   "shift": {
                     "type": "string",
-                    "maxLength": 100,
-                    "description": "Use a value from GET /shifts so the playground shows it as a choice; any other text is kept as sent"
+                    "enum": [
+                      "Day shift",
+                      "Night shift",
+                      "Rotational",
+                      "General"
+                    ],
+                    "description": "Optional. One of the playground's Shift choices (the same list as GET /shifts)"
                   },
                   "employment_type": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 100,
-                    "description": "Required. Use a value from GET /employment-types so the playground shows it as a choice; any other text is kept as sent"
+                    "enum": [
+                      "Full-time",
+                      "Part-time",
+                      "Contract",
+                      "Temporary",
+                      "Internship",
+                      "Apprenticeship",
+                      "Freelance",
+                      "Trainee",
+                      "Seasonal",
+                      "Gig / On-demand"
+                    ],
+                    "description": "Required. One of the playground's Employment type choices (the same list as GET /employment-types)"
                   },
                   "methods": {
                     "type": "array",
