@@ -47,11 +47,10 @@ Send your candidates (name + phone) for a mandate. Record contacts and verifies 
 
 | Field | Type | Description |
 |---|---|---|
-| `mandate_id` | `string` | **Required.** From step 2 (or send your own `job_id` instead, never both). |
+| `mandate_id` | `string` | **Required.** From step 2. |
 | `start` | `string` | **Required.** `now` sends at once; `manual` only creates a draft (start it later). |
 | `candidates` | `array<object>` | **Required.** 1–1,000 of `{ name, phone, external_id? }` (`external_id` is optional). Phone: exactly 10 digits (`9876543210`), no `+91`, spaces or dashes. Bad numbers come back in `rejected`. Each candidate can also carry `metadata`: up to 10 fields of your own (needs `external_id`), returned unchanged on every result. |
 | `name`, `external_id`, `language` | `string` | **Optional.** Campaign name, your unique id for it, language `en` `hi` `ta` `te` `kn` `ml` `bn` `mr` (default `en`). |
-| `job_id` | `string` | **Optional.** Your own job id, if the mandate was created with one. Send this or mandate_id, not both. |
 
 <CodeGroup>
 
@@ -170,7 +169,7 @@ Save `data.campaign.campaign_id` for the next step.
 
 | Error | When |
 |---|---|
-| 400 `VALIDATION_FAILED` | Both or neither of `mandate_id` / `job_id`, or no usable phone number. |
+| 400 `VALIDATION_FAILED` | Missing or malformed `mandate_id`, a `job_id` (not accepted here), or no usable phone number. |
 | 402 `INSUFFICIENT_CREDITS` | Not enough credits (1 per candidate when skill verification is on). |
 | 403 `FORBIDDEN` | TEST key with a number not on its list. |
 | 404 `NOT_FOUND` | No such mandate. |
