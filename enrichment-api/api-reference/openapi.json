@@ -1229,7 +1229,8 @@
                               "type": "integer"
                             },
                             "link_opened": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Candidates who tapped Start (the playground's Responded step)"
                             },
                             "completed": {
                               "type": "integer"
@@ -1245,6 +1246,16 @@
                             "type": "integer"
                           },
                           "description": "Candidates per status"
+                        },
+                        "queue": {
+                          "type": "object",
+                          "properties": {
+                            "total_queued": {
+                              "type": "integer",
+                              "description": "Candidates not sent yet who will still be sent: waiting for the questions to be ready, or held by the WhatsApp daily limit or the number's health. Sent automatically when the questions are ready or sending capacity returns. Current state, not date-filtered."
+                            }
+                          },
+                          "description": "Queue stats: the same number as the playground Overview's Queue stats card"
                         }
                       }
                     }
@@ -1266,10 +1277,12 @@
                     },
                     "standing": {
                       "completed": 41,
-                      "in_progress": 8,
+                      "responded": 8,
                       "sent": 62,
-                      "not_interested": 5,
-                      "opted_out": 2
+                      "not_interested": 5
+                    },
+                    "queue": {
+                      "total_queued": 12
                     }
                   }
                 }
@@ -2043,7 +2056,8 @@
                               "type": "integer"
                             },
                             "failed": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Always 0: a WhatsApp delivery error keeps the candidate Sent, so nothing counts as failed"
                             }
                           }
                         },
@@ -2071,6 +2085,16 @@
                               }
                             }
                           }
+                        },
+                        "queue": {
+                          "type": "object",
+                          "properties": {
+                            "total_queued": {
+                              "type": "integer",
+                              "description": "Candidates not sent yet who will still be sent: waiting for the questions to be ready, or held by the WhatsApp daily limit or the number's health. Sent automatically when the questions are ready or sending capacity returns. Current state, not date-filtered."
+                            }
+                          },
+                          "description": "Queue stats: the same number as the playground Overview's Queue stats card"
                         }
                       }
                     }
@@ -2109,6 +2133,9 @@
                           "answered": 1
                         }
                       ]
+                    },
+                    "queue": {
+                      "total_queued": 12
                     }
                   }
                 }
@@ -2600,15 +2627,11 @@
             "schema": {
               "type": "string",
               "enum": [
-                "completed",
-                "interested",
-                "in_progress",
-                "link_opened",
-                "sent",
                 "queued",
-                "not_interested",
-                "opted_out",
-                "failed"
+                "sent",
+                "responded",
+                "completed",
+                "not_interested"
               ]
             },
             "example": "completed"
@@ -2692,15 +2715,11 @@
                               "status": {
                                 "type": "string",
                                 "enum": [
-                                  "completed",
-                                  "interested",
-                                  "in_progress",
-                                  "link_opened",
-                                  "sent",
                                   "queued",
-                                  "not_interested",
-                                  "opted_out",
-                                  "failed"
+                                  "sent",
+                                  "responded",
+                                  "completed",
+                                  "not_interested"
                                 ]
                               },
                               "language": {
@@ -2950,15 +2969,11 @@
                         "status": {
                           "type": "string",
                           "enum": [
-                            "completed",
-                            "interested",
-                            "in_progress",
-                            "link_opened",
-                            "sent",
                             "queued",
-                            "not_interested",
-                            "opted_out",
-                            "failed"
+                            "sent",
+                            "responded",
+                            "completed",
+                            "not_interested"
                           ]
                         },
                         "language": {
