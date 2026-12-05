@@ -236,11 +236,14 @@
       "enrichment_questions": "Required. 1–5 items (up to 10 when `data_enrichment` is the only method) `{ key, type: yes_no | voice, text, knockout: yes | no, required }`.",
       "job_id": "Optional. Your own job id. If you send it, it must not be in use. Without it, use `mandate_id`.",
       "location_type": "`india` (default) or `abroad`. Same as the playground’s Abroad option.",
-      "location": "A place in India: `{ city, state?, pincode? }` (find it with `GET /locations`). Not allowed when `location_type` is `abroad`.",
+      "location": "Required for an India job. A place in India: `{ city, state?, pincode? }` (find it with `GET /locations`). Not allowed when `location_type` is `abroad`.",
       "countries": "Needed when `location_type` is `abroad`: 1–10 different ISO 3166-1 alpha-2 codes such as `SG` (list them with `GET /countries`; lower case is accepted and stored upper case). India (`IN`) cannot be picked. Not allowed for an India job.",
-      "experience": "`{ min_years, max_years }`, whole years 0–50, `max_years` at least `min_years`. Send both. Leave it out to clear it on a replace.",
-      "employment_type, shift": "Pick from `GET /employment-types` (Full-time, Part-time, Contract, …) and `GET /shifts` (Day shift, Night shift, Rotational, General). Other text up to 100 characters is kept as sent.",
-      "openings, salary, description": "Job details. `description` up to 1,500 characters."
+      "experience": "Required. `{ min_years, max_years }`, whole years 0–50, `max_years` at least `min_years`. Send both.",
+      "employment_type": "Required. Pick from `GET /employment-types` (Full-time, Part-time, Contract, …). Other text up to 100 characters is kept as sent.",
+      "shift": "Optional. Pick from `GET /shifts` (Day shift, Night shift, Rotational, General). Other text up to 100 characters is kept as sent.",
+      "salary": "Required. `{ min, max }` per month in INR; `max` at least `min`.",
+      "description": "Required. Up to 1,500 characters.",
+      "openings": "Optional. 1 to 100000."
     },
     "errors": [
       [

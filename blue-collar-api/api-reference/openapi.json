@@ -5015,7 +5015,7 @@
                       "city"
                     ],
                     "additionalProperties": false,
-                    "description": "A place in India (find it with GET /locations). Leave it out for an abroad job"
+                    "description": "Required for an India job: a place in India (find it with GET /locations). Leave it out for an abroad job, which takes `countries` instead"
                   },
                   "countries": {
                     "type": "array",
@@ -5045,13 +5045,13 @@
                       "max_years"
                     ],
                     "additionalProperties": false,
-                    "description": "Whole years, 0 to 50"
+                    "description": "Required. Whole years, 0 to 50"
                   },
                   "openings": {
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 100000,
-                    "description": "Job details. `description` up to 1,500 characters."
+                    "description": "Optional. 1 to 100000."
                   },
                   "salary": {
                     "type": "object",
@@ -5082,12 +5082,13 @@
                       "max"
                     ],
                     "additionalProperties": false,
-                    "description": "Job details. `description` up to 1,500 characters."
+                    "description": "Required: the monthly salary range in INR"
                   },
                   "description": {
                     "type": "string",
+                    "minLength": 1,
                     "maxLength": 1500,
-                    "description": "Up to 1,500 characters (the question generator's limit)"
+                    "description": "Required. Up to 1,500 characters (the question generator's limit)"
                   },
                   "shift": {
                     "type": "string",
@@ -5096,8 +5097,9 @@
                   },
                   "employment_type": {
                     "type": "string",
+                    "minLength": 1,
                     "maxLength": 100,
-                    "description": "Use a value from GET /employment-types so the playground shows it as a choice; any other text is kept as sent"
+                    "description": "Required. Use a value from GET /employment-types so the playground shows it as a choice; any other text is kept as sent"
                   },
                   "methods": {
                     "type": "array",
@@ -5220,6 +5222,10 @@
                   "workflow_id",
                   "title",
                   "company_name",
+                  "experience",
+                  "salary",
+                  "description",
+                  "employment_type",
                   "skills",
                   "enrichment_questions"
                 ],
@@ -5955,7 +5961,7 @@
                       "city"
                     ],
                     "additionalProperties": false,
-                    "description": "A place in India (find it with GET /locations). Leave it out for an abroad job"
+                    "description": "Required for an India job: a place in India (find it with GET /locations). Leave it out for an abroad job, which takes `countries` instead"
                   },
                   "countries": {
                     "type": "array",
@@ -5985,7 +5991,7 @@
                       "max_years"
                     ],
                     "additionalProperties": false,
-                    "description": "Whole years, 0 to 50"
+                    "description": "Required. Whole years, 0 to 50"
                   },
                   "openings": {
                     "type": "integer",
@@ -6020,12 +6026,14 @@
                       "min",
                       "max"
                     ],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "description": "Required: the monthly salary range in INR"
                   },
                   "description": {
                     "type": "string",
+                    "minLength": 1,
                     "maxLength": 1500,
-                    "description": "Up to 1,500 characters (the question generator's limit)"
+                    "description": "Required. Up to 1,500 characters (the question generator's limit)"
                   },
                   "shift": {
                     "type": "string",
@@ -6034,8 +6042,9 @@
                   },
                   "employment_type": {
                     "type": "string",
+                    "minLength": 1,
                     "maxLength": 100,
-                    "description": "Use a value from GET /employment-types so the playground shows it as a choice; any other text is kept as sent"
+                    "description": "Required. Use a value from GET /employment-types so the playground shows it as a choice; any other text is kept as sent"
                   },
                   "methods": {
                     "type": "array",
@@ -6153,6 +6162,10 @@
                   "workflow_id",
                   "title",
                   "company_name",
+                  "experience",
+                  "salary",
+                  "description",
+                  "employment_type",
                   "skills",
                   "enrichment_questions"
                 ],
