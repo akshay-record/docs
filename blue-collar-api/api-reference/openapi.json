@@ -2772,7 +2772,7 @@
           "Lookups"
         ],
         "summary": "List employment types",
-        "description": "The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. Other text is still accepted and kept as sent.\n\n**Scope:** `mandates:read` or `mandates:write`",
+        "description": "The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. `employment_type` takes only these values; any other text is refused.\n\n**Scope:** `mandates:read` or `mandates:write`",
         "parameters": [],
         "responses": {
           "200": {
@@ -2920,7 +2920,7 @@
           "Lookups"
         ],
         "summary": "List shifts",
-        "description": "The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. Other text is still accepted and kept as sent.\n\n**Scope:** `mandates:read` or `mandates:write`",
+        "description": "The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. `shift` takes only these values; any other text is refused.\n\n**Scope:** `mandates:read` or `mandates:write`",
         "parameters": [],
         "responses": {
           "200": {
@@ -4801,6 +4801,7 @@
                 "required": [
                   "title",
                   "company_name",
+                  "location",
                   "experience",
                   "salary",
                   "description",
