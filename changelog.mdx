@@ -4,6 +4,56 @@ title: "Changelog"
 
 Stay up to date with new features, improvements, and bug fixes shipped in Record.
 
+<Update label="30/11/2026">
+  ## Billing, sharing and downloads
+
+  _v0.6.7_
+
+  **Platform**
+
+  - Billing and Usage now covers enrichment as a third usage type, alongside credit top-up, usage tracking and invoices in the Playground.
+  - A job mandate can be shared by email, like a spreadsheet. People with a Playground login get their own access, others can view only.
+  - Users can be managed at organisation level, with roles and per-project access.
+  - Results can be downloaded as a formatted PDF.
+  - Job description stats can be downloaded.
+  - The logs page has more filters.
+  - Available credits can be checked over the API for white collar, matching blue collar.
+
+  **Skill Verification Agent**
+
+  - Context calls connect more reliably, with number rotation and spam alerts.
+</Update>
+
+<Update label="23/11/2026">
+  ## Dashboard metrics and call reliability
+
+  _v0.6.6_
+
+  **Platform**
+
+  - The dashboard shows metrics as numbers and percentages across workflows, job mandates and campaigns, with a conversion funnel, channel breakdown and assessment progress, so you can see where candidates drop off. Covers both blue collar and white collar.
+  - Queue stats under each job description show candidates waiting to be processed or sent, including those held back by template sending limits.
+  - The Playground sidebar is reorganised and the whole Playground loads faster.
+  - Candidates who said they are not interested can be filtered by their stated preference.
+  - Website visitors now confirm their number with a WhatsApp OTP before a verification is sent.
+  - Fallback and context calls support Bengali and Marathi.
+
+  **Candidate experience**
+
+  - The verification now runs in six clear steps, shown on a progress bar: Language, Job details, Permissions, Quick questions, Skill check and More about you.
+  - A volume check runs before the questions start, so candidates do not miss what is being asked.
+  - Candidates who are not interested can say so at any point and give a reason, instead of dropping out silently.
+
+  **Enrichment Agent**
+
+  - Drop-off during a fallback call is now tracked, so you can see where a candidate left and why.
+
+  **Skill Verification Agent**
+
+  - Calls rotate across numbers and flag spam risk, so more candidates are reached.
+  - Retries are spaced out at 2, 4 and 6 hours instead of going out back to back.
+</Update>
+
 <Update label="16/11/2026">
   ## Candidate experience, follow-up sequence and credits
 
