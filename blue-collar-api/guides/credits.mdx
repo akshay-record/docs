@@ -20,8 +20,8 @@ Each verification method on a job has its own price per candidate:
 
 | `service` | Charged when |
 |---|---|
-| `skill_verification` | The job uses skill verification. |
-| `data_enrichment` | The job uses data enrichment. |
+| `skill_verification` | The job uses skill verification. Charged when the invite is sent to the candidate, not when they start or finish: a candidate whose `skill_verification` is still `not_started` has already been charged. |
+| `data_enrichment` | The job uses data enrichment. Charged when the invite is sent, in the same way. |
 
 A campaign whose job uses both is charged for each. A price of `null` means none is set for your organisation, and a campaign that needs that method is refused.
 

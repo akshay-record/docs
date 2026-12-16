@@ -12,7 +12,7 @@ A workflow is a reusable template: how candidates are reached and when. Create i
 ## How workflows work
 
 - **Defaults for jobs.** `default_methods` are the checks a mandate runs when it sends no `methods` of its own. Changing them later affects only mandates that send none; existing mandates keep theirs.
-- **Channels and timing.** `delivery` picks WhatsApp, voice call and SMS backup; Record switches all three on by default, as it does in the playground. `schedule` is required: the daily send window, the days, the time zone and how often to retry.
+- **Channels and timing.** `delivery` picks WhatsApp, voice call and SMS backup; Record switches all three on by default, as it does in the playground. `sms_backup` is a fallback, not a second message: with it off no SMS is ever sent, and with it on an SMS goes only after the WhatsApp invite failed or is held back, never at the same time as it. `schedule` is required: the daily send window, the days, the time zone and how often to retry.
 - **Verification methods.** Every workflow answers with `verification_methods`. Record switches both on for every workflow; you cannot set or change them.
 - **Changing.** `PATCH` changes only the fields you send. Send `start_time` and `end_time` together; other `schedule` keys merge, and `days` is replaced as a whole list.
 - **No delete.** The API does not delete or archive workflows. To stop using one, `PATCH` its `status` to `inactive`.
@@ -34,7 +34,7 @@ Create the template your jobs run under: how candidates are reached, when, and w
 | `external_id` | `string` | **Optional.** Your own id (A-Z a-z 0-9 . _ : -, up to 128). Must be unique. Without it, use `workflow_id`. |
 | `status` | `string` | `active` (default), `inactive` or `draft`. |
 | `default_methods` | `array<string>` | Optional. Checks a mandate uses when it sends none, each listed once: `data_enrichment`, `skill_verification`, `interest_collection`. Leave out for all three. |
-| `delivery` | `object` | Optional. Channels: `whatsapp`, `voice_call`, `sms_backup`, each `true` or `false`. Leave out for all three on, as Record sets them for every blue-collar workflow. |
+| `delivery` | `object` | Optional. Channels: `whatsapp`, `voice_call`, `sms_backup`, each `true` or `false`. Leave out for all three on, as Record sets them for every blue-collar workflow. With `sms_backup` off no SMS is sent. |
 | `schedule` | `object` | **Required.** Send all six keys below. |
 | `schedule.start_time` | `string` | **Required.** Send window start, "HH:MM" (24-hour). |
 | `schedule.end_time` | `string` | **Required.** Send window end, "HH:MM" (24-hour). |
