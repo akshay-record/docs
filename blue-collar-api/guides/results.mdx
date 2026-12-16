@@ -33,7 +33,7 @@ A result is what Record **collected** from the candidate: the answers to your sc
   "reason": null,
   "delivery_error": null,
   "attempts": 3,
-  "language": "tamil",
+  "language": "ta",
   "location_name": "Coimbatore",
   "pincode": "641001",
   "metadata": { "ats_application_id": "app_991" },
@@ -224,7 +224,7 @@ pcall GET "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/results?limit=50"
         "reason": null,
         "delivery_error": null,
         "attempts": 3,
-        "language": "tamil",
+        "language": "ta",
         "location_name": "Coimbatore",
         "pincode": "641001",
         "metadata": { "ats_application_id": "app_991" },
@@ -347,7 +347,7 @@ pcall GET "/api/v1/partner/results/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01"
     "reason": null,
     "delivery_error": null,
     "attempts": 3,
-    "language": "tamil",
+    "language": "ta",
     "location_name": "Coimbatore",
     "pincode": "641001",
     "metadata": { "ats_application_id": "app_991" },
@@ -483,11 +483,11 @@ Match on `key`, never on `label` (display text that may be reworded). Steps come
 
 | `key` | Step |
 |---|---|
-| `queued` | Nothing has gone out yet. If the send is on hold, the `detail` says why (`Held back: …`). |
-| `whatsapp_sent`, `whatsapp_delivered`, `whatsapp_failed` | The WhatsApp invite. For `whatsapp_failed`, the `detail` is the provider's reason. |
+| `queued` | WhatsApp has not gone out yet. If it is on hold, the label reads "WhatsApp not sent yet" and the `detail` says WhatsApp is temporarily unavailable (and that the candidate was contacted by SMS, when so). |
+| `whatsapp_sent`, `whatsapp_delivered`, `whatsapp_failed` | The WhatsApp invite. For `whatsapp_failed`, the `detail` is the plain `delivery_error.message`. |
 | `tapped_yes`, `tapped_no`, `link_opened` | The candidate's reply and the link. |
 | `reminder_sent`, `no_reply`, `link_not_opened` | Reminders and what Record is waiting for. |
-| `sms_sent`, `sms_failed` | The backup SMS. Only sent when the workflow has `sms_backup` on, and only after WhatsApp failed or is on hold. |
+| `sms_sent`, `sms_failed` | The invite SMS, sent with every invite. A candidate with `sms_sent` counts as contacted (`delivery: "sent"`) even when WhatsApp failed or is on hold. |
 | `call` | One voice call. |
 | `call_queued`, `call_next` | The next call, and the one after it if there is no answer. |
 | `completed` | The candidate finished the verification. |
@@ -508,13 +508,13 @@ One row per candidate with progress, verdict and score, and one candidate's full
 
 `GET /campaigns/{campaign_id}/candidates`
 
-One row per candidate: `candidate_id`, interested or not, progress, verdict and score, plus `delivery` (queued, sent, failed), `delivery_error` and `can_resend`, so you can see who needs their link sent again. `delivery_error` is why the WhatsApp invite did not go out, as the provider reported it: the reason for `failed`, or for a send held back while `delivery` is still `queued`; it is `null` when nothing went wrong. Phone numbers are never returned. A key with only `campaigns:write` gets the rows with `verdict`, `total_score` and `report_url` left null.
+One row per candidate: `candidate_id`, their `reply` (interested or not), progress, verdict and score, plus `delivery` (queued, sent, failed), `delivery_error` and `can_resend`, so you can see who needs their link sent again. `delivery_error` is why the WhatsApp invite did not go out, as the provider reported it: the reason for `failed`, or for a send held back while `delivery` is still `queued`; it is `null` when nothing went wrong. Phone numbers are never returned. A key with only `campaigns:write` gets the rows with `verdict`, `total_score` and `report_url` left null.
 
 **Scope:** `results:read` or `campaigns:write`
 
 | Query | Type | Description |
 |---|---|---|
-| `status` | `string` | One of `interested`, `not_interested`, `no_answer_yet`. A candidate whose WhatsApp could not be delivered stays `no_answer_yet`; check `delivery` for it. |
+| `reply` | `string` | What the candidate said to the invite: `interested`, `not_interested` or `no_answer_yet`. (The old name was `status`.) A candidate whose WhatsApp could not be delivered stays `no_answer_yet`; check `delivery` for it. |
 | `progress` | `string` | One of `not_yet_started`, `in_progress`, `completed`. |
 | `updated_since` | `string` | ISO 8601 date-time. |
 | `limit` | `integer` | 1 to 200, default 100. |
@@ -545,7 +545,7 @@ pcall GET "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates?limit=100
         "candidate_id": "a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01",
         "external_id": "cand-88231",
         "name": "Ravi Kumar",
-        "status": "interested",
+        "reply": "interested",
         "progress": "completed",
         "verdict": "Good Fit",
         "total_score": 78,
@@ -617,7 +617,7 @@ pcall GET "/api/v1/partner/candidates/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01/resul
     "campaign_id": "asmnt_9f2c41d7a8b3e65f",
     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
     "job_id": "job-10452",
-    "status": "interested",
+    "reply": "interested",
     "progress": "completed",
     "methods": {
       "data_enrichment": {
@@ -661,3 +661,17 @@ pcall GET "/api/v1/partner/candidates/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01/resul
 | 403 `SCOPE_MISSING` | `include=answers` also needs the `results:answers` scope. |
 
 Can also return the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/results/get-a-candidate-verdict)
+
+
+### Delivery errors
+
+`delivery_error` is `null` or `{ "code", "message" }`. The code is stable; the message is plain wording. The provider's own text and Record's sending numbers are never shown.
+
+| `code` | Meaning |
+|---|---|
+| `whatsapp_unavailable` | WhatsApp is temporarily unavailable. Record sends the invite again when it is back. If an SMS went out, the message says so. |
+| `whatsapp_undeliverable` | WhatsApp cannot deliver to this number. |
+| `whatsapp_opted_out` | The candidate has opted out of WhatsApp messages. |
+| `whatsapp_failed` | The WhatsApp send failed for another reason. |
+
+`sent_at` on a candidate is when the first message went out, by WhatsApp or SMS, whichever came first.

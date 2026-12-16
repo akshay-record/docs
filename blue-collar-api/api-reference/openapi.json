@@ -3116,7 +3116,9 @@
                         "type": "boolean"
                       },
                       "sms_backup": {
-                        "type": "boolean"
+                        "const": true,
+                        "type": "boolean",
+                        "description": "Read-only, always true: every invite also sends an SMS. Sending false is refused"
                       }
                     },
                     "additionalProperties": false,
@@ -3195,7 +3197,7 @@
                 "delivery": {
                   "whatsapp": true,
                   "voice_call": true,
-                  "sms_backup": false
+                  "sms_backup": true
                 },
                 "schedule": {
                   "start_time": "09:00",
@@ -3304,7 +3306,9 @@
                               "type": "boolean"
                             },
                             "sms_backup": {
-                              "type": "boolean"
+                              "const": true,
+                              "type": "boolean",
+                              "description": "Always true: every invite also sends an SMS next to WhatsApp"
                             }
                           }
                         },
@@ -3374,7 +3378,7 @@
                     "delivery": {
                       "whatsapp": true,
                       "voice_call": true,
-                      "sms_backup": false
+                      "sms_backup": true
                     },
                     "schedule": {
                       "start_time": "09:00",
@@ -3430,17 +3434,17 @@
           {
             "lang": "bash",
             "label": "cURL",
-            "source": "pcall POST \"/api/v1/partner/workflows\" '{\n  \"external_id\": \"wf-warehouse-chennai\",\n  \"name\": \"Warehouse associates - Chennai\",\n  \"status\": \"active\",\n  \"default_methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"delivery\": {\n    \"whatsapp\": true,\n    \"voice_call\": true,\n    \"sms_backup\": false\n  },\n  \"schedule\": {\n    \"start_time\": \"09:00\",\n    \"end_time\": \"19:00\",\n    \"days\": [\n      \"mon\",\n      \"tue\",\n      \"wed\",\n      \"thu\",\n      \"fri\",\n      \"sat\"\n    ],\n    \"timezone\": \"Asia/Kolkata\",\n    \"max_retries\": 3,\n    \"retry_after_hours\": 6\n  }\n}'"
+            "source": "pcall POST \"/api/v1/partner/workflows\" '{\n  \"external_id\": \"wf-warehouse-chennai\",\n  \"name\": \"Warehouse associates - Chennai\",\n  \"status\": \"active\",\n  \"default_methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"delivery\": {\n    \"whatsapp\": true,\n    \"voice_call\": true,\n    \"sms_backup\": true\n  },\n  \"schedule\": {\n    \"start_time\": \"09:00\",\n    \"end_time\": \"19:00\",\n    \"days\": [\n      \"mon\",\n      \"tue\",\n      \"wed\",\n      \"thu\",\n      \"fri\",\n      \"sat\"\n    ],\n    \"timezone\": \"Asia/Kolkata\",\n    \"max_retries\": 3,\n    \"retry_after_hours\": 6\n  }\n}'"
           },
           {
             "lang": "javascript",
             "label": "JavaScript",
-            "source": "const res = await call(\"POST\", \"/api/v1/partner/workflows\", {\n  \"external_id\": \"wf-warehouse-chennai\",\n  \"name\": \"Warehouse associates - Chennai\",\n  \"status\": \"active\",\n  \"default_methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"delivery\": {\n    \"whatsapp\": true,\n    \"voice_call\": true,\n    \"sms_backup\": false\n  },\n  \"schedule\": {\n    \"start_time\": \"09:00\",\n    \"end_time\": \"19:00\",\n    \"days\": [\n      \"mon\",\n      \"tue\",\n      \"wed\",\n      \"thu\",\n      \"fri\",\n      \"sat\"\n    ],\n    \"timezone\": \"Asia/Kolkata\",\n    \"max_retries\": 3,\n    \"retry_after_hours\": 6\n  }\n});\nconst { data } = await res.json();"
+            "source": "const res = await call(\"POST\", \"/api/v1/partner/workflows\", {\n  \"external_id\": \"wf-warehouse-chennai\",\n  \"name\": \"Warehouse associates - Chennai\",\n  \"status\": \"active\",\n  \"default_methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"delivery\": {\n    \"whatsapp\": true,\n    \"voice_call\": true,\n    \"sms_backup\": true\n  },\n  \"schedule\": {\n    \"start_time\": \"09:00\",\n    \"end_time\": \"19:00\",\n    \"days\": [\n      \"mon\",\n      \"tue\",\n      \"wed\",\n      \"thu\",\n      \"fri\",\n      \"sat\"\n    ],\n    \"timezone\": \"Asia/Kolkata\",\n    \"max_retries\": 3,\n    \"retry_after_hours\": 6\n  }\n});\nconst { data } = await res.json();"
           },
           {
             "lang": "python",
             "label": "Python",
-            "source": "res = call(\"POST\", \"/api/v1/partner/workflows\", {\n    \"external_id\": \"wf-warehouse-chennai\",\n    \"name\": \"Warehouse associates - Chennai\",\n    \"status\": \"active\",\n    \"default_methods\": [\n        \"data_enrichment\",\n        \"skill_verification\",\n        \"interest_collection\"\n    ],\n    \"delivery\": {\n        \"whatsapp\": True,\n        \"voice_call\": True,\n        \"sms_backup\": False\n    },\n    \"schedule\": {\n        \"start_time\": \"09:00\",\n        \"end_time\": \"19:00\",\n        \"days\": [\n            \"mon\",\n            \"tue\",\n            \"wed\",\n            \"thu\",\n            \"fri\",\n            \"sat\"\n        ],\n        \"timezone\": \"Asia/Kolkata\",\n        \"max_retries\": 3,\n        \"retry_after_hours\": 6\n    }\n})\ndata = res.json()[\"data\"]"
+            "source": "res = call(\"POST\", \"/api/v1/partner/workflows\", {\n    \"external_id\": \"wf-warehouse-chennai\",\n    \"name\": \"Warehouse associates - Chennai\",\n    \"status\": \"active\",\n    \"default_methods\": [\n        \"data_enrichment\",\n        \"skill_verification\",\n        \"interest_collection\"\n    ],\n    \"delivery\": {\n        \"whatsapp\": True,\n        \"voice_call\": True,\n        \"sms_backup\": True\n    },\n    \"schedule\": {\n        \"start_time\": \"09:00\",\n        \"end_time\": \"19:00\",\n        \"days\": [\n            \"mon\",\n            \"tue\",\n            \"wed\",\n            \"thu\",\n            \"fri\",\n            \"sat\"\n        ],\n        \"timezone\": \"Asia/Kolkata\",\n        \"max_retries\": 3,\n        \"retry_after_hours\": 6\n    }\n})\ndata = res.json()[\"data\"]"
           }
         ],
         "x-mint": {
@@ -3614,7 +3618,9 @@
                                     "type": "boolean"
                                   },
                                   "sms_backup": {
-                                    "type": "boolean"
+                                    "const": true,
+                                    "type": "boolean",
+                                    "description": "Always true: every invite also sends an SMS next to WhatsApp"
                                   }
                                 }
                               },
@@ -3719,7 +3725,7 @@
                         "delivery": {
                           "whatsapp": true,
                           "voice_call": true,
-                          "sms_backup": false
+                          "sms_backup": true
                         },
                         "schedule": {
                           "start_time": "09:00",
@@ -3899,7 +3905,9 @@
                               "type": "boolean"
                             },
                             "sms_backup": {
-                              "type": "boolean"
+                              "const": true,
+                              "type": "boolean",
+                              "description": "Always true: every invite also sends an SMS next to WhatsApp"
                             }
                           }
                         },
@@ -3969,7 +3977,7 @@
                     "delivery": {
                       "whatsapp": true,
                       "voice_call": true,
-                      "sms_backup": false
+                      "sms_backup": true
                     },
                     "schedule": {
                       "start_time": "09:00",
@@ -4115,7 +4123,9 @@
                         "type": "boolean"
                       },
                       "sms_backup": {
-                        "type": "boolean"
+                        "const": true,
+                        "type": "boolean",
+                        "description": "Read-only, always true: every invite also sends an SMS. Sending false is refused"
                       }
                     },
                     "additionalProperties": false,
@@ -4267,7 +4277,9 @@
                               "type": "boolean"
                             },
                             "sms_backup": {
-                              "type": "boolean"
+                              "const": true,
+                              "type": "boolean",
+                              "description": "Always true: every invite also sends an SMS next to WhatsApp"
                             }
                           }
                         },
@@ -4337,7 +4349,7 @@
                     "delivery": {
                       "whatsapp": true,
                       "voice_call": true,
-                      "sms_backup": false
+                      "sms_backup": true
                     },
                     "schedule": {
                       "start_time": "10:00",
@@ -8767,11 +8779,12 @@
                                 "waiting_for_questions",
                                 "blocked",
                                 "sending",
+                                "sent",
                                 "paused",
                                 "completed",
                                 "cancelled"
                               ],
-                              "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: candidates are being contacted."
+                              "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in, and adding candidates makes it `sending` again. paused, completed, cancelled: as set."
                             },
                             "blocked": {
                               "anyOf": [
@@ -8815,7 +8828,7 @@
                                 },
                                 "held": {
                                   "type": "integer",
-                                  "description": "Part of `queued`: held back by WhatsApp (a limit or the sending number's health), tried again later"
+                                  "description": "Held back by WhatsApp (a limit or the sending number's health) and not yet reached by SMS: Record tries again. Not counted in `queued`"
                                 }
                               }
                             },
@@ -9057,6 +9070,7 @@
                 "waiting_for_questions",
                 "blocked",
                 "sending",
+                "sent",
                 "paused",
                 "completed",
                 "cancelled"
@@ -9149,11 +9163,12 @@
                                   "waiting_for_questions",
                                   "blocked",
                                   "sending",
+                                  "sent",
                                   "paused",
                                   "completed",
                                   "cancelled"
                                 ],
-                                "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: candidates are being contacted."
+                                "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in, and adding candidates makes it `sending` again. paused, completed, cancelled: as set."
                               },
                               "blocked": {
                                 "anyOf": [
@@ -9197,7 +9212,7 @@
                                   },
                                   "held": {
                                     "type": "integer",
-                                    "description": "Part of `queued`: held back by WhatsApp (a limit or the sending number's health), tried again later"
+                                    "description": "Held back by WhatsApp (a limit or the sending number's health) and not yet reached by SMS: Record tries again. Not counted in `queued`"
                                   }
                                 }
                               },
@@ -9436,11 +9451,12 @@
                             "waiting_for_questions",
                             "blocked",
                             "sending",
+                            "sent",
                             "paused",
                             "completed",
                             "cancelled"
                           ],
-                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: candidates are being contacted."
+                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in, and adding candidates makes it `sending` again. paused, completed, cancelled: as set."
                         },
                         "blocked": {
                           "anyOf": [
@@ -9484,7 +9500,7 @@
                             },
                             "held": {
                               "type": "integer",
-                              "description": "Part of `queued`: held back by WhatsApp (a limit or the sending number's health), tried again later"
+                              "description": "Held back by WhatsApp (a limit or the sending number's health) and not yet reached by SMS: Record tries again. Not counted in `queued`"
                             }
                           }
                         },
@@ -9568,13 +9584,29 @@
                                   "delivery_error": {
                                     "anyOf": [
                                       {
-                                        "type": "string"
+                                        "type": "object",
+                                        "properties": {
+                                          "code": {
+                                            "type": "string",
+                                            "enum": [
+                                              "whatsapp_unavailable",
+                                              "whatsapp_undeliverable",
+                                              "whatsapp_opted_out",
+                                              "whatsapp_failed"
+                                            ],
+                                            "description": "Stable code: whatsapp_unavailable (WhatsApp is held back or down, Record tries again), whatsapp_undeliverable, whatsapp_opted_out, whatsapp_failed"
+                                          },
+                                          "message": {
+                                            "type": "string",
+                                            "description": "A plain message, safe to show. It says when the candidate was contacted by SMS instead"
+                                          }
+                                        }
                                       },
                                       {
                                         "type": "null"
                                       }
                                     ],
-                                    "description": "Why the WhatsApp invite did not go out, as the provider reported it; for `failed`, or for a send held back while `delivery` is `queued`"
+                                    "description": "Why the WhatsApp invite did not go out, or null when nothing went wrong. Never the provider's own text"
                                   },
                                   "can_resend": {
                                     "type": "boolean",
@@ -9762,11 +9794,12 @@
                             "waiting_for_questions",
                             "blocked",
                             "sending",
+                            "sent",
                             "paused",
                             "completed",
                             "cancelled"
                           ],
-                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: candidates are being contacted."
+                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in, and adding candidates makes it `sending` again. paused, completed, cancelled: as set."
                         },
                         "blocked": {
                           "anyOf": [
@@ -9810,7 +9843,7 @@
                             },
                             "held": {
                               "type": "integer",
-                              "description": "Part of `queued`: held back by WhatsApp (a limit or the sending number's health), tried again later"
+                              "description": "Held back by WhatsApp (a limit or the sending number's health) and not yet reached by SMS: Record tries again. Not counted in `queued`"
                             }
                           }
                         },
@@ -10102,11 +10135,12 @@
                                 "waiting_for_questions",
                                 "blocked",
                                 "sending",
+                                "sent",
                                 "paused",
                                 "completed",
                                 "cancelled"
                               ],
-                              "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: candidates are being contacted."
+                              "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in, and adding candidates makes it `sending` again. paused, completed, cancelled: as set."
                             },
                             "blocked": {
                               "anyOf": [
@@ -10150,7 +10184,7 @@
                                 },
                                 "held": {
                                   "type": "integer",
-                                  "description": "Part of `queued`: held back by WhatsApp (a limit or the sending number's health), tried again later"
+                                  "description": "Held back by WhatsApp (a limit or the sending number's health) and not yet reached by SMS: Record tries again. Not counted in `queued`"
                                 }
                               }
                             },
@@ -10376,10 +10410,10 @@
             "example": "asmnt_9f2c41d7a8b3e65f"
           },
           {
-            "name": "status",
+            "name": "reply",
             "in": "query",
             "required": false,
-            "description": "unreachable is no longer returned: a WhatsApp delivery error keeps the candidate as no_answer_yet",
+            "description": "What the candidate has said to the invite. no_answer_yet = no reply yet. (A result record's own `status` is a different field: pending, completed, declined or failed.) unreachable is no longer returned: a WhatsApp delivery error keeps the candidate as no_answer_yet",
             "schema": {
               "type": "string",
               "enum": [
@@ -10477,7 +10511,7 @@
                               "name": {
                                 "type": "string"
                               },
-                              "status": {
+                              "reply": {
                                 "type": "string",
                                 "enum": [
                                   "interested",
@@ -10485,7 +10519,7 @@
                                   "no_answer_yet",
                                   "unreachable"
                                 ],
-                                "description": "unreachable is no longer returned: a WhatsApp delivery error keeps the candidate as no_answer_yet"
+                                "description": "What the candidate has said to the invite. no_answer_yet = no reply yet. (A result record's own `status` is a different field: pending, completed, declined or failed.) unreachable is no longer returned: a WhatsApp delivery error keeps the candidate as no_answer_yet"
                               },
                               "progress": {
                                 "anyOf": [
@@ -10571,13 +10605,29 @@
                               "delivery_error": {
                                 "anyOf": [
                                   {
-                                    "type": "string"
+                                    "type": "object",
+                                    "properties": {
+                                      "code": {
+                                        "type": "string",
+                                        "enum": [
+                                          "whatsapp_unavailable",
+                                          "whatsapp_undeliverable",
+                                          "whatsapp_opted_out",
+                                          "whatsapp_failed"
+                                        ],
+                                        "description": "Stable code: whatsapp_unavailable (WhatsApp is held back or down, Record tries again), whatsapp_undeliverable, whatsapp_opted_out, whatsapp_failed"
+                                      },
+                                      "message": {
+                                        "type": "string",
+                                        "description": "A plain message, safe to show. It says when the candidate was contacted by SMS instead"
+                                      }
+                                    }
                                   },
                                   {
                                     "type": "null"
                                   }
                                 ],
-                                "description": "Why the WhatsApp invite did not go out, as the provider reported it: the reason for `failed`, or for a send held back while `delivery` is still `queued`. null when nothing went wrong"
+                                "description": "Why the WhatsApp invite did not go out, or null when nothing went wrong. Never the provider's own text"
                               },
                               "can_resend": {
                                 "type": "boolean",
@@ -10628,7 +10678,7 @@
                         "candidate_id": "a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01",
                         "external_id": "cand-88231",
                         "name": "Ravi Kumar",
-                        "status": "interested",
+                        "reply": "interested",
                         "progress": "completed",
                         "verdict": "Good Fit",
                         "total_score": 78,
@@ -10682,17 +10732,17 @@
           {
             "lang": "bash",
             "label": "cURL",
-            "source": "pcall GET \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates?status=interested&limit=100\""
+            "source": "pcall GET \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates?reply=interested&limit=100\""
           },
           {
             "lang": "javascript",
             "label": "JavaScript",
-            "source": "const res = await call(\"GET\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates?status=interested&limit=100\");\nconst { data } = await res.json();"
+            "source": "const res = await call(\"GET\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates?reply=interested&limit=100\");\nconst { data } = await res.json();"
           },
           {
             "lang": "python",
             "label": "Python",
-            "source": "res = call(\"GET\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates?status=interested&limit=100\")\ndata = res.json()[\"data\"]"
+            "source": "res = call(\"GET\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates?reply=interested&limit=100\")\ndata = res.json()[\"data\"]"
           }
         ],
         "x-mint": {
@@ -10942,11 +10992,12 @@
                             "waiting_for_questions",
                             "blocked",
                             "sending",
+                            "sent",
                             "paused",
                             "completed",
                             "cancelled"
                           ],
-                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: candidates are being contacted."
+                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in, and adding candidates makes it `sending` again. paused, completed, cancelled: as set."
                         },
                         "blocked": {
                           "anyOf": [
@@ -10990,7 +11041,7 @@
                             },
                             "held": {
                               "type": "integer",
-                              "description": "Part of `queued`: held back by WhatsApp (a limit or the sending number's health), tried again later"
+                              "description": "Held back by WhatsApp (a limit or the sending number's health) and not yet reached by SMS: Record tries again. Not counted in `queued`"
                             }
                           }
                         },
@@ -11195,11 +11246,12 @@
                             "waiting_for_questions",
                             "blocked",
                             "sending",
+                            "sent",
                             "paused",
                             "completed",
                             "cancelled"
                           ],
-                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: candidates are being contacted."
+                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in, and adding candidates makes it `sending` again. paused, completed, cancelled: as set."
                         },
                         "blocked": {
                           "anyOf": [
@@ -11243,7 +11295,7 @@
                             },
                             "held": {
                               "type": "integer",
-                              "description": "Part of `queued`: held back by WhatsApp (a limit or the sending number's health), tried again later"
+                              "description": "Held back by WhatsApp (a limit or the sending number's health) and not yet reached by SMS: Record tries again. Not counted in `queued`"
                             }
                           }
                         },
@@ -11449,7 +11501,7 @@
                           ],
                           "description": "Your job id; null for a mandate created without one"
                         },
-                        "status": {
+                        "reply": {
                           "type": "string",
                           "enum": [
                             "interested",
@@ -11457,7 +11509,7 @@
                             "no_answer_yet",
                             "unreachable"
                           ],
-                          "description": "unreachable is no longer returned: a WhatsApp delivery error keeps the candidate as no_answer_yet"
+                          "description": "What the candidate has said to the invite. no_answer_yet = no reply yet. (A result record's own `status` is a different field: pending, completed, declined or failed.) unreachable is no longer returned: a WhatsApp delivery error keeps the candidate as no_answer_yet"
                         },
                         "progress": {
                           "anyOf": [
@@ -11792,7 +11844,7 @@
                     "campaign_id": "asmnt_9f2c41d7a8b3e65f",
                     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
                     "job_id": "job-10452",
-                    "status": "interested",
+                    "reply": "interested",
                     "progress": "completed",
                     "methods": {
                       "data_enrichment": {
@@ -12241,13 +12293,29 @@
                               "delivery_error": {
                                 "anyOf": [
                                   {
-                                    "type": "string"
+                                    "type": "object",
+                                    "properties": {
+                                      "code": {
+                                        "type": "string",
+                                        "enum": [
+                                          "whatsapp_unavailable",
+                                          "whatsapp_undeliverable",
+                                          "whatsapp_opted_out",
+                                          "whatsapp_failed"
+                                        ],
+                                        "description": "Stable code: whatsapp_unavailable (WhatsApp is held back or down, Record tries again), whatsapp_undeliverable, whatsapp_opted_out, whatsapp_failed"
+                                      },
+                                      "message": {
+                                        "type": "string",
+                                        "description": "A plain message, safe to show. It says when the candidate was contacted by SMS instead"
+                                      }
+                                    }
                                   },
                                   {
                                     "type": "null"
                                   }
                                 ],
-                                "description": "Why the WhatsApp invite did not go out, as the provider reported it (a failed send, or one held back while the candidate is still waiting); null when nothing went wrong. The candidate stays `pending` while SMS and calls can still reach them"
+                                "description": "Why the WhatsApp invite did not go out, or null when nothing went wrong. Never the provider's own text"
                               },
                               "attempts": {
                                 "type": "integer",
@@ -12922,13 +12990,29 @@
                         "delivery_error": {
                           "anyOf": [
                             {
-                              "type": "string"
+                              "type": "object",
+                              "properties": {
+                                "code": {
+                                  "type": "string",
+                                  "enum": [
+                                    "whatsapp_unavailable",
+                                    "whatsapp_undeliverable",
+                                    "whatsapp_opted_out",
+                                    "whatsapp_failed"
+                                  ],
+                                  "description": "Stable code: whatsapp_unavailable (WhatsApp is held back or down, Record tries again), whatsapp_undeliverable, whatsapp_opted_out, whatsapp_failed"
+                                },
+                                "message": {
+                                  "type": "string",
+                                  "description": "A plain message, safe to show. It says when the candidate was contacted by SMS instead"
+                                }
+                              }
                             },
                             {
                               "type": "null"
                             }
                           ],
-                          "description": "Why the WhatsApp invite did not go out, as the provider reported it (a failed send, or one held back while the candidate is still waiting); null when nothing went wrong. The candidate stays `pending` while SMS and calls can still reach them"
+                          "description": "Why the WhatsApp invite did not go out, or null when nothing went wrong. Never the provider's own text"
                         },
                         "attempts": {
                           "type": "integer",
@@ -13514,13 +13598,29 @@
                         "delivery_error": {
                           "anyOf": [
                             {
-                              "type": "string"
+                              "type": "object",
+                              "properties": {
+                                "code": {
+                                  "type": "string",
+                                  "enum": [
+                                    "whatsapp_unavailable",
+                                    "whatsapp_undeliverable",
+                                    "whatsapp_opted_out",
+                                    "whatsapp_failed"
+                                  ],
+                                  "description": "Stable code: whatsapp_unavailable (WhatsApp is held back or down, Record tries again), whatsapp_undeliverable, whatsapp_opted_out, whatsapp_failed"
+                                },
+                                "message": {
+                                  "type": "string",
+                                  "description": "A plain message, safe to show. It says when the candidate was contacted by SMS instead"
+                                }
+                              }
                             },
                             {
                               "type": "null"
                             }
                           ],
-                          "description": "Why the WhatsApp invite did not go out, as the provider reported it (failed, or held back); null otherwise"
+                          "description": "Why the WhatsApp invite did not go out, or null when nothing went wrong. Never the provider's own text"
                         },
                         "steps": {
                           "type": "array",
@@ -14641,6 +14741,10 @@
                               "type": "integer",
                               "description": "People whose invite was sent; each person counts once, by their latest invite"
                             },
+                            "invites_sent": {
+                              "type": "integer",
+                              "description": "Invites sent across all the campaigns of the mandate. A person invited in several campaigns counts once in `reached` and once per campaign here"
+                            },
                             "interested": {
                               "type": "integer"
                             },
@@ -14994,6 +15098,7 @@
                       ],
                       "campaign_count": 1,
                       "reached": 236,
+                      "invites_sent": 236,
                       "interested": 140,
                       "not_interested": 31,
                       "no_response": 65,

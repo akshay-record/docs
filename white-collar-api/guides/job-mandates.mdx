@@ -130,7 +130,7 @@ Use this call to write them again, for example after a change marked them `outda
 
 `PUT /mandates/{mandate_id}/questions` · scope `wc_mandates:write`
 
-Replaces the job's questions with 1 to 200 of yours and marks them `ready`. Sending the same list again changes nothing.
+Replaces the job's questions with 1 to 200 of yours and marks them `ready`. Sending the same list again changes nothing. The marks and question types follow the questions you send; Record remembers the original mix, so asking Record to write the questions again (`POST /mandates/{mandate_id}/questions/generate`) goes back to it.
 
 | Field | |
 |---|---|
