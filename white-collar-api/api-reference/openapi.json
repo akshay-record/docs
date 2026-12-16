@@ -1467,14 +1467,14 @@
                     "properties": {
                       "email_notification": {
                         "type": "boolean",
-                        "description": "true: Record emails each candidate their assessment link. false: Record does not email; the invitation is only recorded"
+                        "description": "Kept so existing requests keep working. Record always emails each candidate their assessment link, so false is accepted and has no effect: the workflow answers true"
                       }
                     },
                     "required": [
                       "email_notification"
                     ],
                     "additionalProperties": false,
-                    "description": "Default: email_notification true"
+                    "description": "Optional. Candidates are always emailed their assessment link, whatever is sent here"
                   }
                 },
                 "required": [
@@ -2009,7 +2009,7 @@
                     "properties": {
                       "email_notification": {
                         "type": "boolean",
-                        "description": "true: Record emails each candidate their assessment link. false: Record does not email; the invitation is only recorded"
+                        "description": "Kept so existing requests keep working. Record always emails each candidate their assessment link, so false is accepted and has no effect: the workflow answers true"
                       }
                     },
                     "required": [
@@ -2229,8 +2229,9 @@
                       ],
                       "additionalProperties": false
                     },
+                    "minItems": 3,
                     "maxItems": 3,
-                    "description": "Skills the assessment should cover, from the skill library (GET /skills/search): at most 3, as in the playground"
+                    "description": "Skills the assessment should cover, from the skill library (GET /skills/search): exactly 3, as in the playground"
                   },
                   "assessment": {
                     "type": "object",
@@ -2322,6 +2323,7 @@
                 "required": [
                   "workflow_id",
                   "job_title",
+                  "skills",
                   "assessment"
                 ],
                 "additionalProperties": false
@@ -3207,8 +3209,9 @@
                       ],
                       "additionalProperties": false
                     },
+                    "minItems": 3,
                     "maxItems": 3,
-                    "description": "Skills the assessment should cover, from the skill library (GET /skills/search): at most 3, as in the playground"
+                    "description": "Skills the assessment should cover, from the skill library (GET /skills/search): exactly 3, as in the playground"
                   },
                   "assessment": {
                     "type": "object",
