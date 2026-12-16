@@ -213,7 +213,7 @@ Can also return the [common errors](/blue-collar-api/reference/errors).
 The numbers shown on the job mandate Overview in the Record playground: funnel, verdicts, channels, languages, other interests and follow-ups. Adds up all campaigns sent on the mandate; add `campaign_id` to look at one of them.
 
 <Note>
-Each person counts **once** across all campaigns of the mandate, by phone number, using their latest invite. If the same person is invited in three campaigns, `reached` and `completed` go up by one, not three. The playground's Logs list shows one row per campaign, so its totals can be higher than these. For one row per campaign, use the campaign analytics below.
+Every candidate of every campaign of the mandate counts **once**, however many channels reached them (WhatsApp and SMS together are still one candidate). The mandate figures are the sum of its campaigns' own figures: `reached`, `interested`, `not_interested`, `no_response` and `completed` add up across the campaigns, and the per-channel numbers never exceed them. The same phone number invited in two campaigns is two candidates.
 </Note>
 
 **Scope:** `analytics:read`

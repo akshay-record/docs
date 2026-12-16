@@ -10,7 +10,7 @@ A campaign sends your candidates (name + mobile number) to a mandate. Record con
 | `mandate_id` from [step 2](/blue-collar-api/guides/job-mandates) | `campaign_id` | `campaigns:write` (reads also allow `results:read`) |
 
 <Warning>
-  **This contacts real people and spends credits** (1 per candidate when skill verification is on). The phone numbers in the samples are placeholders and **may belong to real people**. Replace them with your own number, or with candidates who have agreed to be contacted, before you send a request. A TEST key contacts any number you send, just like a live key. If the mandate is still `preparing`, the campaign waits and goes out by itself when it is `ready`.
+  **This contacts real people and spends credits** (1 per candidate when skill verification is on, taken when the candidate is first reached by WhatsApp or SMS). The phone numbers in the samples are placeholders and **may belong to real people**. Replace them with your own number, or with candidates who have agreed to be contacted, before you send a request. A TEST key contacts any number you send, just like a live key. If the mandate is still `preparing`, the campaign waits and goes out by itself when it is `ready`.
 </Warning>
 
 ## Candidates
@@ -21,13 +21,18 @@ A campaign sends your candidates (name + mobile number) to a mandate. Record con
 - A number that cannot be used does not fail the batch. It comes back in `rejected` with a reason: `invalid_phone`, `duplicate_in_request` or `already_in_campaign`.
 - Up to 1,000 candidates per call, 20,000 per campaign, and 2,000 different people per key per day (TEST keys: 200), reset at midnight IST.
 
+## Counts
+
+`candidates` splits everyone into four groups that never overlap, so `sent + queued + failed + held = total`: `sent` was contacted by WhatsApp or by SMS; `held` is waiting because WhatsApp is temporarily unavailable and no SMS has gone out yet; `failed` could not be reached; `queued` has not been tried yet.
+
 ## Campaign status
 
 | Status | Meaning |
 |---|---|
 | `waiting_for_questions` | Started. Goes out by itself once the mandate is `ready`. |
 | `blocked` | Started but stuck. `blocked.reason` and `blocked.message` say why. |
-| `sending` | Candidates are being contacted. |
+| `sending` | Started and sent, and at least one candidate has not been contacted yet (still queued or held back). |
+| `sent` | Every candidate has been contacted (WhatsApp or SMS) or has failed for good. Nobody is waiting. Adding more candidates puts it back to `sending`. |
 | `paused` | Paused by you. Nobody new is contacted. |
 | `completed` | Finished. |
 | `cancelled` | Stopped for good. |
@@ -145,7 +150,7 @@ pcall POST "/api/v1/partner/campaigns" '{
       "name": "Warehouse Associate - October batch",
       "status": "waiting_for_questions",
       "blocked": null,
-      "language": "english",
+      "language": "en",
       "candidates": { "total": 3, "sent": 0, "queued": 3, "failed": 0, "held": 0 },
       "created_at": "2026-10-05T09:12:44.000Z",
       "started_at": "2026-10-05T09:12:45.000Z",
@@ -166,7 +171,7 @@ Save `data.campaign.campaign_id` for the next step.
 | Error | When |
 |---|---|
 | 400 `VALIDATION_FAILED` | Missing or malformed `mandate_id`, a `job_id` (not accepted here), or no usable phone number. |
-| 402 `INSUFFICIENT_CREDITS` | Not enough credits (1 per candidate when skill verification is on). |
+| 402 `INSUFFICIENT_CREDITS` | Not enough credits to cover the candidates (1 each when skill verification is on). Nothing is charged at this point: a candidate costs 1 credit only once they are first reached by WhatsApp or SMS, so a draft, or a candidate who is never reached, costs nothing. |
 | 403 `FORBIDDEN` | TEST key with a number not on its list. |
 | 404 `NOT_FOUND` | No such mandate. |
 | 409 `CONFLICT` | Mandate is closed, or campaign `external_id` is taken. |
@@ -215,7 +220,7 @@ pcall GET "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f?candidates_limit=100
     "name": "Warehouse Associate - October batch",
     "status": "sending",
     "blocked": null,
-    "language": "english",
+    "language": "en",
     "candidates": { "total": 3, "sent": 3, "queued": 0, "failed": 0, "held": 0 },
     "created_at": "2026-10-05T09:12:44.000Z",
     "started_at": "2026-10-05T09:12:45.000Z",
@@ -261,7 +266,7 @@ List your organisation’s campaigns; filter by `mandate_id` to see one job’s.
 |---|---|---|
 | `mandate_id` | `string` | Record's mandate id (JM_...): the mandate_id returned when you create the mandate. |
 | `job_id` | `string` | Your own id (1 to 128 of A-Z a-z 0-9 . _ : -). |
-| `status` | `string` | One of `draft`, `waiting_for_questions`, `blocked`, `sending`, `paused`, `completed`, `cancelled`. |
+| `status` | `string` | One of `draft`, `waiting_for_questions`, `blocked`, `sending`, `sent`, `paused`, `completed`, `cancelled`. |
 | `limit` | `integer` | 1 to 100, default 50. |
 | `cursor` | `string` | The next_cursor of the previous page. |
 
@@ -294,7 +299,7 @@ pcall GET "/api/v1/partner/campaigns?mandate_id=JM_261009101612456H3N8W2L5C9V1Z4
         "name": "Warehouse Associate - October batch",
         "status": "sending",
         "blocked": null,
-        "language": "english",
+        "language": "en",
         "candidates": { "total": 3, "sent": 3, "queued": 0, "failed": 0, "held": 0 },
         "created_at": "2026-10-05T09:12:44.000Z",
         "started_at": "2026-10-05T09:12:45.000Z",
@@ -386,7 +391,7 @@ pcall POST "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates" '{
       "name": "Warehouse Associate - October batch",
       "status": "waiting_for_questions",
       "blocked": null,
-      "language": "english",
+      "language": "en",
       "candidates": { "total": 4, "sent": 0, "queued": 4, "failed": 0, "held": 0 },
       "created_at": "2026-10-05T09:12:44.000Z",
       "started_at": "2026-10-05T09:12:45.000Z",
@@ -419,7 +424,7 @@ Can also return idempotency errors (`IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_IN_
 
 `POST /campaigns/{campaign_id}/candidates/{candidate_id}/resend`
 
-Send one candidate’s link again over WhatsApp if they have not received or opened it. A candidate whose first send failed (`delivery: "failed"`) can be resent too. A candidate whose first send is on hold (`delivery: "queued"` with a `delivery_error`) cannot: Record sends it when the hold ends, and the call answers `409` with the reason. Resend sends no SMS. Get the `candidate_id` from `GET /campaigns/{campaign_id}/candidates` (look for `can_resend: true`). Only for a started campaign you created, and not while it is paused. A candidate who has completed or declined has nothing to resend. One send per candidate per minute.
+Send one candidate’s link again over WhatsApp if they have not received or opened it. A candidate whose first send failed (`delivery: "failed"`) can be resent too. A candidate whose first send is on hold (`delivery: "queued"` with a `delivery_error`) cannot: Record sends it when the hold ends, and the call answers `409` with the reason. Resend sends no SMS. A candidate who was contacted by SMS only (WhatsApp unavailable) can be resent too. Get the `candidate_id` from `GET /campaigns/{campaign_id}/candidates` (look for `can_resend: true`). Only for a started campaign you created, and not while it is paused. A candidate who has completed or declined has nothing to resend. One send per candidate per minute.
 
 **Scope:** `campaigns:write` · **Idempotency-Key:** optional
 
@@ -500,7 +505,7 @@ pcall POST "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/pause"
     "name": "Warehouse Associate - October batch",
     "status": "paused",
     "blocked": null,
-    "language": "english",
+    "language": "en",
     "candidates": { "total": 3, "sent": 0, "queued": 3, "failed": 0, "held": 0 },
     "created_at": "2026-10-05T09:12:44.000Z",
     "started_at": "2026-10-05T09:12:45.000Z",
@@ -559,7 +564,7 @@ pcall POST "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/resume"
     "name": "Warehouse Associate - October batch",
     "status": "sending",
     "blocked": null,
-    "language": "english",
+    "language": "en",
     "candidates": { "total": 3, "sent": 0, "queued": 3, "failed": 0, "held": 0 },
     "created_at": "2026-10-05T09:12:44.000Z",
     "started_at": "2026-10-05T09:12:45.000Z",
