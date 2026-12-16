@@ -16,7 +16,7 @@ A result is what Record **collected** from the candidate: the answers to your sc
 | `pending` | Invited or answering; not finished. `is_final` is `false` until it finishes. |
 | `completed` | Finished. `output` holds what Record collected. |
 | `declined` | The candidate said they are not interested. |
-| `failed` | No result could be got. `reason` is `no_response` (every attempt went unanswered). A WhatsApp delivery error alone does not make a result `failed`: the candidate stays pending. |
+| `failed` | No result could be got. `reason` is `no_response` (every attempt went unanswered). A WhatsApp delivery error alone does not make a result `failed`: the candidate stays pending, because SMS (when `sms_backup` is on) and voice calls carry on. The provider's reason is in `delivery_error` instead. |
 
 ## The record
 
@@ -30,6 +30,7 @@ A result is what Record **collected** from the candidate: the answers to your sc
   "name": "Ravi Kumar",
   "status": "completed",
   "reason": null,
+  "delivery_error": null,
   "attempts": 3,
   "language": "tamil",
   "location_name": "Coimbatore",
@@ -219,6 +220,7 @@ pcall GET "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/results?limit=50"
         "name": "Ravi Kumar",
         "status": "completed",
         "reason": null,
+        "delivery_error": null,
         "attempts": 3,
         "language": "tamil",
         "location_name": "Coimbatore",
@@ -340,6 +342,7 @@ pcall GET "/api/v1/partner/results/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01"
     "name": "Ravi Kumar",
     "status": "completed",
     "reason": null,
+    "delivery_error": null,
     "attempts": 3,
     "language": "tamil",
     "location_name": "Coimbatore",
@@ -446,6 +449,7 @@ pcall GET "/api/v1/partner/candidates/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01/journ
     "campaign_id": "asmnt_9f2c41d7a8b3e65f",
     "status": "pending",
     "reason": null,
+    "delivery_error": null,
     "steps": [
       { "key": "whatsapp_sent", "label": "WhatsApp message sent", "state": "done", "at": "2026-10-05T09:30:00.000Z", "detail": null },
       { "key": "whatsapp_delivered", "label": "Delivered", "state": "done", "at": "2026-10-05T09:30:00.000Z", "detail": null },
@@ -476,11 +480,11 @@ Match on `key`, never on `label` (display text that may be reworded). Steps come
 
 | `key` | Step |
 |---|---|
-| `queued` | Nothing has gone out yet. |
-| `whatsapp_sent`, `whatsapp_delivered`, `whatsapp_failed` | The WhatsApp invite. |
+| `queued` | Nothing has gone out yet. If the send is on hold, the `detail` says why (`Held back: …`). |
+| `whatsapp_sent`, `whatsapp_delivered`, `whatsapp_failed` | The WhatsApp invite. For `whatsapp_failed`, the `detail` is the provider's reason. |
 | `tapped_yes`, `tapped_no`, `link_opened` | The candidate's reply and the link. |
 | `reminder_sent`, `no_reply`, `link_not_opened` | Reminders and what Record is waiting for. |
-| `sms_sent`, `sms_failed` | The SMS sent next to the WhatsApp message. |
+| `sms_sent`, `sms_failed` | The backup SMS. Only sent when the workflow has `sms_backup` on, and only after WhatsApp failed or is on hold. |
 | `call` | One voice call. |
 | `call_queued`, `call_next` | The next call, and the one after it if there is no answer. |
 | `completed` | The candidate finished the verification. |

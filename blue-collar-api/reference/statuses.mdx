@@ -19,8 +19,10 @@ description: "Every status and fixed value the API uses."
 | Result `status` | `pending` · `completed` · `declined` · `failed` |
 | Result `reason` (failed only) | `no_response` |
 | Candidate row `status` | `interested` · `not_interested` · `no_answer_yet` |
+
+The playground uses its own labels for the same things: a result that is `pending` here is "no answer yet" in the playground's candidate table, and languages are the lowercase English name (`english`, `tamil`) in the playground and the short code (`en`, `ta`) in this API. The API values are the ones to rely on; they do not change with the playground's wording.
 | Candidate row `progress` | `not_yet_started` → `in_progress` → `completed` |
-| Link `delivery` | `queued` · `sent` · `failed` |
+| Link `delivery` | `queued` · `sent` · `failed` (`delivery_error` gives the provider's reason; a send held back by WhatsApp stays `queued`) |
 | Rejected candidate `reason` | `invalid_phone` · `duplicate_in_request` · `already_in_campaign` |
 
 ## Job settings

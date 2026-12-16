@@ -146,7 +146,7 @@ pcall POST "/api/v1/partner/campaigns" '{
       "status": "waiting_for_questions",
       "blocked": null,
       "language": "english",
-      "candidates": { "total": 3, "sent": 0, "queued": 3, "failed": 0 },
+      "candidates": { "total": 3, "sent": 0, "queued": 3, "failed": 0, "held": 0 },
       "created_at": "2026-10-05T09:12:44.000Z",
       "started_at": "2026-10-05T09:12:45.000Z",
       "sent_at": null,
@@ -180,7 +180,7 @@ Can also return idempotency errors (`IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_IN_
 
 `GET /campaigns/{campaign_id}`
 
-See whether it has gone out, is waiting for the job’s questions, is paused or stuck, and how many are contacted. `candidate_list` holds its first candidates (100 by default; `candidates_limit` up to 200, or 0 to leave it out) with their `candidate_id`, `delivery` and `can_resend`; `has_more` says there are more. For all of them, with verdicts and answers, call `GET /campaigns/{campaign_id}/candidates`.
+See whether it has gone out, is waiting for the job’s questions, is paused or stuck, and how many are contacted. `candidate_list` holds its first candidates (100 by default; `candidates_limit` up to 200, or 0 to leave it out) with their `candidate_id`, `delivery`, `delivery_error` and `can_resend`; `has_more` says there are more. `candidates` counts `sent`, `queued` and `failed`; `held` is the part of `queued` that WhatsApp is holding back (a sending limit or the number's health) and Record tries again later, so it is not counted as `failed`. A candidate's `delivery_error` says why. For all of them, with verdicts and answers, call `GET /campaigns/{campaign_id}/candidates`.
 
 **Scope:** `campaigns:write` or `results:read`
 
@@ -216,7 +216,7 @@ pcall GET "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f?candidates_limit=100
     "status": "sending",
     "blocked": null,
     "language": "english",
-    "candidates": { "total": 3, "sent": 3, "queued": 0, "failed": 0 },
+    "candidates": { "total": 3, "sent": 3, "queued": 0, "failed": 0, "held": 0 },
     "created_at": "2026-10-05T09:12:44.000Z",
     "started_at": "2026-10-05T09:12:45.000Z",
     "sent_at": "2026-10-05T09:30:00.000Z",
@@ -229,6 +229,7 @@ pcall GET "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f?candidates_limit=100
           "name": "Ravi Kumar",
           "sent_at": "2026-10-05T09:30:00.000Z",
           "delivery": "sent",
+          "delivery_error": null,
           "can_resend": true
         }
       ],
@@ -294,7 +295,7 @@ pcall GET "/api/v1/partner/campaigns?mandate_id=JM_261009101612456H3N8W2L5C9V1Z4
         "status": "sending",
         "blocked": null,
         "language": "english",
-        "candidates": { "total": 3, "sent": 3, "queued": 0, "failed": 0 },
+        "candidates": { "total": 3, "sent": 3, "queued": 0, "failed": 0, "held": 0 },
         "created_at": "2026-10-05T09:12:44.000Z",
         "started_at": "2026-10-05T09:12:45.000Z",
         "sent_at": "2026-10-05T09:30:00.000Z",
@@ -386,7 +387,7 @@ pcall POST "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates" '{
       "status": "waiting_for_questions",
       "blocked": null,
       "language": "english",
-      "candidates": { "total": 4, "sent": 0, "queued": 4, "failed": 0 },
+      "candidates": { "total": 4, "sent": 0, "queued": 4, "failed": 0, "held": 0 },
       "created_at": "2026-10-05T09:12:44.000Z",
       "started_at": "2026-10-05T09:12:45.000Z",
       "sent_at": null,
@@ -418,7 +419,7 @@ Can also return idempotency errors (`IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_IN_
 
 `POST /campaigns/{campaign_id}/candidates/{candidate_id}/resend`
 
-Send one candidate’s link again over WhatsApp (and SMS) if they have not received or opened it. Get the `candidate_id` from `GET /campaigns/{campaign_id}/candidates` (look for `can_resend: true`). Only for a started campaign you created, and not while it is paused. A candidate who has completed or declined has nothing to resend. One send per candidate per minute.
+Send one candidate’s link again over WhatsApp if they have not received or opened it. A candidate whose first send failed (`delivery: "failed"`) can be resent too. A candidate whose first send is on hold (`delivery: "queued"` with a `delivery_error`) cannot: Record sends it when the hold ends, and the call answers `409` with the reason. Resend sends no SMS. Get the `candidate_id` from `GET /campaigns/{campaign_id}/candidates` (look for `can_resend: true`). Only for a started campaign you created, and not while it is paused. A candidate who has completed or declined has nothing to resend. One send per candidate per minute.
 
 **Scope:** `campaigns:write` · **Idempotency-Key:** optional
 
@@ -500,7 +501,7 @@ pcall POST "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/pause"
     "status": "paused",
     "blocked": null,
     "language": "english",
-    "candidates": { "total": 3, "sent": 0, "queued": 3, "failed": 0 },
+    "candidates": { "total": 3, "sent": 0, "queued": 3, "failed": 0, "held": 0 },
     "created_at": "2026-10-05T09:12:44.000Z",
     "started_at": "2026-10-05T09:12:45.000Z",
     "sent_at": null,
@@ -559,7 +560,7 @@ pcall POST "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/resume"
     "status": "sending",
     "blocked": null,
     "language": "english",
-    "candidates": { "total": 3, "sent": 0, "queued": 3, "failed": 0 },
+    "candidates": { "total": 3, "sent": 0, "queued": 3, "failed": 0, "held": 0 },
     "created_at": "2026-10-05T09:12:44.000Z",
     "started_at": "2026-10-05T09:12:45.000Z",
     "sent_at": null,
