@@ -3,7 +3,7 @@ title: "Credits"
 description: "Check the credits you can spend and where they were used."
 ---
 
-Campaigns spend credits when candidates are added to them. These two read-only endpoints let you check the balance before you send and see where credits went afterwards. Credits are added only by Record.
+Campaigns spend credits when a candidate is first reached, not when the candidate is added: 1 credit per candidate (with skill verification on) is taken the moment the first WhatsApp invite or the invite SMS goes out. A draft campaign, or a candidate who is never reached (invalid number, WhatsApp unavailable and no SMS, campaign never sent), costs nothing. A resend or a second channel never charges again. A candidate who was charged and never reached is refunded by Record support; each charge and refund shows in `GET /credits/usage`. These two read-only endpoints let you check the balance before you send and see where credits went afterwards. Credits are added only by Record.
 
 | Needs | You get | Scope |
 |---|---|---|

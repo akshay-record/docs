@@ -24,7 +24,7 @@ A campaign is one batch of candidates invited to the assessment of one job manda
 | `status` | `draft`, `sending`, `sent`, `paused`, `completed` or `cancelled`. See [statuses](/white-collar-api/reference/statuses#campaigns). |
 | `candidates` | `{ total, pending, sent, completed, failed }`. |
 | `assessment` | The copy this campaign runs: `job_title`, `difficulty`, `total_marks`, `pass_mark`, `duration_minutes`. |
-| `created_at`, `started_at`, `paused_at` | When. |
+| `created_at`, `started_at`, `paused_at` | When. `paused_at` is `null` unless the campaign is paused now: resuming clears it. |
 
 ## Create a campaign
 
@@ -113,7 +113,7 @@ All three need `wc_campaigns:write`; `start` and `resume` can answer `402`. Anot
 ## Resend and reassign
 
 - `POST /campaigns/{campaign_id}/candidates/{candidate_id}/resend` — emails the **same** link again. Only for a candidate who was invited and has not finished, while the campaign is running. One resend per candidate per minute (`429`).
-- `POST /campaigns/{campaign_id}/candidates/{candidate_id}/reassign` — lets the candidate take the assessment **again**: the current attempt is archived (it stays on record) and a fresh invitation goes out. Only once the candidate has started or finished (`409` before that). The next result carries `attempt: 2`.
+- `POST /campaigns/{campaign_id}/candidates/{candidate_id}/reassign` — lets the candidate take the assessment **again**: the current attempt is archived (it stays on record) and a fresh invitation goes out. Only once the candidate has started or finished (`409` before that). The next result carries `attempt: 2`. Until the candidate opens the new attempt its `status` reads `sent` (invited again); once they start it is `in_progress`, and after they submit it is `completed` with the new score. The earlier attempt stays on record. Analytics keep counting the earlier finished attempt until the new one ends (`stats.retaking` says how many are in a retake), then the new result replaces it. Retakes cost no credits.
 
 ## List and get campaigns
 

@@ -1828,7 +1828,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "pattern": "^WF_WC_[A-Z0-9]{10,40}$"
+              "pattern": "^WF_(WC|BG)_[A-Z0-9]{10,40}$"
             }
           }
         ],
@@ -1965,7 +1965,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "pattern": "^WF_WC_[A-Z0-9]{10,40}$"
+              "pattern": "^WF_(WC|BG)_[A-Z0-9]{10,40}$"
             }
           },
           {
@@ -2185,7 +2185,7 @@
                 "properties": {
                   "workflow_id": {
                     "type": "string",
-                    "pattern": "^WF_WC_[A-Z0-9]{10,40}$",
+                    "pattern": "^WF_(WC|BG)_[A-Z0-9]{10,40}$",
                     "description": "Record's white-collar workflow id (WF_WC_...): the workflow_id returned when you create the workflow"
                   },
                   "external_id": {
@@ -2610,7 +2610,7 @@
             "description": "Record's white-collar workflow id (WF_WC_...): the workflow_id returned when you create the workflow",
             "schema": {
               "type": "string",
-              "pattern": "^WF_WC_[A-Z0-9]{10,40}$"
+              "pattern": "^WF_(WC|BG)_[A-Z0-9]{10,40}$"
             }
           },
           {
@@ -5143,7 +5143,7 @@
             "description": "Record's white-collar workflow id (WF_WC_...): the workflow_id returned when you create the workflow",
             "schema": {
               "type": "string",
-              "pattern": "^WF_WC_[A-Z0-9]{10,40}$"
+              "pattern": "^WF_(WC|BG)_[A-Z0-9]{10,40}$"
             }
           },
           {
@@ -8360,6 +8360,10 @@
                               "type": "integer",
                               "description": "Candidates with verdict reject"
                             },
+                            "retaking": {
+                              "type": "integer",
+                              "description": "Candidates who were reassigned and have not finished the new attempt. They keep counting with the attempt they finished before (its status, score and verdict) until the new one ends, so averages and rates do not jump when a retake is sent"
+                            },
                             "average_score": {
                               "anyOf": [
                                 {
@@ -8440,6 +8444,10 @@
                                   "rejected": {
                                     "type": "integer",
                                     "description": "Candidates with verdict reject"
+                                  },
+                                  "retaking": {
+                                    "type": "integer",
+                                    "description": "Candidates who were reassigned and have not finished the new attempt. They keep counting with the attempt they finished before (its status, score and verdict) until the new one ends, so averages and rates do not jump when a retake is sent"
                                   },
                                   "average_score": {
                                     "anyOf": [
@@ -8617,6 +8625,10 @@
                             "rejected": {
                               "type": "integer",
                               "description": "Candidates with verdict reject"
+                            },
+                            "retaking": {
+                              "type": "integer",
+                              "description": "Candidates who were reassigned and have not finished the new attempt. They keep counting with the attempt they finished before (its status, score and verdict) until the new one ends, so averages and rates do not jump when a retake is sent"
                             },
                             "average_score": {
                               "anyOf": [
@@ -8917,7 +8929,7 @@
                               }
                             }
                           },
-                          "description": "What one candidate costs for each kind of question in an assessment"
+                          "description": "What one candidate costs for each kind of question in an assessment. A job mandate is charged `knowledge` for multiple-choice, true / false, short and long answers (even when it has only multiple choice) and `programming` for coding; `mcq` is the older AI MCQ product and is not charged to a mandate"
                         }
                       }
                     }

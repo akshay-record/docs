@@ -10,21 +10,23 @@ description: "Every status and fixed value the API uses."
 | Workflow | `active` · `inactive` · `draft` · `archived` |
 | Job mandate | `preparing` → `ready` (or `failed`) · `closed` (and back to open with reopen) |
 | Mandate skill | `active` · `pending` (requested, not resolved yet) · `not_found` (removed from the taxonomy) |
-| Campaign | `draft` · `waiting_for_questions` · `blocked` · `sending` · `paused` · `completed` · `cancelled` |
+| Campaign | `draft` · `waiting_for_questions` · `blocked` · `sending` · `sent` · `paused` · `completed` · `cancelled` |
 | Skill request | `pending` · `approved` · `merged` · `rejected` · `duplicate_of` |
 
 ## Candidates
 
 | Field | Values |
 |---|---|
-| Result `status` | `pending` · `completed` · `declined` · `failed` |
+| Result record `status` (`GET /results/{id}`, the journey) | `pending` · `completed` · `declined` · `failed`. The outcome of the whole record. |
 | Result `reason` (failed only) | `no_response` |
-| Candidate row `status` | `interested` · `not_interested` · `no_answer_yet` |
+| Candidate `reply` (candidate rows and `GET /candidates/{id}/result`) | `interested` · `not_interested` · `no_answer_yet`. What the candidate said to the invite. |
 
 The playground uses its own labels for the same things: a result that is `pending` here is "no answer yet" in the playground's candidate table, and languages are the lowercase English name (`english`, `tamil`) in the playground and the short code (`en`, `ta`) in this API. The API values are the ones to rely on; they do not change with the playground's wording.
 | Candidate row `progress` | `not_yet_started` → `in_progress` → `completed` |
-| Link `delivery` | `queued` · `sent` · `failed` (`delivery_error` gives the provider's reason; a send held back by WhatsApp stays `queued`) |
+| Link `delivery` | `queued` · `sent` · `failed` (`delivery_error` is `{ code, message }`; a candidate contacted by SMS reads `sent` even when WhatsApp failed or is held; a send held back by WhatsApp with no SMS yet stays `queued`) |
 | Rejected candidate `reason` | `invalid_phone` · `duplicate_in_request` · `already_in_campaign` |
+
+These are two different things with two different field names. `reply` says what the candidate answered (`no_answer_yet` = no reply yet); the record `status` says how the record ended, and `pending` there means it is still open (no final outcome). A candidate with `reply: no_answer_yet` has a record `status` of `pending`; a candidate with `reply: not_interested` has `declined`.
 
 ## Job settings
 
