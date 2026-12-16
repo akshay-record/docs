@@ -30,6 +30,8 @@ You can read and change every white-collar job mandate your organisation has, wh
 
 Returns the `id` values `assessment.question_types[].id` takes — `mcq`, `true-false`, `short-answer`, `long-answer`, `coding` — and the difficulties.
 
+The playground shows the same types as "MCQ", "True / False", "Short answer", "Long answer" and "Coding", and lists the ones a workflow switches off too; the API returns the ids above and only the types your workflow allows. A type that is off in the playground is `enabled: false` in the mandate.
+
 ## Create a job mandate
 
 `POST /mandates` · scope `wc_mandates:write` · `Idempotency-Key` required
