@@ -135,7 +135,7 @@ Both need `wc_results:read`.
     "campaigns": 1,
     "stats": {
       "candidates": 3, "invited": 3, "in_progress": 0, "completed": 2, "timed_out": 0, "disqualified": 0, "failed": 0,
-      "hired": 1, "rejected": 1, "average_score": 12, "completion_rate": 0.667, "pass_rate": 0.5
+      "hired": 1, "rejected": 1, "retaking": 0, "average_score": 12, "completion_rate": 0.667, "pass_rate": 0.5
     },
     "by_campaign": [ { "campaign_id": "asmnt_9f2c41d7a8b3e65f", "name": "October batch", "stats": { "...": "…" } } ],
     "generated_at": "2026-10-29T11:00:00.000Z"
@@ -149,5 +149,6 @@ Both need `wc_results:read`.
 | `invited` | Invitations that went out (or candidates who opened the assessment regardless). |
 | `hired`, `rejected` | Candidates with verdict `hire` / `reject`. |
 | `average_score` | Mean score of the completed candidates with a score; `null` until there is one. |
+| `retaking` | Candidates on a retake who have not finished the new attempt yet. Their earlier finished attempt still counts in the totals. |
 | `completion_rate` | `completed / invited`, 0 to 1. |
 | `pass_rate` | `hired / completed`, 0 to 1. |
