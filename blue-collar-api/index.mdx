@@ -5,16 +5,13 @@ description: "Verify blue-collar candidates from your own system with the Record
 
 Record contacts your candidates on WhatsApp, follows up by phone call and SMS, and verifies them against the job. The Blue Collar API lets your ATS or backend run that whole flow and receive each candidate's result.
 
-## Verify candidates from your own system, in 4 steps
+## Verify candidates from your own system, in 3 steps
 
 Do the steps in this order. Each one returns an id that the next one needs.
 
 <Steps>
-  <Step title="Workflow">
-    How and when candidates are contacted: channels, send window and retries. Create it once and reuse it. You get `workflow_id`.
-  </Step>
   <Step title="Job mandate">
-    The job: skills to verify and screening questions. Record prepares the questions in the background. Needs `workflow_id`, you get `mandate_id`.
+    The job: skills to verify, screening questions, and how and when candidates are contacted. Record prepares the questions in the background. You get `mandate_id`.
   </Step>
   <Step title="Campaign">
     The people: name and phone number of each candidate. Record contacts and verifies them. Needs `mandate_id`, you get `campaign_id`.
@@ -24,14 +21,13 @@ Do the steps in this order. Each one returns an id that the next one needs.
   </Step>
 </Steps>
 
-## The 7 calls you need
+## The 5 calls you need
 
-1. [`POST /workflows`](/blue-collar-api/guides/workflows#create-a-workflow) → save `workflow_id`
-2. [`POST /mandates`](/blue-collar-api/guides/job-mandates#create-a-job-mandate) → save `mandate_id`
-3. [`GET /mandates/{mandate_id}`](/blue-collar-api/guides/job-mandates#get-a-job-mandate) → repeat until `status` is `ready`
-4. [`POST /campaigns`](/blue-collar-api/guides/campaigns#create-a-campaign) → save `campaign_id`
-5. [`GET /campaigns/{campaign_id}`](/blue-collar-api/guides/campaigns#get-a-campaign) → watch it go out
-6. [`GET /campaigns/{campaign_id}/results`](/blue-collar-api/guides/results#list-campaign-results) → poll with `updated_since`; read `status`, `is_final` and the collected `output`
+1. [`POST /mandates`](/blue-collar-api/guides/job-mandates#create-a-job-mandate) → save `mandate_id`
+2. [`GET /mandates/{mandate_id}`](/blue-collar-api/guides/job-mandates#get-a-job-mandate) → repeat until `status` is `live`
+3. [`POST /campaigns`](/blue-collar-api/guides/campaigns#create-a-campaign) → save `campaign_id`
+4. [`GET /campaigns/{campaign_id}`](/blue-collar-api/guides/campaigns#get-a-campaign) → watch it go out
+5. [`GET /campaigns/{campaign_id}/results`](/blue-collar-api/guides/results#list-campaign-results) → poll with `updated_since`; read `status`, `is_final` and the collected `output`
 
 ## 4 rules to remember
 
@@ -60,12 +56,15 @@ If you leave `methods` out, all three checks run.
 
 <CardGroup cols={2}>
   <Card title="Quickstart" icon="rocket" href="/blue-collar-api/quickstart">
-    Make your first signed call and run the four steps.
+    Make your first signed call and run the three steps.
   </Card>
   <Card title="Authentication" icon="key" href="/blue-collar-api/authentication">
     API keys, scopes and request signing.
   </Card>
   <Card title="API reference" icon="code" href="/blue-collar-api/api-reference/introduction">
     Every endpoint with its request and response schema.
+  </Card>
+  <Card title="Enrichment API" icon="database" href="/enrichment-api/index">
+    Collect work, location, shift and salary details from candidates you already have.
   </Card>
 </CardGroup>

@@ -17,6 +17,7 @@ An enrichment is a set of questions plus the window candidates are contacted in.
 
 - 1 to 15 questions, each up to 300 characters, asked in the order you send them.
 - `yes_no` is answered with a tap and needs a `preferred_answer` (`yes` or `no`): the answer that counts as qualified.
+  - The Blue Collar API names the same idea differently: `key`, `text` and `knockout`, where `knockout` is the answer that **disqualifies**, so `knockout: "no"` means `preferred_answer: "yes"` (and the reverse). Every yes/no question has a preference: a Blue Collar question sent without `knockout` is stored as preferred `yes`.
 - `voice` is spoken or recorded and is not scored.
 - `required` defaults to `true`. A candidate is complete only after answering every required question.
 
@@ -171,11 +172,24 @@ Funnel numbers across all campaigns.
   "data": {
     "enrichment_id": "WF_EN_261121094822026AEDRUB86TQVSML",
     "campaign_count": 1,
-    "kpis": { "uploaded": 120, "rejected": 6, "sent": 118, "delivered": 110, "link_opened": 64, "completed": 41, "opted_out": 2 },
+    "kpis": { "uploaded": 120, "rejected": 6, "sent": 118, "delivered": 110, "link_opened": 64, "completed": 41, "opted_out": 2, "sent_by": { "whatsapp": 110, "sms": 118, "call": 8 }, "failed": 0, "not_delivered": 4 },
+    "follow_ups": { "scheduled": 12, "next_at": "2026-11-10T13:00:00.000Z" },
+    "completions_by_message": [{ "message": "initial", "candidates": 30 }, { "message": "call", "candidates": 2 }],
+    "locations": { "shared": 38, "states": [{ "name": "Tamil Nadu", "candidates": 38 }], "cities": [{ "name": "Coimbatore", "candidates": 21 }] },
     "standing": { "completed": 41, "responded": 8, "sent": 62, "not_interested": 5 },
     "queue": { "total_queued": 12 }
   }
 }
 ```
+
+| Field | Meaning |
+|---|---|
+| `kpis.sent_by` | Sent per channel, counted as on a campaign. `call` is candidates WhatsApp did not reach. |
+| `kpis.not_delivered` | Candidates with a delivery error who have not answered. `failed` is always 0: they stay Sent. |
+| `follow_ups` | Candidates who have not responded and still have a follow-up due, and the next one. Candidates of a paused campaign are not counted: nothing is sent while it is paused, and they count again on resume. |
+| `completions_by_message` | Which message led to completion: `initial`, `follow_up_1`, `follow_up_2` or `call`. A completion from an SMS is not counted here. |
+| `locations` | States and cities from the location candidates' browsers shared on the link. |
+
+One candidate's own `location`, `completed_after` and `journey.next_follow_up_at` are on [Get a candidate](/enrichment-api/guides/candidates-and-results).
 
 `standing` counts candidates per [status](/enrichment-api/reference/statuses).

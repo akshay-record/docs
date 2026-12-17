@@ -15,7 +15,7 @@ A campaign sends your candidates (name + mobile number) to a mandate. Record con
 
 ## Candidates
 
-- `phone` is a 10-digit Indian mobile number, digits only (`9876543210`). Record adds `+91` itself, so send no country code, spaces or dashes. It is never returned by the API.
+- `phone` is a 10-digit Indian mobile number, digits only (`9876543210`). Record adds `+91` itself, so send no country code, spaces or dashes. It is never returned by the API. (The [Enrichment API](/enrichment-api/guides/campaigns) differs: it also accepts `+91` and returns numbers as `+91…`.)
 - `external_id` is **optional**: your id for the candidate. It comes back on every result.
 - `metadata` holds up to 10 fields of your own, such as an application id. It needs `external_id` and comes back unchanged on every result.
 - A number that cannot be used does not fail the batch. It comes back in `rejected` with a reason: `invalid_phone`, `duplicate_in_request` or `already_in_campaign`.
@@ -30,10 +30,10 @@ A campaign sends your candidates (name + mobile number) to a mandate. Record con
 | Status | Meaning |
 |---|---|
 | `draft` | Created with `start: manual` and not started yet. |
-| `waiting_for_questions` | Started. Goes out by itself once the mandate is `ready`. Right after a start it reads this for a few seconds even when the mandate is already `ready`, while Record prepares the send, then becomes `sending`. It is not where a send fails: a WhatsApp problem shows later, as `candidates.failed`, `candidates.held` and each candidate's `delivery_error`. |
-| `blocked` | Started but stuck. `blocked.reason` and `blocked.message` say why. |
+| `waiting_for_questions` | Started. Goes out by itself once the mandate is `live`. |
+| `blocked` | Started but stuck. `blocked.reason` and `blocked.message` say why: `questions_failed`, `send_failed` (the send ran into an error) or `send_interrupted` (it stopped part way). For the last two, `POST /campaigns/{campaign_id}/start` sends it. |
 | `sending` | Started and sent, and at least one candidate has not been contacted yet (still queued or held back). |
-| `sent` | Every candidate has been contacted (WhatsApp or SMS) or has failed for good. Nobody is waiting. Adding more candidates puts it back to `sending`. |
+| `live` | Every candidate has been contacted (WhatsApp or SMS) or has failed for good. Nobody is waiting. Adding more candidates puts it back to `sending`. |
 | `paused` | Paused by you. Nobody new is contacted. |
 | `completed` | Finished. |
 | `cancelled` | Stopped for good. |
@@ -270,7 +270,7 @@ List your organisation’s campaigns; filter by `mandate_id` to see one job’s.
 |---|---|---|
 | `mandate_id` | `string` | Record's mandate id (JM_...): the mandate_id returned when you create the mandate. |
 | `job_id` | `string` | Your own id (1 to 128 of A-Z a-z 0-9 . _ : -). |
-| `status` | `string` | One of `draft`, `waiting_for_questions`, `blocked`, `sending`, `sent`, `paused`, `completed`, `cancelled`. |
+| `status` | `string` | One of `draft`, `waiting_for_questions`, `blocked`, `sending`, `live`, `paused`, `completed`, `cancelled`. |
 | `limit` | `integer` | 1 to 100, default 50. |
 | `cursor` | `string` | The next_cursor of the previous page. |
 

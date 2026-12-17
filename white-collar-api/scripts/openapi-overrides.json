@@ -1,60 +1,12 @@
 {
-  "createWcWorkflow": {
-    "title": "Create a white-collar workflow",
-    "description": "The container job mandates run under: it fixes that Record invites the candidates and whether it emails them. It is visible in the playground (marked as external) and only ever to the API keys of the same org, project and mode.",
-    "errors": [
-      [
-        409,
-        "CONFLICT",
-        "`external_id` is already used by one of your workflows."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "Test Mode allows at most 5 workflows."
-      ]
-    ]
-  },
-  "listWcWorkflows": {
-    "title": "Your organisation's white-collar workflows",
-    "description": "Every white-collar workflow your organisation has in this project and mode, made in the Record playground or through this API (`is_external` tells which). You can change any of them, wherever it was made.",
-    "errors": []
-  },
-  "getWcWorkflow": {
-    "title": "One workflow",
-    "description": "Any white-collar workflow of your organisation, made in the playground or through this API.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ]
-    ]
-  },
-  "updateWcWorkflow": {
-    "title": "Change some fields of one of your workflows",
-    "description": "Only the fields sent change. Works on a workflow made in the playground too.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "`external_id` is already used."
-      ]
-    ]
-  },
   "createWcMandate": {
-    "title": "Create a job mandate under one of your workflows",
-    "description": "A job mandate is one role: its details and the assessment candidates sit (difficulty, which question types, how many, marks, pass mark, duration). Record's AI starts writing the questions as soon as it is posted: read `GET /mandates/{mandate_id}/questions` until they are `ready`, then create campaigns. Send `generate_questions: false` to supply your own with `PUT /mandates/{mandate_id}/questions` instead. The workflow must be a white-collar, recruiter-led one of your organisation.",
+    "title": "Create a job mandate",
+    "description": "A job mandate is one role: its details and the assessment candidates sit (difficulty, which question types, how many, marks, pass mark, duration). Record's AI starts writing the questions as soon as it is posted: read `GET /mandates/{mandate_id}/questions` until they are `ready`, then create campaigns. Send `generate_questions: false` to supply your own with `PUT /mandates/{mandate_id}/questions` instead.",
     "errors": [
       [
         404,
         "NOT_FOUND",
-        "the workflow does not exist, or is not a white-collar one of yours."
+        "A group in `group_ids` was not found."
       ],
       [
         409,
@@ -108,7 +60,7 @@
   },
   "reopenWcMandate": {
     "title": "Reopen a closed job",
-    "description": "The job takes campaigns again, and the campaigns the close paused are resumed (their invitations go out in the background). Reopening an open job changes nothing.",
+    "description": "The job takes campaigns again, and only the campaigns the close paused are resumed (their invitations go out in the background). A campaign paused by hand before the close stays paused. Reopening an open job changes nothing.",
     "errors": [
       [
         404,
@@ -119,7 +71,7 @@
   },
   "getWcMandateQuestions": {
     "title": "The assessment questions of a job mandate",
-    "description": "The questions a campaign created now would be sent with, including the answers and solutions (for you, not the candidate). Campaigns keep their own copy from the moment they are created.",
+    "description": "The questions a campaign created now would be sent with, including the answers: `correct_answer`, `solution_code`, `solution_explanation` and `test_cases` are returned to your key, so do not show this response to candidates. Campaigns keep their own copy from the moment they are created.",
     "errors": [
       [
         404,
@@ -130,7 +82,7 @@
   },
   "setWcMandateQuestions": {
     "title": "Supply your own questions",
-    "description": "Replaces the job's questions with the ones sent (1 to 200) and marks them `ready`. Their marks should add up to the assessment's total marks: `total_marks` in the answer is the sum, so you can check it. Sending the same list again changes nothing.",
+    "description": "Replaces the job's questions with the ones sent (1 to 200) and marks them `ready`. They must be the assessment the mandate describes: for each type, the same number of questions and the same marks in total as `assessment.question_types`, adding up to `total_marks`; otherwise 400 (`PATCH` the mandate first). A type its `verification_methods` do not run is refused, and so is a question that cannot be scored. Sending the same list again changes nothing.",
     "errors": [
       [
         404,
@@ -254,7 +206,7 @@
   },
   "pauseWcCampaign": {
     "title": "Pause a campaign: nobody new is invited until you resume it",
-    "description": "Candidates who have not been emailed yet wait. Candidates already invited keep their link and can still take the assessment. Only a campaign that has been sent can be paused.",
+    "description": "Candidates who have not been emailed yet wait. Candidates already invited keep their link and can still take the assessment. Only a live campaign can be paused; pausing a paused one returns it unchanged.",
     "errors": [
       [
         404,
@@ -264,13 +216,13 @@
       [
         409,
         "CONFLICT",
-        "only a campaign that has been sent can be paused."
+        "the campaign is not live (a draft, completed or cancelled one)."
       ]
     ]
   },
   "resumeWcCampaign": {
     "title": "Resume a paused campaign",
-    "description": "The invitations that were held go out, in the background. 402 if the organisation cannot pay for them. A closed job cannot resume its campaigns: reopen it first.",
+    "description": "The invitations that were held go out, in the background. 402 if the organisation cannot pay for them. Resuming a live campaign returns it unchanged. A closed job cannot resume its campaigns: reopen it first.",
     "errors": [
       [
         402,
@@ -285,14 +237,14 @@
       [
         409,
         "CONFLICT",
-        "the campaign is not paused, or its job is closed."
+        "the campaign is a draft, completed or cancelled, or its job is closed."
       ]
     ],
     "danger": true
   },
   "resendWcCampaignInvite": {
     "title": "Send a candidate's invitation again",
-    "description": "Emails the same assessment link again. Only for a candidate who was invited and has not finished, while the campaign is running. A candidate waits a minute between two resends (429).",
+    "description": "Emails the same assessment link again. Only for a candidate who was invited and has not finished, while the campaign is running. An invitation that failed is retried: it is charged when it is delivered (402 without credits), and a 409 says why if it fails again. A candidate waits a minute between two resends (429).",
     "errors": [
       [
         404,
@@ -401,8 +353,8 @@
     ]
   },
   "listWcQuestionTypes": {
-    "title": "The question types and difficulties an assessment can use",
-    "description": "The `id` values `assessment.question_types[].id` takes when you create or change a job mandate.",
+    "title": "The question types, difficulties and experience ranges a job mandate can use",
+    "description": "The `id` values `assessment.question_types[].id` takes, the difficulties, and the `experience` ranges, when you create or change a job mandate.",
     "errors": []
   },
   "getWcCredits": {

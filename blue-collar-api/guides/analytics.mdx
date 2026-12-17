@@ -1,23 +1,23 @@
 ---
 title: "Analytics"
-description: "Funnel, channel and drop-off numbers for a workflow, job mandate or campaign."
+description: "Funnel, channel and drop-off numbers for a mandate group, job mandate or campaign."
 ---
 
-The same numbers the Record playground shows on a workflow's Overview: how many invites went out, how many candidates started and finished, which channel they finished on, follow-ups, calls, where people drop off, completion by language and what other work candidates would take. Counts only: no names or phone numbers.
+The same numbers the Record playground shows on a group's Overview: how many invites went out, how many candidates started and finished, which channel they finished on, follow-ups, calls, where people drop off, completion by language and what other work candidates would take. Counts only: no names or phone numbers.
 
 | Needs | You get | Scope |
 |---|---|---|
-| `workflow_id`, `mandate_id` or `campaign_id` from the steps above | funnel, channels, follow-ups, calls, drop-offs, languages | `analytics:read` |
+| `group_id`, `mandate_id` or `campaign_id` | funnel, channels, follow-ups, calls, drop-offs, languages | `analytics:read` |
 
 ## What you get
 
 | Section | Contents |
 |---|---|
-| `overview` | The playground's Overview card, from the same service so the numbers always agree: `sent` (anyone still Queued is not counted), `responded` (started, said Yes or No, or answered a call), `completed` (`graded` plus `not_interested`), `graded`, `not_interested`, `good_fit`, `not_responded_yet`, `verdicts`, `by_channel` and more. |
+| `overview` | The playground's Overview card, from the same service so the numbers always agree: `sent` (reached: queued and failed deliveries are not counted), `failed`, `responded` (started, said Yes or No, or answered a call), `completed` (`graded` plus `not_interested`), `graded`, `not_interested`, `good_fit`, `not_responded_yet`, `verdicts`, `by_channel` and more. |
 | `queue` | `total_queued`: candidates whose invite has not gone out yet and who will still be sent. They wait for their questions to be ready, or are held by the WhatsApp daily limit or the number's health, and go out by themselves when the questions are ready or sending capacity returns. Current state, never date-filtered. The same number as the playground's Queue stats card. |
 | `assigned_candidates` | Candidates added to the campaigns in scope. |
 | `tracked_candidates` | Candidates with a status row in the logs. |
-| `funnel` | `sent` (invites sent), `started` (replied interested or started the verification; leaves out candidates who said No), `not_started`, `completed` (finished with a verdict) and `not_interested` (said No, on WhatsApp, a call or the job card). |
+| `funnel` | `sent` (same as `overview.sent`), `started` (replied interested or started the verification; leaves out candidates who said No), `not_started`, `completed` (same as `overview.completed`) and `not_interested` (said No, on WhatsApp, a call or the job card). A candidate who said No is counted in `completed`, `not_interested` and `not_started` at once, so these three do not add up to `sent`. |
 | `verification_methods` | Completions by `video` (verification link) and `audio` (phone call). |
 | `whatsapp` | Messages `sent`, `delivered`, `replied`, `failed`, and completions through WhatsApp. `replied` counts everyone who responded in any way: Yes, No, call back later, calling or completed. |
 | `follow_ups` | Candidates reached by the first message and each follow-up, and `completed_after_follow_up` (completed after at least one nudge). |
@@ -33,11 +33,11 @@ To get the numbers the playground shows on its Overview, read `overview`. It cou
 
 ## Endpoints
 
-### Get workflow analytics
+### Get group analytics
 
-`GET /analytics/workflows/{workflow_id}`
+`GET /analytics/groups/{group_id}`
 
-The workflow Overview numbers from the Record playground. Add `mandate_id` and/or `campaign_id` to narrow it to one job or campaign; each must belong to this workflow.
+The group Overview numbers from the Record playground, over every mandate in the group. A white-collar group answers `400`. Add `mandate_id` and/or `campaign_id` to narrow it to one job or campaign; each must belong to this group.
 
 **Scope:** `analytics:read`
 
@@ -49,24 +49,24 @@ The workflow Overview numbers from the Record playground. Add `mandate_id` and/o
 <CodeGroup>
 
 ```javascript JavaScript
-const res = await call("GET", "/api/v1/partner/analytics/workflows/WF_BG_261009101530123K7M2P9Q4X7R5T8");
+const res = await call("GET", "/api/v1/partner/analytics/groups/GROUP_ID");
 const { data } = await res.json();
 ```
 
 ```python Python
-res = call("GET", "/api/v1/partner/analytics/workflows/WF_BG_261009101530123K7M2P9Q4X7R5T8")
+res = call("GET", "/api/v1/partner/analytics/groups/GROUP_ID")
 data = res.json()["data"]
 ```
 
 ```bash cURL
-pcall GET "/api/v1/partner/analytics/workflows/WF_BG_261009101530123K7M2P9Q4X7R5T8"
+pcall GET "/api/v1/partner/analytics/groups/GROUP_ID"
 ```
 
 ```json 200 Response
 {
   "success": true,
   "data": {
-    "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
+    "group_id": "GROUP_ID",
     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
     "campaign_id": null,
     "analytics": {
@@ -146,10 +146,10 @@ pcall GET "/api/v1/partner/analytics/workflows/WF_BG_261009101530123K7M2P9Q4X7R5
 
 | Error | When |
 |---|---|
-| 404 `NOT_FOUND` | No such workflow, or the `mandate_id` / `campaign_id` does not belong to it. |
+| 404 `NOT_FOUND` | No such group, or the `mandate_id` / `campaign_id` does not belong to it. |
 | 400 `VALIDATION_FAILED` | Malformed `mandate_id` or `campaign_id`. |
 
-Can also return the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/analytics/get-workflow-analytics)
+Can also return the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/analytics/analytics-of-a-mandate-group)
 
 ---
 
@@ -157,7 +157,7 @@ Can also return the [common errors](/blue-collar-api/reference/errors). [Full sc
 
 `GET /analytics/mandates/{mandate_id}`
 
-The numbers shown on the job mandate Overview in the Record playground, adding up all campaigns sent on the mandate. Add `campaign_id` to look at one campaign; it must belong to this mandate. The `analytics` object has its own shape, described below, not the workflow one above.
+The numbers shown on the job mandate Overview in the Record playground, adding up all campaigns sent on the mandate. Add `campaign_id` to look at one campaign; it must belong to this mandate. The `analytics` object has its own shape, described below, not the group one above.
 
 <Note>
 Every candidate of every campaign of the mandate counts **once**, however many channels reached them (WhatsApp and SMS together are still one candidate). The mandate figures are the sum of its campaigns' own figures: `reached`, `interested`, `not_interested`, `no_response` and `completed` add up across the campaigns, and the per-channel numbers never exceed them. The same phone number invited in two campaigns is two candidates.
@@ -208,7 +208,6 @@ pcall GET "/api/v1/partner/analytics/mandates/JM_261009101612456H3N8W2L5C9V1Z4"
 {
   "success": true,
   "data": {
-    "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
     "campaign_id": null,
     "analytics": {
@@ -316,7 +315,6 @@ pcall GET "/api/v1/partner/analytics/campaigns/asmnt_9f2c41d7a8b3e65f"
 {
   "success": true,
   "data": {
-    "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
     "mandate_id": null,
     "campaign_id": "asmnt_9f2c41d7a8b3e65f",
     "analytics": {

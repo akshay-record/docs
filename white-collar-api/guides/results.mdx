@@ -50,6 +50,7 @@ One row per candidate, sorted by name: the invitation state, and score and verdi
         "email": "asha.rao@example.com",
         "status": "completed",
         "invited_at": "2026-10-29T09:00:03.000Z",
+        "attempt": 1,
         "score": 16,
         "total_marks": 20,
         "verdict": "hire",
@@ -80,10 +81,11 @@ The full record, the same one the campaign's results list.
 | Field | Meaning |
 |---|---|
 | `candidate_id`, `external_id` | Record's id, and yours if you sent one. |
-| `campaign_id`, `campaign_name`, `mandate_id`, `workflow_id` | Where it belongs. |
+| `campaign_id`, `campaign_name`, `mandate_id` | Where it belongs. |
 | `name`, `email` | The candidate. |
 | `status` | See [statuses](/white-collar-api/reference/statuses#candidates). |
 | `reason` | `undeliverable` when `status` is `failed`: the invitation email could not be delivered. |
+| `can_resend` | `true` when the candidate was invited, or their invitation failed, and they have not started: see [resend](/white-collar-api/guides/campaigns#resend-and-reassign). |
 | `attempt` | Which attempt: 1 for the first, 2 after a [reassign](/white-collar-api/guides/campaigns#resend-and-reassign). 0 before the candidate has a session. |
 | `invited_at`, `started_at`, `ended_at`, `submitted_at` | When. |
 | `score`, `total_marks`, `pass_mark`, `duration_minutes` | Marks scored (null until graded) and the campaign's settings. |

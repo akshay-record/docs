@@ -185,7 +185,26 @@
                         "question_text",
                         "type"
                       ],
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "allOf": [
+                        {
+                          "if": {
+                            "properties": {
+                              "type": {
+                                "const": "yes_no"
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ]
+                          },
+                          "then": {
+                            "required": [
+                              "preferred_answer"
+                            ]
+                          }
+                        }
+                      ]
                     },
                     "minItems": 1,
                     "maxItems": 15,
@@ -1226,7 +1245,8 @@
                               "type": "integer"
                             },
                             "delivered": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "WhatsApp confirmed delivery (or read) to the phone. A message only accepted for sending is not counted; SMS has no delivery receipts"
                             },
                             "link_opened": {
                               "type": "integer",
@@ -1237,8 +1257,104 @@
                             },
                             "opted_out": {
                               "type": "integer"
+                            },
+                            "sent_by": {
+                              "type": "object",
+                              "properties": {
+                                "whatsapp": {
+                                  "type": "integer"
+                                },
+                                "sms": {
+                                  "type": "integer"
+                                },
+                                "call": {
+                                  "type": "integer"
+                                }
+                              },
+                              "description": "whatsapp: confirmed delivered; sms: SMS sent; call: sent, not reached by WhatsApp"
+                            },
+                            "failed": {
+                              "type": "integer",
+                              "description": "Always 0, as on a campaign: a delivery error keeps the candidate Sent"
+                            },
+                            "not_delivered": {
+                              "type": "integer",
+                              "description": "Candidates with a delivery error who have not answered"
                             }
                           }
+                        },
+                        "follow_ups": {
+                          "type": "object",
+                          "properties": {
+                            "scheduled": {
+                              "type": "integer"
+                            },
+                            "next_at": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "description": "Candidates who have not responded and still have a follow-up due; next_at is the nearest one still ahead. A paused campaign sends nothing, so its candidates are not counted until you resume"
+                        },
+                        "completions_by_message": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string",
+                                "description": "initial, follow_up_1, follow_up_2 or call"
+                              },
+                              "candidates": {
+                                "type": "integer"
+                              }
+                            }
+                          },
+                          "description": "Which message led to completion. A completion that came from an SMS is not counted here"
+                        },
+                        "locations": {
+                          "type": "object",
+                          "properties": {
+                            "shared": {
+                              "type": "integer",
+                              "description": "Candidates who shared their location on the link"
+                            },
+                            "states": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "candidates": {
+                                    "type": "integer"
+                                  }
+                                }
+                              }
+                            },
+                            "cities": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "candidates": {
+                                    "type": "integer"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "description": "Where candidates were, from the location their browser shared on the link"
                         },
                         "standing": {
                           "type": "object",
@@ -1273,7 +1389,55 @@
                       "delivered": 110,
                       "link_opened": 64,
                       "completed": 41,
-                      "opted_out": 2
+                      "opted_out": 2,
+                      "sent_by": {
+                        "whatsapp": 110,
+                        "sms": 118,
+                        "call": 8
+                      },
+                      "failed": 0,
+                      "not_delivered": 4
+                    },
+                    "follow_ups": {
+                      "scheduled": 12,
+                      "next_at": "2026-11-10T13:00:00.000Z"
+                    },
+                    "completions_by_message": [
+                      {
+                        "message": "initial",
+                        "candidates": 30
+                      },
+                      {
+                        "message": "follow_up_1",
+                        "candidates": 7
+                      },
+                      {
+                        "message": "follow_up_2",
+                        "candidates": 2
+                      },
+                      {
+                        "message": "call",
+                        "candidates": 2
+                      }
+                    ],
+                    "locations": {
+                      "shared": 38,
+                      "states": [
+                        {
+                          "name": "Tamil Nadu",
+                          "candidates": 38
+                        }
+                      ],
+                      "cities": [
+                        {
+                          "name": "Coimbatore",
+                          "candidates": 21
+                        },
+                        {
+                          "name": "Chennai",
+                          "candidates": 17
+                        }
+                      ]
                     },
                     "standing": {
                       "completed": 41,
@@ -1484,12 +1648,11 @@
                             "status": {
                               "type": "string",
                               "enum": [
-                                "sent",
+                                "live",
                                 "paused",
                                 "completed",
                                 "cancelled"
-                              ],
-                              "description": "sent = live"
+                              ]
                             },
                             "awaiting_questions": {
                               "type": "boolean",
@@ -1601,7 +1764,7 @@
                       "enrichment_id": "WF_EN_261121094822026AEDRUB86TQVSML",
                       "name": "November talent pool",
                       "language": "english",
-                      "status": "sent",
+                      "status": "live",
                       "awaiting_questions": true,
                       "question_count": 2,
                       "channels": {
@@ -1804,12 +1967,11 @@
                               "status": {
                                 "type": "string",
                                 "enum": [
-                                  "sent",
+                                  "live",
                                   "paused",
                                   "completed",
                                   "cancelled"
-                                ],
-                                "description": "sent = live"
+                                ]
                               },
                               "awaiting_questions": {
                                 "type": "boolean",
@@ -1899,7 +2061,7 @@
                         "enrichment_id": "WF_EN_261121094822026AEDRUB86TQVSML",
                         "name": "November talent pool",
                         "language": "english",
-                        "status": "sent",
+                        "status": "live",
                         "awaiting_questions": true,
                         "question_count": 2,
                         "channels": {
@@ -2020,11 +2182,48 @@
                         "enrichment_id": {
                           "type": "string"
                         },
+                        "name": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "The same value the campaign list gives: paused while you have it paused"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "channels": {
+                          "type": "object",
+                          "properties": {
+                            "whatsapp": {
+                              "type": "boolean"
+                            },
+                            "voice_call": {
+                              "type": "boolean"
+                            },
+                            "sms": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        "reminder_calls": {
+                          "type": "object",
+                          "properties": {
+                            "queued": {
+                              "type": "integer"
+                            },
+                            "made": {
+                              "type": "integer"
+                            }
+                          },
+                          "description": "The reminder call placed after the invite. queued: placed or waiting to be placed; made: the call took place. Separate from the follow-up calls"
+                        },
                         "kpis": {
                           "type": "object",
                           "properties": {
                             "uploaded": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Candidates added. Skipped rows are not included: they are in rejected"
                             },
                             "rejected": {
                               "type": "integer"
@@ -2105,8 +2304,20 @@
                   "data": {
                     "campaign_id": "EC_261121095438377TFUX07WN2XT42V",
                     "enrichment_id": "WF_EN_261121094822026AEDRUB86TQVSML",
+                    "name": "November talent pool",
+                    "status": "live",
+                    "language": "english",
+                    "channels": {
+                      "whatsapp": true,
+                      "voice_call": true,
+                      "sms": true
+                    },
+                    "reminder_calls": {
+                      "queued": 2,
+                      "made": 2
+                    },
                     "kpis": {
-                      "uploaded": 3,
+                      "uploaded": 2,
                       "rejected": 1,
                       "sent": 2,
                       "sent_by": {
@@ -2117,7 +2328,8 @@
                       "link_opened": 1,
                       "completed": 1,
                       "opted_out": 0,
-                      "failed": 0
+                      "failed": 0,
+                      "held": 0
                     },
                     "drop_off": {
                       "started": 1,
@@ -2256,12 +2468,11 @@
                         "status": {
                           "type": "string",
                           "enum": [
-                            "sent",
+                            "live",
                             "paused",
                             "completed",
                             "cancelled"
-                          ],
-                          "description": "sent = live"
+                          ]
                         },
                         "awaiting_questions": {
                           "type": "boolean",
@@ -2460,12 +2671,11 @@
                         "status": {
                           "type": "string",
                           "enum": [
-                            "sent",
+                            "live",
                             "paused",
                             "completed",
                             "cancelled"
-                          ],
-                          "description": "sent = live"
+                          ]
                         },
                         "awaiting_questions": {
                           "type": "boolean",
@@ -2520,7 +2730,7 @@
                     "enrichment_id": "WF_EN_261121094822026AEDRUB86TQVSML",
                     "name": "November talent pool",
                     "language": "english",
-                    "status": "sent",
+                    "status": "live",
                     "awaiting_questions": false,
                     "question_count": 2,
                     "channels": {
@@ -3043,9 +3253,64 @@
                             }
                           ]
                         },
+                        "location": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "city": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "state": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Shared by the candidate's browser on the link; null when not shared"
+                        },
+                        "completed_after": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The message that led to completion: initial, follow_up_1, follow_up_2 or call. null when not completed, or completed from an SMS"
+                        },
                         "journey": {
                           "type": "object",
                           "properties": {
+                            "next_follow_up_at": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The nearest follow-up still ahead; null while the campaign is paused"
+                            },
                             "invite_sent_at": {
                               "anyOf": [
                                 {
@@ -3070,7 +3335,8 @@
                               ]
                             },
                             "call_attempts": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Follow-up calls only; the first reminder call is in reminder_call"
                             },
                             "call_answered_at": {
                               "anyOf": [
@@ -3081,6 +3347,42 @@
                                   "type": "null"
                                 }
                               ]
+                            },
+                            "reminder_call": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "queued_at": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "called_at": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "cancelled": {
+                                      "type": "boolean"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "The reminder call placed right after the invite; null when none was placed. cancelled: you replied before it rang"
                             },
                             "link_opened_at": {
                               "anyOf": [
@@ -3239,7 +3541,18 @@
                     "completed_at": "2026-11-10T11:02:10.000Z",
                     "first_engagement_channel": "whatsapp",
                     "delivery_error": null,
+                    "location": {
+                      "city": "Coimbatore",
+                      "state": "Tamil Nadu"
+                    },
+                    "completed_after": "initial",
                     "journey": {
+                      "next_follow_up_at": null,
+                      "reminder_call": {
+                        "queued_at": "2026-11-10T10:31:02.000Z",
+                        "called_at": "2026-11-10T10:31:16.000Z",
+                        "cancelled": false
+                      },
                       "invite_sent_at": "2026-11-10T10:31:00.000Z",
                       "follow_ups": 0,
                       "sms_sent_at": null,

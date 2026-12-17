@@ -1,13 +1,13 @@
 ---
 title: "Job mandates"
-description: "Step 2. The job Record verifies candidates against: skills, screening questions and checks."
+description: "Step 1. The job Record verifies candidates against: skills, screening questions and checks."
 ---
 
 A mandate is the job Record checks candidates against: its skills, screening questions and checks. Record writes the questions in the background.
 
 | Needs | You get | Scope |
 |---|---|---|
-| `workflow_id` from [step 1](/blue-collar-api/guides/workflows) | `mandate_id`, then wait for `status: ready` | `mandates:write` to change, `mandates:read` to read |
+| the job details | `mandate_id`, then wait for `status: live` | `mandates:write` to change, `mandates:read` to read |
 
 Before you create one, pick its [skills](/blue-collar-api/guides/skills) and, if you want, its [place, employment type and shift](/blue-collar-api/guides/lookups).
 
@@ -21,15 +21,15 @@ Before you create one, pick its [skills](/blue-collar-api/guides/skills) and, if
 - The job is in India (`location`) **or** abroad (`location_type: "abroad"` + 1–10 `countries`), never both.
 - Experience is whole years, 0–50.
 
-## Preparing and ready
+## Preparing and live
 
 A new mandate answers `202 Accepted` with `status: "preparing"` while Record writes the skill questions:
 
 ```text
-preparing  →  ready      (or failed)
+preparing  →  live       (or failed)
 ```
 
-Repeat `GET /mandates/{mandate_id}` until `status` is `ready`. A campaign created while the mandate is still preparing waits and goes out by itself once it is ready. Each change makes a new `flow_version`.
+Repeat `GET /mandates/{mandate_id}` until `status` is `live`. A campaign created while the mandate is still preparing waits and goes out by itself once it is ready. Each change makes a new `flow_version`.
 
 ## After it is created: what can you change?
 
@@ -57,10 +57,14 @@ Create the job Record verifies candidates against. Returns `mandate_id`; questio
 
 | Field | Type | Description |
 |---|---|---|
-| `workflow_id` | `string` | **Required.** From step 1. |
+| `call_schedule` | `object` | **Required.** When candidates may be contacted: `start_time`, `end_time` ("HH:MM"), `days` (mon…sun, each once), `timezone` (IANA), `max_retries` (1 to 3), `retry_after_hours` (6, 8 or 12). |
+| `channels` | `object` | `whatsapp`, `voice_call`, `sms_backup`. All on for a new mandate. `sms_backup` is read only: the invite SMS is always sent, and it always answers `true`. |
+| `languages` | `array<string>` | `en`, `hi`, `ta`, `te`, `kn`, `ml`, `bn`, `mr`. Used when the mandate is created; ignored on a change. |
+| `verification_methods` | `array<object>` | `{ type, enabled }` with `scenario-questions` and `ai-phone-call`. Default: both. |
+| `group_ids` | `array<string>` | 1 to 20 [groups](/blue-collar-api/guides/groups) to put the mandate in. `group_id` is the older single form; do not send both. |
 | `title`, `company_name` | `string` | **Required.** Plain text, up to 200 characters. |
 | `skills` | `array<object>` | **Required.** Exactly 3 skills: `{ skill_id }` or `{ name, pending: true }` (a skill you requested). |
-| `methods` | `array<string>` | Which checks run. Leave out to use the workflow’s `default_methods`. |
+| `methods` | `array<string>` | Which checks run. Leave out for `skill_verification`, plus `data_enrichment` when you send questions. |
 | `enrichment_questions` | `array<object>` | **Required.** 1–5 items (up to 10 when `data_enrichment` is the only method) `{ key, type: yes_no \| voice, text, knockout: yes \| no, required }`. |
 | `job_id` | `string` | **Optional.** Your own job id. If you send it, it must not be in use. Without it, use `mandate_id`. |
 | `location_type` | `string` | `india` (default) or `abroad`. Same as the playground’s Abroad option. |
@@ -77,7 +81,7 @@ Create the job Record verifies candidates against. Returns `mandate_id`; questio
 
 ```javascript JavaScript
 const res = await call("POST", "/api/v1/partner/mandates", {
-  "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
+  "call_schedule": { "start_time": "09:00", "end_time": "19:00", "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "timezone": "Asia/Kolkata", "max_retries": 3, "retry_after_hours": 6 },
   "title": "Warehouse Associate (Forklift)",
   "company_name": "Acme Logistics Pvt Ltd",
   "location_type": "india",
@@ -115,7 +119,7 @@ const { data } = await res.json();
 
 ```python Python
 res = call("POST", "/api/v1/partner/mandates", {
-    "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
+    "call_schedule": { "start_time": "09:00", "end_time": "19:00", "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "timezone": "Asia/Kolkata", "max_retries": 3, "retry_after_hours": 6 },
     "title": "Warehouse Associate (Forklift)",
     "company_name": "Acme Logistics Pvt Ltd",
     "location_type": "india",
@@ -153,7 +157,7 @@ data = res.json()["data"]
 
 ```bash cURL
 pcall POST "/api/v1/partner/mandates" '{
-  "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
+  "call_schedule": { "start_time": "09:00", "end_time": "19:00", "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "timezone": "Asia/Kolkata", "max_retries": 3, "retry_after_hours": 6 },
   "title": "Warehouse Associate (Forklift)",
   "company_name": "Acme Logistics Pvt Ltd",
   "location_type": "india",
@@ -211,8 +215,8 @@ Save `data.mandate_id` for the next step.
 |---|---|
 | 400 `VALIDATION_FAILED` | Unknown skill, repeated skill / question key, a check without its data, `abroad` without `countries` (or with `location`), `countries` on an India job, an unknown or non-selectable country code, or experience above 50 years. |
 | 422 `LIMIT_EXCEEDED` | More than 3 skills or 5 questions. |
-| 404 `NOT_FOUND` | `workflow_id` not found. |
-| 409 `CONFLICT` | Workflow is archived, or `job_id` is already used. |
+| 404 `NOT_FOUND` | A group in `group_ids` was not found. |
+| 409 `CONFLICT` | `job_id` is already used, or a group is of the other collar. |
 
 Can also return idempotency errors (`IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_REUSED`) and the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/job-mandates/create-a-job-mandate)
 
@@ -222,7 +226,7 @@ Can also return idempotency errors (`IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_IN_
 
 `GET /mandates/{mandate_id}`
 
-Read the mandate. Repeat until `status` is `ready` (questions prepared) before expecting candidates to be contacted. `location_type` says where the job is: for `india`, `location` holds the place; for `abroad`, `countries` lists `{ code, name }` and `location` is null. `location_names` is every place or country name as the playground shows it.
+Read the mandate. Repeat until `status` is `live` (questions prepared) before expecting candidates to be contacted. `location_type` says where the job is: for `india`, `location` holds the place; for `abroad`, `countries` lists `{ code, name }` and `location` is null. `location_names` is every place or country name as the playground shows it.
 
 **Scope:** `mandates:read` or `mandates:write`
 
@@ -248,7 +252,6 @@ pcall GET "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4"
   "data": {
     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
     "job_id": "job-10452",
-    "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
     "status": "preparing",
     "flow_version": 1,
     "methods": ["data_enrichment", "skill_verification", "interest_collection"],
@@ -336,8 +339,7 @@ List your organisation’s job mandates (made here or in the playground).
 
 | Query | Type | Description |
 |---|---|---|
-| `status` | `string` | One of `preparing`, `ready`, `failed`, `closed`. |
-| `workflow_id` | `string` | At most 64 characters. |
+| `status` | `string` | One of `preparing`, `live`, `failed`, `closed`. |
 | `updated_since` | `string` | ISO 8601 date-time. |
 | `limit` | `integer` | 1 to 100, default 50. |
 | `cursor` | `string` | The next_cursor of the previous page. |
@@ -366,8 +368,7 @@ pcall GET "/api/v1/partner/mandates?limit=50"
       {
         "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
         "job_id": "job-10452",
-        "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
-        "status": "ready",
+        "status": "live",
         "flow_version": 1,
         "methods": ["data_enrichment", "skill_verification", "interest_collection"],
         "title": "Warehouse Associate (Forklift)",
@@ -473,7 +474,7 @@ pcall GET "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/questions?l
   "data": {
     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
     "job_id": "job-10452",
-    "status": "ready",
+    "status": "live",
     "flow_version": 1,
     "language": "en",
     "enrichment_questions": [
@@ -588,11 +589,17 @@ Can also return idempotency errors (`IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_IN_
 
 Replace the whole mandate (send the full body again). An identical resend changes nothing.
 
+You can send back what `GET` returned. The read-only fields (`mandate_id`, `job_id`, `status`, `status_reason`, `flow_version`, `location_names`, `group_ids`, `warnings`, `is_external`, `created_at`, `updated_at`) and each skill's `name` and `status` are ignored, and `null` means the field is not given. A mandate sent back unchanged answers `200` with `changed: false`; change its groups with the [groups](/blue-collar-api/guides/groups) endpoints.
+
 **Scope:** `mandates:write` · **Idempotency-Key:** optional
 
 | Field | Type | Description |
 |---|---|---|
-| `workflow_id` | `string` | **Required.** One of your workflows. |
+| `call_schedule` | `object` | When candidates may be contacted: `start_time`, `end_time` ("HH:MM"), `days` (mon…sun, each once), `timezone` (IANA), `max_retries` (1 to 3), `retry_after_hours` (6, 8 or 12). Leave it out to keep the current one. |
+| `channels` | `object` | `whatsapp`, `voice_call`, `sms_backup`. All on for a new mandate. `sms_backup` is read only: the invite SMS is always sent, and it always answers `true`. |
+| `languages` | `array<string>` | `en`, `hi`, `ta`, `te`, `kn`, `ml`, `bn`, `mr`. Used when the mandate is created; ignored on a change. |
+| `verification_methods` | `array<object>` | `{ type, enabled }` with `scenario-questions` and `ai-phone-call`. Default: both. |
+| `group_ids` | `array<string>` | 1 to 20 [groups](/blue-collar-api/guides/groups) to put the mandate in. `group_id` is the older single form; do not send both. |
 | `title` | `string` | **Required.** 1 to 200 characters. |
 | `company_name` | `string` | **Required.** 1 to 200 characters. |
 | `location_type` | `string` | Where the job is: "india" (default; give `location`) or "abroad" (give `countries`). Same as the playground's Abroad option. |
@@ -604,7 +611,7 @@ Replace the whole mandate (send the full body again). An identical resend change
 | `description` | `string` | **Required.** Up to 1,500 characters (the question generator's limit). |
 | `shift` | `string` | **Required.** One of the playground's Shift choices (the same list as GET /shifts). Any other text is refused. |
 | `employment_type` | `string` | **Required.** One of the playground's Employment type choices (the same list as GET /employment-types). Any other text is refused. |
-| `methods` | `array<string>` | Any non-empty mix; candidates always go enrichment → skills → interest. Omit to use the workflow's default. Each one of `data_enrichment`, `skill_verification`, `interest_collection`. |
+| `methods` | `array<string>` | Any non-empty mix; candidates always go enrichment → skills → interest. Omit to keep the current ones. Each one of `data_enrichment`, `skill_verification`, `interest_collection`. |
 | `skills` | `array<object>` | **Required.** Exactly 3 skills. Fields: `skill_id`, `name`, `pending`. |
 | `enrichment_questions` | `array<object>` | **Required.** 1 to 5 enrichment questions (10 when `data_enrichment` is the only method). Fields: `key`, `type`, `text`, `knockout`, `required`. |
 
@@ -612,7 +619,7 @@ Replace the whole mandate (send the full body again). An identical resend change
 
 ```javascript JavaScript
 const res = await call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4", {
-  "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
+  "call_schedule": { "start_time": "09:00", "end_time": "19:00", "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "timezone": "Asia/Kolkata", "max_retries": 3, "retry_after_hours": 6 },
   "title": "Warehouse Associate (Forklift)",
   "company_name": "Acme Logistics Pvt Ltd",
   "location_type": "india",
@@ -650,7 +657,7 @@ const { data } = await res.json();
 
 ```python Python
 res = call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4", {
-    "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
+    "call_schedule": { "start_time": "09:00", "end_time": "19:00", "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "timezone": "Asia/Kolkata", "max_retries": 3, "retry_after_hours": 6 },
     "title": "Warehouse Associate (Forklift)",
     "company_name": "Acme Logistics Pvt Ltd",
     "location_type": "india",
@@ -688,7 +695,7 @@ data = res.json()["data"]
 
 ```bash cURL
 pcall PUT "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4" '{
-  "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
+  "call_schedule": { "start_time": "09:00", "end_time": "19:00", "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "timezone": "Asia/Kolkata", "max_retries": 3, "retry_after_hours": 6 },
   "title": "Warehouse Associate (Forklift)",
   "company_name": "Acme Logistics Pvt Ltd",
   "location_type": "india",
@@ -743,7 +750,7 @@ pcall PUT "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4" '{
 | Error | When |
 |---|---|
 | 404 `NOT_FOUND` | No such mandate. |
-| 409 `CONFLICT` | Archived; `workflow_id` differs; still `preparing` (wait Retry-After); or over 10 changes this hour. |
+| 409 `CONFLICT` | Archived; still `preparing` (wait Retry-After); or over 10 changes this hour. |
 | 422 `LIMIT_EXCEEDED` | More than 3 skills or 5 questions. |
 | 400 `VALIDATION_FAILED` | Same field rules as create. |
 
@@ -761,7 +768,7 @@ Change only which checks run on the mandate.
 
 | Field | Type | Description |
 |---|---|---|
-| `methods` | `array<string>` | **Required.** Any non-empty mix; candidates always go enrichment → skills → interest. Omit to use the workflow's default. Each one of `data_enrichment`, `skill_verification`, `interest_collection`. |
+| `methods` | `array<string>` | **Required.** Any non-empty mix; candidates always go enrichment → skills → interest. Omit to keep the current ones. Each one of `data_enrichment`, `skill_verification`, `interest_collection`. |
 
 <CodeGroup>
 
@@ -1065,7 +1072,7 @@ pcall POST "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/reopen"
   "data": {
     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
     "job_id": "job-10452",
-    "status": "ready"
+    "status": "live"
   }
 }
 ```

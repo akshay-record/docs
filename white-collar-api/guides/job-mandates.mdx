@@ -10,9 +10,11 @@ A job mandate is one role. It holds the job details, the assessment settings (di
 | Field | Meaning |
 |---|---|
 | `mandate_id` | Record's id, `W_JM_…` (older ones `wcm_…`). |
-| `workflow_id` | The workflow it runs under. |
+| `group_ids` | The [groups](/white-collar-api/guides/groups) it is in (up to 20). Send `group_ids` when you create it. |
+| `verification_methods` | Which question types the assessment may hold: `knowledge-assessment` and `programming-challenge`. Default: both. |
 | `external_id` | Your own job id. Unique among your mandates. |
 | `job_title`, `company`, `experience`, `job_description`, `skills` | The job. The questions are written from these and the assessment settings. |
+| `experience` | One of `0 - 1 Year`, `1 - 2 Years`, `2 - 5 Years`, `5 - 8 Years`, `8+ Years` (`experience_levels` in `GET /question-types`). Anything else is `400`. Older jobs may still read something else. |
 | `assessment.difficulty` | `easy`, `medium` or `hard`. |
 | `assessment.question_types` | `[{ id, label, enabled, count, marks_each }]`. `id` is one of the [question types](#question-types). |
 | `assessment.total_marks` | What the enabled question types add up to. |
@@ -30,7 +32,7 @@ You can read and change every white-collar job mandate your organisation has, wh
 
 Returns the `id` values `assessment.question_types[].id` takes — `mcq`, `true-false`, `short-answer`, `long-answer`, `coding` — and the difficulties.
 
-The playground shows the same types as "MCQ", "True / False", "Short answer", "Long answer" and "Coding", and lists the ones a workflow switches off too; the API returns the ids above and only the types your workflow allows. A type that is off in the playground is `enabled: false` in the mandate.
+The playground shows the same types as "MCQ", "True / False", "Short answer", "Long answer" and "Coding"; the API returns the ids above and only the types the mandate allows. A type that is off in the playground is `enabled: false` in the mandate.
 
 ## Create a job mandate
 
@@ -40,11 +42,10 @@ The playground shows the same types as "MCQ", "True / False", "Short answer", "L
 
 ```json Request
 {
-  "workflow_id": "WF_WC_261029141523878IEIL336Z36ZO7E",
   "external_id": "JOB-1042",
   "job_title": "Senior Backend Engineer",
   "company": "Acme Technologies",
-  "experience": "5 to 8 years",
+  "experience": "5 - 8 Years",
   "job_description": "Design and run Node.js services on AWS.",
   "skills": [{ "skill_id": "sk_29218" }, { "skill_id": "sk_27371" }, { "skill_id": "sk_33123" }],
   "assessment": {
@@ -64,7 +65,6 @@ The playground shows the same types as "MCQ", "True / False", "Short answer", "L
   "success": true,
   "data": {
     "mandate_id": "W_JM_260101120000000ABCDEFGHIJKLMN",
-    "workflow_id": "WF_WC_261029141523878IEIL336Z36ZO7E",
     "external_id": "JOB-1042",
     "job_title": "Senior Backend Engineer",
     "company": "Acme Technologies",
@@ -96,12 +96,11 @@ Rules the API checks:
 
 - `total_marks` is optional. It defaults to the sum of the enabled question types; if you send it, it must equal that sum (`400` otherwise).
 - `pass_mark` cannot be higher than the total marks.
-- `skills`: exactly 3, each `{ "skill_id" }` from the [skill library](/white-collar-api/guides/skills); an unknown id or free text is refused with `400`. Coding questions need at least one skill with `coding: true`. `job_description`: up to 5000 characters. `question_types`: each type at most once, at least one enabled. A workflow made in the playground may run only knowledge questions or only coding; a type it does not run is refused with `400`. Workflows made through the API run all of them.
-- The workflow must be a white-collar, recruiter-led workflow of yours (`404`).
+- `skills`: exactly 3, each `{ "skill_id" }` from the [skill library](/white-collar-api/guides/skills); an unknown id or free text is refused with `400`. Coding questions need at least one skill with `coding: true`. `job_description`: up to 5000 characters. `question_types`: each type at most once, at least one enabled. A type the mandate's `verification_methods` switch off is refused with `400`.
 
 ## Read and change
 
-- `GET /mandates` · filters `workflow_id`, `status` (`live` or `closed`), `search` (part of the title or company), `limit`, `cursor`.
+- `GET /mandates` · filters `status` (`live` or `closed`), `search` (part of the title or company), `limit`, `cursor`.
 - `GET /mandates/{mandate_id}`.
 - `PATCH /mandates/{mandate_id}` · scope `wc_mandates:write`. Send only what changes; `assessment` fields merge one by one. Changing `question_types` recalculates `total_marks`.
 
@@ -112,7 +111,7 @@ Rules the API checks:
 ## Close and reopen a job
 
 - `POST /mandates/{mandate_id}/close` — no new campaigns can be created, and the job's running campaigns are **paused**. Closing a closed job changes nothing.
-- `POST /mandates/{mandate_id}/reopen` — the job takes campaigns again, and the campaigns the close paused are resumed (their invitations go out in the background).
+- `POST /mandates/{mandate_id}/reopen` — the job takes campaigns again, and only the campaigns the close paused are resumed (their invitations go out in the background). A campaign you paused yourself before the close stays paused; resume it with `POST /campaigns/{campaign_id}/resume`. The same holds in the dashboard.
 
 ## Questions
 
@@ -138,9 +137,18 @@ Replaces the job's questions with 1 to 200 of yours and marks them `ready`. Send
 | `text` | The question. |
 | `marks` | Marks for it. |
 | `order` | Optional. Defaults to the position in your list. |
-| `options`, `correct_answer` | For an `mcq`: at least two options, and `correct_answer` must be one of them. |
+| `options`, `correct_answer` | For an `mcq`: at least two options, and `correct_answer` must be one of them. `true-false`: `True` or `False`. `short-answer` and `long-answer`: the model answer the reply is graded against. |
+| `test_cases` | Required for `coding` (or `sample_input` and `sample_output`). |
 | `problem_statement`, `sample_input`, `sample_output`, `test_cases[]`, `allowed_languages` | For `coding`. `problem_statement` is required. |
 | `solution_language`, `solution_code`, `solution_explanation` | Optional reference solution. |
+
+<Note>
+  The questions must be the assessment the job describes: for each type, the same number of questions and the same marks in total as `assessment.question_types`, adding up to `total_marks`. To change the mix, `PATCH /mandates/{mandate_id}` first. A type the job's `verification_methods` do not run is refused.
+</Note>
+
+<Warning>
+  Reading the questions returns `correct_answer`, `solution_code`, `solution_explanation` and `test_cases`. Do not show that response to candidates.
+</Warning>
 
 ```json Request
 {

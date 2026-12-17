@@ -7,7 +7,7 @@ Campaigns spend credits when a candidate is first reached, not when the candidat
 
 | Needs | You get | Scope |
 |---|---|---|
-| Nothing | Your wallet and the price of one candidate per verification method | `credits:read` |
+| Nothing | Your wallet and the price of one candidate per service | `credits:read` |
 | Optionally a `campaign_id`, a `candidate_id` or a time window | The entries that moved your wallet | `credits:read` |
 
 ## Live and test credits
@@ -16,14 +16,14 @@ Your organisation has two separate wallets at the same prices: **live** and **te
 
 ## What a candidate costs
 
-Each verification method on a job has its own price per candidate:
+Each `service` has its own price per candidate:
 
 | `service` | Charged when |
 |---|---|
-| `skill_verification` | The job uses skill verification. Charged when the invite is sent to the candidate, not when they start or finish: a candidate whose `skill_verification` is still `not_started` has already been charged. |
-| `data_enrichment` | The job uses data enrichment. Charged when the invite is sent, in the same way. |
+| `skill_verification` | A job mandate campaign with skill verification on reaches the candidate by WhatsApp or SMS. Not when they are added, and not when they start or finish: a candidate whose `skill_verification` is still `not_started` may already have been charged. |
+| `data_enrichment` | The candidate is added to an enrichment campaign (Enrichment API). |
 
-A campaign whose job uses both is charged for each. A price of `null` means none is set for your organisation, and a campaign that needs that method is refused.
+A job mandate campaign is charged for skill verification only: collecting screening answers (`data_enrichment` on the mandate) costs no extra credits, and a campaign without skill verification is not charged. A price of `null` means none is set for your organisation, and a campaign that needs that service is refused.
 
 ## Endpoints
 

@@ -1,0 +1,33 @@
+---
+title: "Groups"
+description: "Optional folders of job mandates, the same ones the Record playground shows."
+---
+
+A group is an optional folder of job mandates. You do not need one to create a mandate or run a campaign.
+
+| Needs | You get | Scope |
+|---|---|---|
+| a group `name` | `group_id` | `wc_mandates:write` to change, `wc_mandates:read` to read |
+
+## How groups work
+
+- **One collar.** A group made with this API holds white-collar mandates only, for its whole life. Adding a blue-collar mandate is refused with `409`.
+- **Many per mandate.** A mandate can be in up to 20 groups. Send `group_ids` when you create it, or add and remove later.
+- **Names.** A name is used once per organisation, project and mode (`409`).
+- **No delete.** The API does not rename or delete groups; do that in the playground.
+
+## Endpoints
+
+| Call | What it does | Idempotency-Key |
+|---|---|---|
+| `GET /groups` | Your organisation's groups, newest first. `limit` (1 to 100, default 50) and `cursor`. | not used |
+| `POST /groups` | Create a group: `{ "name": "Warehouse hiring" }`. | required |
+| `POST /groups/{group_id}/mandates/{mandate_id}` | Add a mandate to a group. Its other groups are kept. | optional |
+| `DELETE /groups/{group_id}/mandates/{mandate_id}` | Take a mandate out of one group. | optional |
+
+```javascript
+const group = (await (await call("POST", "/api/v1/partner/white-collar/groups", { name: "Warehouse hiring" })).json()).data;
+await call("POST", `/api/v1/partner/white-collar/groups/${group.group_id}/mandates/${mandate_id}`);
+```
+
+Each group answers with `group_id`, `name`, `collar` (`blue` or `white`), `mandate_count` and `created_at`.

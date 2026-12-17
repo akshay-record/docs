@@ -11,7 +11,7 @@ description: "Base URL, response format, paging, idempotency and data access."
 | Transport | HTTPS only. Plain HTTP answers `403 HTTPS_REQUIRED`. |
 | Body | JSON (`application/json`, UTF-8), at most 256 KB. |
 | Naming | `snake_case` fields. |
-| Your own ids | `external_id` and `job_id` are optional everywhere. Without them, use Record's ids: `workflow_id`, `mandate_id`, `campaign_id` and `candidate_id`. |
+| Your own ids | `external_id` and `job_id` are optional everywhere. Without them, use Record's ids: `mandate_id`, `campaign_id` and `candidate_id`. |
 | Times | ISO 8601 in UTC, for example `2026-10-05T12:41:10.000Z`. |
 
 ## Response format
@@ -63,7 +63,7 @@ Send `limit` for the page size and, for the next page, `cursor` set to the previ
 
 Send an `Idempotency-Key` header (a new UUID) on writes. A retry with the same key returns the first answer instead of doing the work twice, so a timeout never creates a duplicate.
 
-- **Required** on `POST /workflows`, `POST /mandates`, `PUT /mandates/{mandate_id}/questions`, `POST /campaigns`, `POST /campaigns/{campaign_id}/candidates` and `POST /skill-requests`. Optional on other writes.
+- **Required** on `POST /groups`, `POST /mandates`, `PUT /mandates/{mandate_id}/questions`, `POST /campaigns`, `POST /campaigns/{campaign_id}/candidates` and `POST /skill-requests`. Optional on other writes.
 - Keys are kept for 24 hours per API key. A replayed answer has the header `Idempotent-Replayed: true`.
 - Only successful answers are kept. After an error, a retry with the same key runs again.
 

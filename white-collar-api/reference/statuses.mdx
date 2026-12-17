@@ -8,7 +8,7 @@ description: "The states of a job mandate, its questions, a campaign and a candi
 | `status` | Meaning |
 |---|---|
 | `live` | Takes campaigns. |
-| `closed` | No new campaigns, and its running campaigns are paused. [Reopen](/white-collar-api/guides/job-mandates#close-and-reopen-a-job) it to continue. |
+| `closed` | No new campaigns, and its running campaigns are paused. [Reopen](/white-collar-api/guides/job-mandates#close-and-reopen-a-job) it to continue; a campaign you paused by hand stays paused. |
 
 ## Questions
 
@@ -26,7 +26,7 @@ description: "The states of a job mandate, its questions, a campaign and a candi
 |---|---|
 | `draft` | Nobody has been invited. |
 | `sending` | Started, and some candidates are still waiting for their invitation. |
-| `sent` | Everyone has been reached. Some invitations may have `failed` (see `candidates.failed`); starting the campaign again retries them. |
+| `live` | Everyone has been reached. Some invitations may have `failed` (see `candidates.failed`); starting the campaign again retries them. |
 | `paused` | New invitations are held until you resume. |
 | `completed`, `cancelled` | Finished. |
 
@@ -37,8 +37,8 @@ description: "The states of a job mandate, its questions, a campaign and a candi
 | `status` | Meaning | Can be final |
 |---|---|---|
 | `pending` | Added, not invited yet. | No |
-| `sent` | Invited, has not started. | No |
-| `in_progress` | Started the assessment (or verified their identity and is about to). | No |
+| `sent` | Invited, has not started (they may have opened the link or verified their identity). | No |
+| `in_progress` | Started the assessment. | No |
 | `completed` | Submitted. | **Yes** |
 | `timed_out` | Time ran out. | **Yes** |
 | `disqualified` | Disqualified. | **Yes** |

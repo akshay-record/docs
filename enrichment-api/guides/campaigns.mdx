@@ -15,7 +15,7 @@ A campaign sends your candidates (name + mobile number) to an enrichment. Record
 
 ## Candidates
 
-- `phone_number` is an Indian mobile number: 10 digits (`98765 43210`) or with the country code (`+91 98765 43210`). It is returned in full as `+91…`.
+- `phone_number` is an Indian mobile number: 10 digits (`98765 43210`) or with the country code (`+91 98765 43210`). It is returned in full as `+91…`. The Blue Collar API differs: it takes exactly 10 digits and rejects `+91`.
 - `external_id` is your id for the candidate. It comes back on every candidate and result.
 - Up to 1,000 candidates per call.
 - **A row that cannot be contacted never fails the call.** It is left out and listed in `skipped` with its position and a reason: `invalid_phone`, `opted_out` (the number replied STOP earlier) or `duplicate` (already earlier in the same list). If no row can be contacted, the call answers `400` and `details` say why for each one.
@@ -151,19 +151,29 @@ Progress of one campaign: the funnel, numbers per channel and where candidates d
 
 `queue.total_queued` is the number of candidates not sent yet who will still be sent: waiting for the questions to be ready, or held by the WhatsApp daily limit or the number's health. They go out by themselves when the questions are ready or sending capacity returns. The enrichment overview has the same `queue` for all its campaigns.
 
+It also returns `name`, `status` (`live`, `paused`, …), `language` and `channels`.
+
+**What the numbers mean**
+
+| Field | Meaning |
+|---|---|
+| `uploaded` | Candidates added. Skipped rows are not included: they are in `rejected`. |
+| `delivered` (overview) and `sent_by.whatsapp` | WhatsApp confirmed delivery or read on the phone. A message only accepted for sending is not counted. SMS has no delivery receipts. |
+| `reminder_calls` | The short "we sent you a WhatsApp message" call placed after the invite: `queued`, and `made` once it has taken place. `GET /candidates/{candidate_id}` shows it as `journey.reminder_call`. |
+| `journey.call_attempts`, `sent_by.call` | `call_attempts` counts the follow-up calls only, not the reminder call. `sent_by.call` counts candidates WhatsApp did not reach, whether or not they were called yet. |
 
 ### Pause a campaign
 
 `POST /enrichments/{enrichment_id}/campaigns/{campaign_id}/pause`
 
-Nothing more goes out (no invite, follow-up, SMS or call) until you resume. Only a live campaign can be paused, and one whose candidates have all finished has nothing left to pause.
+Nothing more goes out (no invite, follow-up, SMS or call) until you resume. Pausing a paused campaign answers `200` and changes nothing. A reminder call still waiting to ring is withdrawn when you pause (one already ringing is not), and resuming places none. Only a live campaign can be paused, and one whose candidates have all finished has nothing left to pause.
 
-**Scope:** `enrichment:campaigns` · **Idempotency-Key:** optional · **Errors:** `404 NOT_FOUND`, `409 CONFLICT` (the campaign is not live, or every candidate has already finished)
+**Scope:** `enrichment:campaigns` · **Idempotency-Key:** optional · **Errors:** `404 NOT_FOUND`, `409 CONFLICT` (every candidate has already finished)
 
 ### Resume a campaign
 
 `POST /enrichments/{enrichment_id}/campaigns/{campaign_id}/resume`
 
-Sending carries on where it stopped. Only a paused campaign can be resumed.
+Sending carries on where it stopped. Resuming a campaign that is already live answers `200` and changes nothing. Resume itself sends nothing new and never repeats a message already sent: follow-ups go on at their scheduled times. A follow-up whose time passed while the campaign was paused goes out within about 10 minutes of resuming.
 
-**Scope:** `enrichment:campaigns` · **Idempotency-Key:** optional · **Errors:** `404 NOT_FOUND`, `409 CONFLICT` (the campaign is not paused)
+**Scope:** `enrichment:campaigns` · **Idempotency-Key:** optional · **Errors:** `404 NOT_FOUND`

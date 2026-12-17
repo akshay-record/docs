@@ -20,8 +20,8 @@ A campaign is one batch of candidates invited to the assessment of one job manda
 | Field | Meaning |
 |---|---|
 | `campaign_id` | Record's id, `asmnt_…`. |
-| `external_id`, `mandate_id`, `workflow_id`, `name` | Your id, the job mandate, its workflow, the campaign name. |
-| `status` | `draft`, `sending`, `sent`, `paused`, `completed` or `cancelled`. See [statuses](/white-collar-api/reference/statuses#campaigns). |
+| `external_id`, `mandate_id`, `name` | Your id, the job mandate, the campaign name. |
+| `status` | `draft`, `sending`, `live`, `paused`, `completed` or `cancelled`. See [statuses](/white-collar-api/reference/statuses#campaigns). |
 | `candidates` | `{ total, pending, sent, completed, failed }`. |
 | `assessment` | The copy this campaign runs: `job_title`, `difficulty`, `total_marks`, `pass_mark`, `duration_minutes`. |
 | `created_at`, `started_at`, `paused_at` | When. `paused_at` is `null` unless the campaign is paused now: resuming clears it. |
@@ -63,7 +63,7 @@ A campaign is one batch of candidates invited to the assessment of one job manda
       "mandate_id": "W_JM_260101120000000ABCDEFGHIJKLMN",
       "name": "October batch",
       "status": "sending",
-      "candidates": { "total": 2, "pending": 2, "sent": 0, "completed": 0, "failed": 0 },
+      "candidates": { "total": 2, "pending": 2, "sent": 0, "completed": 0, "failed": 0, "invited": 0 },
       "is_external": true
     },
     "accepted": 2,
@@ -83,7 +83,9 @@ A candidate is told apart by **email**, once per campaign. An address that is in
 
 ### Sending is asynchronous
 
-`start: now` answers at once. The emails go out in the background, and the campaign reads `sending` until every candidate has been reached, then `sent`. A candidate whose email could not be delivered counts in `candidates.failed`.
+`start: now` answers at once. The emails go out in the background, and the campaign reads `sending` until every candidate has been reached, then `live`. A candidate whose email could not be delivered counts in `candidates.failed`.
+
+In `candidates`, `pending`, `sent`, `completed` and `failed` never overlap and add up to `total`. A candidate who finishes moves from `sent` to `completed`, so use `invited` (`sent` + `completed`) for everyone whose invitation went out: that is the number the playground shows as sent.
 
 ## Limits that protect you
 
@@ -92,30 +94,30 @@ A candidate is told apart by **email**, once per campaign. An address that is in
 | Candidates per call | 500. |
 | Candidates per campaign | 2000 (`422 LIMIT_EXCEEDED`). |
 | Different candidates per key per day | 2000 live, 200 test, counted per IST day (`429 DAILY_CAP`, with `Retry-After`). |
-| Test Mode | 50 candidates per workflow. |
+| Test Mode | 50 candidates per job mandate. |
 
 ## Add candidates
 
 `POST /campaigns/{campaign_id}/candidates` · scope `wc_campaigns:write` · `Idempotency-Key` required
 
-Body: `{ "candidates": [ … ] }`, same shape and same `rejected` list. On a campaign that has been **sent**, the newcomers are invited at once. On a draft or a paused campaign they wait until it is started or resumed.
+Body: `{ "candidates": [ … ] }`, same shape and same `rejected` list. On a **live** campaign, the newcomers are invited at once. On a draft or a paused campaign they wait until it is started or resumed.
 
 ## Start, pause and resume
 
 | Call | What it does |
 |---|---|
 | `POST /campaigns/{campaign_id}/start` | Sends the invitations of a draft. On a campaign that was already sent it retries the candidates whose invitation failed or never went out, and does nothing when everyone has been reached. |
-| `POST /campaigns/{campaign_id}/pause` | Stops new invitations: candidates not yet emailed wait. Candidates already invited keep their link. Only a campaign that has been sent can be paused. |
-| `POST /campaigns/{campaign_id}/resume` | The invitations that were held go out. A closed job cannot resume its campaigns: reopen it first. |
+| `POST /campaigns/{campaign_id}/pause` | Stops new invitations: candidates not yet emailed wait. Candidates already invited keep their link. Only a live campaign can be paused. Pausing a paused one returns it unchanged. |
+| `POST /campaigns/{campaign_id}/resume` | The invitations that were held go out. Resuming a live campaign returns it unchanged. A closed job cannot resume its campaigns: reopen it first. |
 
 All three need `wc_campaigns:write`; `start` and `resume` can answer `402`. Another call to start while the campaign is being sent answers `409` with `Retry-After`.
 
 ## Resend and reassign
 
-- `POST /campaigns/{campaign_id}/candidates/{candidate_id}/resend` — emails the **same** link again. Only for a candidate who was invited and has not finished, while the campaign is running. One resend per candidate per minute (`429`).
-- `POST /campaigns/{campaign_id}/candidates/{candidate_id}/reassign` — lets the candidate take the assessment **again**: the current attempt is archived (it stays on record) and a fresh invitation goes out. Only once the candidate has started or finished (`409` before that). The next result carries `attempt: 2`. Until the candidate opens the new attempt its `status` reads `sent` (invited again); once they start it is `in_progress`, and after they submit it is `completed` with the new score. The earlier attempt stays on record. Analytics keep counting the earlier finished attempt until the new one ends (`stats.retaking` says how many are in a retake), then the new result replaces it. Retakes cost no credits.
+- `POST /campaigns/{campaign_id}/candidates/{candidate_id}/resend` — emails the **same** link again. Only for a candidate who was invited and has not finished, while the campaign is running. One resend per candidate per minute (`429`). An invitation that **failed** can be resent too: it is charged when it is delivered (`402` without credits), and a `409` says why if it fails again.
+- `POST /campaigns/{campaign_id}/candidates/{candidate_id}/reassign` — lets the candidate take the assessment **again**: the current attempt is archived (it stays on record) and a fresh invitation goes out. Only once the candidate has started or finished (`409` before that). The next result carries `attempt: 2`. Until the candidate opens the new attempt its `status` reads `sent` (invited again); once they start it is `in_progress`, and after they submit it is `completed` with the new score. The earlier attempt stays on record. Analytics keep counting the earlier finished attempt until the new one ends (`stats.retaking` says how many are in a retake), then the new result replaces it. Retakes cost no credits. If the assessment service cannot reset the attempt, you get a `500` and nothing is sent; it is safe to retry.
 
 ## List and get campaigns
 
-- `GET /campaigns` · scope `wc_campaigns:write` or `wc_results:read`. Filters: `mandate_id`, `workflow_id`, `status` (including `sending`), `search` (part of the name), `limit`, `cursor`. Includes campaigns made in the playground (`is_external: false`), which you can change like your own: start, pause, resume, add candidates, resend and reassign. Starting or resuming one still checks credits and charges them the same way.
+- `GET /campaigns` · scope `wc_campaigns:write` or `wc_results:read`. Filters: `mandate_id`, `status` (including `sending`; `sent` still works as the deprecated name of `live`), `search` (part of the name), `limit`, `cursor`. Includes campaigns made in the playground (`is_external: false`), which you can change like your own: start, pause, resume, add candidates, resend and reassign. Starting or resuming one still checks credits and charges them the same way.
 - `GET /campaigns/{campaign_id}`.

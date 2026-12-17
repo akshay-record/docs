@@ -8,20 +8,10 @@ Use a **TEST** key. Copy the [signing helper](/white-collar-api/authentication#s
 <Steps>
   <Step title="Check your key">
     ```javascript
-    const res = await call("GET", "/api/v1/partner/white-collar/workflows?limit=1");
+    const res = await call("GET", "/api/v1/partner/white-collar/mandates?limit=1");
     console.log(res.status, await res.json());
     ```
     A `200` means the key, secret and clock are right. `403 SCOPE_MISSING` means Record has not granted your key the `wc_*` scopes yet.
-  </Step>
-
-  <Step title="Create a workflow">
-    ```javascript
-    const wf = (await (await call("POST", "/api/v1/partner/white-collar/workflows", {
-      name: "Backend hiring",
-    })).json()).data;
-    // wf.workflow_id  →  "WF_WC_…"
-    ```
-    Record emails each candidate their link (`delivery.email_notification` is always `true`).
   </Step>
 
   <Step title="Find the skills">
@@ -33,12 +23,13 @@ Use a **TEST** key. Copy the [signing helper](/white-collar-api/authentication#s
   </Step>
 
   <Step title="Create the job mandate">
+    Record emails each candidate their link.
+
     ```javascript
     const mandate = (await (await call("POST", "/api/v1/partner/white-collar/mandates", {
-      workflow_id: wf.workflow_id,
       job_title: "Senior Backend Engineer",
       company: "Acme Technologies",
-      experience: "5 to 8 years",
+      experience: "5 - 8 Years",
       job_description: "Design and run Node.js services on AWS.",
       skills: [{ skill_id: "sk_29218" }, { skill_id: "sk_27371" }, { skill_id: "sk_33123" }],
       assessment: {
@@ -83,7 +74,7 @@ Use a **TEST** key. Copy the [signing helper](/white-collar-api/authentication#s
     })).json()).data;
     // created.campaign.campaign_id  →  "asmnt_…";  created.rejected lists any email left out
     ```
-    The emails go out in the background. The campaign reads `sending` until everyone has been reached, then `sent`.
+    The emails go out in the background. The campaign reads `sending` until everyone has been reached, then `live`.
   </Step>
 
   <Step title="Read the results">

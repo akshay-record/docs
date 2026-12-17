@@ -4,6 +4,48 @@ title: "Changelog"
 
 Stay up to date with new features, improvements, and bug fixes shipped in Record.
 
+<Update label="17/12/2026">
+  ## Blue-collar Partner API changes
+
+  **Breaking**
+
+  - A campaign's `status` value `sent` is now `live`. A job mandate's `ready` is now `live`. `?status=sent` and `?status=ready` still work for one release.
+  - "Sent" and "completed" now mean one thing everywhere. A failed or queued candidate is not sent. A candidate whose invite failed reads `status: failed`, `reason: undeliverable`.
+  - Mandate analytics: top-level `completed`, `invites_sent` and `avg_time_to_complete_ms` now equal the `overview` values. The graded count is `graded`.
+  - A candidate's `sent_at` is the first send. The latest send is `last_sent_at`.
+  - A started campaign whose send failed or was cut off no longer stays `sending`: it reads `blocked` with `send_failed` or `send_interrupted`, and starting it again sends it.
+  - `PUT /mandates/{mandate_id}/group` is removed. Use `POST` / `DELETE /groups/{group_id}/mandates/{mandate_id}`.
+
+  **Changed**
+
+  - Starting, pausing or resuming a campaign that is already in that state answers `200`.
+  - Mandates carry `status_reason`, read `failed` when stuck for a day, and can be retried with `POST .../retry-questions`.
+  - Candidate rows carry `status`, `reason` and `resend_count`; analytics carry `failed`.
+  - Call times are always `HH:MM`. `knockout: null` is accepted on writes.
+  - Campaign lists cover campaigns that run on a job mandate. Older playground campaigns without one are not listed.
+</Update>
+
+<Update label="17/12/2026">
+  ## White-collar Partner API changes
+
+  **Breaking**
+
+  - A campaign's `status` value `sent` is now `live`, as the playground names it. `GET /campaigns?status=sent` still works for one release. Candidate statuses are unchanged.
+  - A job mandate's `experience` must be one of `0 - 1 Year`, `1 - 2 Years`, `2 - 5 Years`, `5 - 8 Years` or `8+ Years`.
+  - Questions you supply must match the mandate's assessment (count and marks of each type) and be scorable.
+  - `PUT /mandates/{mandate_id}/group` is removed. Use `POST` / `DELETE /groups/{group_id}/mandates/{mandate_id}`.
+
+  **Changed**
+
+  - A candidate reads `in_progress` only once the exam has started.
+  - Pausing a paused campaign or resuming a live one now answers `200`.
+  - A well-formed id that does not exist answers `404` everywhere.
+  - Campaign counts include `invited`.
+  - A failed invitation can be resent: `can_resend` is `true`, and it is charged when it is delivered.
+  - Reassign sends no invitation unless the earlier attempt was reset.
+  - A `429` carries the `RateLimit-*` headers too.
+</Update>
+
 <Update label="09/11/2026">
   ## Bulk interest collection and more languages
 
