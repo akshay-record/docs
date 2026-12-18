@@ -4,6 +4,113 @@ title: "Changelog"
 
 Stay up to date with new features, improvements, and bug fixes shipped in Record.
 
+<Update label="30/11/2026">
+  ## Billing, sharing and downloads
+
+  _v0.6.7_
+
+  **Platform**
+
+  ![Settings Billing (overview)](/images/Settings----Billing-\(overview\).png "Settings Billing (overview)")
+
+  - Billing and Usage now covers enrichment as a third usage type, alongside credit top-up, usage tracking and invoices in the Playground.
+  - A job mandate can be shared by email, like a spreadsheet. People with a Playground login get their own access, others can view only.
+  - Users can be managed at organisation level, with roles and per-project access.
+  - Results can be downloaded as a formatted PDF.
+  - Job description stats can be downloaded.
+  - The logs page has more filters.
+  - Available credits can be checked over the API for white collar, matching blue collar.
+
+  **Skill Verification Agent**
+
+  - Context calls connect more reliably, with number rotation and spam alerts.
+</Update>
+
+<Update label="23/11/2026">
+  ## Dashboard metrics and call reliability
+
+  _v0.6.6_
+
+  **Platform**
+
+  ![Dashboard Siede Bar Default](/images/Dashboard----Siede-bar-Default-1.png "Dashboard Siede Bar Default")
+
+  - The dashboard shows metrics as numbers and percentages across workflows, job mandates and campaigns, with a conversion funnel, channel breakdown and assessment progress, so you can see where candidates drop off. Covers both blue collar and white collar.
+  - Queue stats under each job description show candidates waiting to be processed or sent, including those held back by template sending limits.
+  - The Playground sidebar is reorganised and the whole Playground loads faster.
+  - Candidates who said they are not interested can be filtered by their stated preference.
+  - Website visitors now confirm their number with a WhatsApp OTP before a verification is sent.
+  - Fallback and context calls support Bengali and Marathi.
+
+  **Candidate experience**
+
+  - The verification now runs in six clear steps, shown on a progress bar: Language, Job details, Permissions, Quick questions, Skill check and More about you.
+  - A volume check runs before the questions start, so candidates do not miss what is being asked.
+  - Candidates who are not interested can say so at any point and give a reason, instead of dropping out silently.
+
+  **Enrichment Agent**
+
+  - Drop-off during a fallback call is now tracked, so you can see where a candidate left and why.
+
+  **Skill Verification Agent**
+
+  - Calls rotate across numbers and flag spam risk, so more candidates are reached.
+  - Retries are spaced out at 2, 4 and 6 hours instead of going out back to back.
+</Update>
+
+<Update label="16/11/2026">
+  ## Candidate experience, follow-up sequence and credits
+
+  _v0.6.5_
+
+  **Platform**
+
+  - Job mandate analytics show candidate reach, engagement, interest, completion, verification outcomes and how each channel is performing.
+  - Workflow setup is redesigned, so question patterns, languages and verification rules are easier to configure.
+  - The integration page in the Playground has a cleaner layout and setup flow.
+  - Available credits can be checked and assigned over the API, so you can see your balance before starting a campaign.
+  - Faster and more accurate scoring and question generation across the Playground, video verification and white collar.
+
+  **Candidate experience**
+
+  - The verification screens have a refreshed look, with clearer layout and easier reading on a phone.
+  - The screen stays awake through the whole verification, so it no longer dims or locks midway.
+  - If a candidate scrolls up, a pill shows how many new messages are waiting below.
+  - Pressing back now shows a warning before leaving, read out in the candidate's own language.
+  - If the page is reloaded or closed by accident, the candidate picks up where they left off.
+  - When voice input fails twice, the question switches to tappable options so the candidate can still answer.
+  - The voice now sounds friendlier and more natural on calls.
+
+  **Enrichment Agent**
+
+  - Candidates who do not respond now get a set follow-up sequence across WhatsApp, SMS and call. Earlier there was no sequence in place.
+  - Interest can be collected from a large list of candidates over the API, with full documentation.
+  - Bengali and Marathi are supported, in both the flow and the documentation.
+  - The candidate flow is reworked on browsers, so it is easier to complete on a phone.
+
+  **Skill Verification Agent**
+
+  - Candidates who do not respond now get a set follow-up sequence across WhatsApp, SMS and call. Earlier there was no sequence in place.
+  - Verification results come back faster.
+</Update>
+
+<Update label="09/11/2026">
+  ## Bulk interest collection and more languages
+
+  _v0.6.4_
+
+  **Platform**
+
+  - Interest can be collected from a large list of candidates in one go, without setting up a separate verification for each person.
+  - Bengali and Marathi are available as message templates across the API, the admin panel and the documentation.
+  - Verification reports now show the transcript in the language the candidate spoke, with the surrounding labels in English and the language named on the report.
+  - Playground fixes: campaign IDs now show on the campaign page, job mandate IDs follow one format across both collar types, white collar appears in the job mandate tab, and job mandates and campaigns can be filtered by collar type.
+
+  **Blue/Grey Collar**
+
+  - Candidates who reply STOP on WhatsApp are added to an opt-out list and receive no further messages.
+</Update>
+
 <Update label="02/11/2026">
   ## More languages and coding options
 

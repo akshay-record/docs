@@ -180,6 +180,18 @@ for (const methods of Object.values(spec.paths)) {
 }
 spec.tags = (spec.tags ?? []).map((t) => ({ ...t, name: TAG_NAMES[t.name] ?? t.name }));
 
+// An India job (the default) must send `location`, so the reference shows it as required, above the other fields. An abroad job
+// sends `countries` instead; the field text says so. The backend checks which of the two applies.
+for (const methods of Object.values(spec.paths)) {
+  for (const op of Object.values(methods)) {
+    if (!["createMandate", "upsertMandate"].includes(op.operationId)) continue;
+    const body = op.requestBody?.content?.["application/json"]?.schema;
+    if (!body) continue;
+    const wanted = new Set([...(body.required ?? []), "location"]);
+    body.required = Object.keys(body.properties).filter((name) => wanted.has(name));
+  }
+}
+
 // Response schemas show no "required" badges: drop their required lists (not a property named "required").
 const stripRequired = (node, inProperties = false) => {
   if (!node || typeof node !== "object") return;
