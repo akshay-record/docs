@@ -1,0 +1,76 @@
+---
+title: "Groups"
+description: "Keep related job mandates together, for example all the roles for one team or client."
+---
+
+A group collects related job mandates. Groups are the same ones the Record playground shows. A group holds white-collar job mandates only, and that is fixed for its life. Groups are optional: you can create and run job mandates without any.
+
+A name is used once per organisation, project and mode. A job mandate can be in up to 20 groups.
+
+| Needs | You get | Scope |
+|---|---|---|
+| Nothing before it | `group_id` | `wc_mandates:write` to change, `wc_mandates:read` to read |
+
+## The group object
+
+| Field | Meaning |
+|---|---|
+| `group_id` | Record's id. |
+| `name` | Display name, 1 to 100 characters. |
+| `collar` | Always `white`. |
+| `mandate_count` | How many job mandates are in it. |
+| `created_at` | When it was created. |
+
+## List groups
+
+`GET /groups` · scope `wc_mandates:read` or `wc_mandates:write`
+
+Your organisation's white-collar groups, newest first. Includes groups made in the playground.
+
+```javascript
+const res = await call("GET", "/api/v1/partner/white-collar/groups");
+const { data } = await res.json();
+```
+
+```json Response (200)
+{
+  "success": true,
+  "data": {
+    "items": [
+      { "group_id": "GRP_…", "name": "Engineering hiring", "collar": "white", "mandate_count": 3, "created_at": "2026-10-29T08:45:23.878Z" }
+    ],
+    "count": 1,
+    "total": 1,
+    "next_cursor": null,
+    "has_more": false
+  }
+}
+```
+
+## Create a group
+
+`POST /groups` · scope `wc_mandates:write`
+
+```json Request
+{ "name": "Engineering hiring" }
+```
+
+Error: `409 CONFLICT` if a group with that name exists.
+
+## Put a job mandate in groups
+
+There are three ways. Use the first two to keep a job in several groups.
+
+- **When you create the job mandate.** Send `group_ids` (1 to 20 group ids) in [`POST /mandates`](/white-collar-api/guides/job-mandates#create-a-job-mandate).
+- **`POST /groups/{group_id}/mandates/{mandate_id}`** adds the group and keeps the others. Already in the group: nothing changes. The 21st group answers `409`.
+- **`DELETE /groups/{group_id}/mandates/{mandate_id}`** takes only that group out and keeps the others. Not in the group: nothing changes.
+
+Both calls need `wc_mandates:write`.
+
+### Legacy: one group only
+
+`PUT /mandates/{mandate_id}/group` puts the job mandate in exactly this group and drops any other it was in. Send `{ "group_id": null }` to take it out of all groups. `group_id` on `POST /mandates` works the same way and is deprecated: use `group_ids`.
+
+A group of the other collar answers `409`. The job mandate object carries `group_ids` (and the deprecated `group_id`).
+
+Can also return the [common errors](/white-collar-api/reference/errors).

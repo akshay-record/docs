@@ -60,7 +60,7 @@ You need a **TEST key id and secret** with the `enrichment:write` and `enrichmen
     ```
     Each result carries your `external_id`, the full phone number and every answer.
 
-    A result never changes once it appears, so poll this call until you have the ones you need.
+    Poll this call. A row with `is_final: true` never changes; one with `is_final: false` shows the answers so far.
   </Step>
 </Steps>
 

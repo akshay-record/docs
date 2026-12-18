@@ -715,12 +715,12 @@
     ]
   },
   "listGroups": {
-    "title": "List mandate groups",
-    "description": "Your organisation's groups of job mandates.",
+    "title": "List groups",
+    "description": "Your organisation's groups.",
     "errors": []
   },
   "createGroup": {
-    "title": "Create a mandate group",
+    "title": "Create a group",
     "description": "Create a group to keep related jobs together.",
     "errors": [
       [

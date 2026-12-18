@@ -1,0 +1,49 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "version": 2,
+  "name": "Blue collar api",
+  "colors": {
+    "primary": "#16A34A"
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Introduction",
+        "pages": [
+          "index",
+          "authentication",
+          "quickstart"
+        ]
+      },
+      {
+        "group": "Api reference",
+        "pages": [
+          "api-reference/introduction"
+        ]
+      },
+      {
+        "group": "Guides",
+        "pages": [
+          "guides/analytics",
+          "guides/campaigns",
+          "guides/credits",
+          "guides/groups",
+          "guides/job-mandates",
+          "guides/lookups",
+          "guides/results",
+          "guides/skills"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": [
+          "reference/errors",
+          "reference/limits",
+          "reference/requests-and-responses",
+          "reference/statuses"
+        ]
+      }
+    ]
+  }
+}

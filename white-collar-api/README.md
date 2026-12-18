@@ -12,10 +12,14 @@ Mintlify pages for the Record White Collar API (`/api/v1/partner/white-collar` i
 |---|---|
 | `index.mdx`, `quickstart.mdx`, `authentication.mdx` | Get started |
 <<<<<<< HEAD
+<<<<<<< HEAD
 | `guides/` | Workflows, job mandates and questions, campaigns, results and analytics |
 =======
 | `guides/` | Workflows, job mandates and questions, campaigns, results and analytics, webhooks and events |
 >>>>>>> 409a687 (Add API documentation for errors, limits, requests, responses, and statuses)
+=======
+| `guides/` | Groups, job mandates and questions, campaigns, results and analytics |
+>>>>>>> c96385d (Refactor API documentation for campaigns, credits, groups, job mandates, results, skills, and workflows)
 | `reference/` | Requests and responses, errors, limits, statuses |
 | `api-reference/openapi.json` | Generated. Do not edit by hand |
 | `scripts/` | Builds `openapi.json` from the backend's spec |

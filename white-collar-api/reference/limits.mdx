@@ -7,8 +7,7 @@ Limits are a token bucket per key and endpoint class, plus a whole-key bucket (a
 
 | Endpoint class | Used by | Per second (burst) | Per minute | Per day (IST) |
 |---|---|---|---|---|
-| `workflowWrites` | Workflow writes | 5 (10) | 60 | 2000 |
-| `mandateWrites` | Job mandate and question writes | 10 (20) | 300 | 20,000 |
+| `mandateWrites` | Job mandate, group and question writes | 10 (20) | 300 | 20,000 |
 | `campaignWrites` | Campaign writes | 2 (5) | 30 | 500 |
 | `reads` | Every read | 20 (40) | 1200 | none |
 | `skillsSearch` | Skill search and browse | 100 (200) | 4000 | none |
@@ -24,6 +23,5 @@ A **TEST** key gets one tenth of every number. 100 rejections inside a minute pu
 | | Limit |
 |---|---|
 | Request body | 256 KB, JSON only. |
-| Candidates per call | 500. |
-| Candidates per campaign | 2000. |
+| Candidates per campaign | 2000, all sent with the create call. |
 | Different candidates per key per IST day | 2000 live, 200 test (`DAILY_CAP`). |
