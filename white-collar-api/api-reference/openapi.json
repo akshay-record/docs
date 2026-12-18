@@ -4892,6 +4892,974 @@
         }
       }
     },
+    "/groups/{group_id}": {
+      "get": {
+        "operationId": "getWcGroup",
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Overview of a group",
+        "description": "The group and how its candidates did, in total and job mandate by job mandate: invited, completed, hired, rejected, average score, completion and pass rate. Draft job mandates are left out.\n\n**Scope:** `wc_results:read`",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The group and its numbers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "group": {
+                          "type": "object",
+                          "properties": {
+                            "group_id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "collar": {
+                              "type": "string",
+                              "enum": [
+                                "blue",
+                                "white"
+                              ],
+                              "description": "Fixed when the group is created: the API it was created in"
+                            },
+                            "mandate_count": {
+                              "type": "integer"
+                            },
+                            "created_at": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "campaigns": {
+                          "type": "integer",
+                          "description": "Campaigns run on the group's job mandates"
+                        },
+                        "stats": {
+                          "type": "object",
+                          "properties": {
+                            "candidates": {
+                              "type": "integer",
+                              "description": "Everyone added, invited or not"
+                            },
+                            "invited": {
+                              "type": "integer",
+                              "description": "Candidates whose invitation went out (or who opened the assessment regardless)"
+                            },
+                            "in_progress": {
+                              "type": "integer"
+                            },
+                            "completed": {
+                              "type": "integer"
+                            },
+                            "timed_out": {
+                              "type": "integer"
+                            },
+                            "disqualified": {
+                              "type": "integer"
+                            },
+                            "failed": {
+                              "type": "integer",
+                              "description": "Invitations that could not be delivered"
+                            },
+                            "hired": {
+                              "type": "integer",
+                              "description": "Candidates with verdict hire"
+                            },
+                            "rejected": {
+                              "type": "integer",
+                              "description": "Candidates with verdict reject"
+                            },
+                            "retaking": {
+                              "type": "integer",
+                              "description": "Candidates who were reassigned and have not finished the new attempt. They keep counting with the attempt they finished before (its status, score and verdict) until the new one ends, so averages and rates do not jump when a retake is sent"
+                            },
+                            "average_score": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Mean score of the candidates with a score; null until there is one"
+                            },
+                            "completion_rate": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "completed / invited, 0 to 1"
+                            },
+                            "pass_rate": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "hired / completed, 0 to 1"
+                            }
+                          }
+                        },
+                        "by_mandate": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "mandate_id": {
+                                "type": "string"
+                              },
+                              "job_title": {
+                                "type": "string"
+                              },
+                              "campaigns": {
+                                "type": "integer"
+                              },
+                              "stats": {
+                                "type": "object",
+                                "properties": {
+                                  "candidates": {
+                                    "type": "integer",
+                                    "description": "Everyone added, invited or not"
+                                  },
+                                  "invited": {
+                                    "type": "integer",
+                                    "description": "Candidates whose invitation went out (or who opened the assessment regardless)"
+                                  },
+                                  "in_progress": {
+                                    "type": "integer"
+                                  },
+                                  "completed": {
+                                    "type": "integer"
+                                  },
+                                  "timed_out": {
+                                    "type": "integer"
+                                  },
+                                  "disqualified": {
+                                    "type": "integer"
+                                  },
+                                  "failed": {
+                                    "type": "integer",
+                                    "description": "Invitations that could not be delivered"
+                                  },
+                                  "hired": {
+                                    "type": "integer",
+                                    "description": "Candidates with verdict hire"
+                                  },
+                                  "rejected": {
+                                    "type": "integer",
+                                    "description": "Candidates with verdict reject"
+                                  },
+                                  "retaking": {
+                                    "type": "integer",
+                                    "description": "Candidates who were reassigned and have not finished the new attempt. They keep counting with the attempt they finished before (its status, score and verdict) until the new one ends, so averages and rates do not jump when a retake is sent"
+                                  },
+                                  "average_score": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "Mean score of the candidates with a score; null until there is one"
+                                  },
+                                  "completion_rate": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "completed / invited, 0 to 1"
+                                  },
+                                  "pass_rate": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "hired / completed, 0 to 1"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "generated_at": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_FAILED`: This is a blue-collar group: read it through the blue-collar API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND`: No such group.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall GET \"/api/v1/partner/white-collar/groups/{group_id}\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"GET\", \"/api/v1/partner/white-collar/groups/{group_id}\");\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"GET\", \"/api/v1/partner/white-collar/groups/{group_id}\")\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/mandates": {
+      "get": {
+        "operationId": "listWcGroupMandates",
+        "tags": [
+          "Groups"
+        ],
+        "summary": "List the job mandates of a group",
+        "description": "The white-collar job mandates in the group, in the same shape as the mandate list, whoever made them.\n\n**Scope:** `wc_mandates:read` or `wc_mandates:write`",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "live",
+                "closed"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Part of the job title or company",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 100, default 50",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The next_cursor of the previous page",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page, oldest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "mandate_id": {
+                                "type": "string"
+                              },
+                              "external_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "job_title": {
+                                "type": "string"
+                              },
+                              "company": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "experience": {
+                                "type": "string"
+                              },
+                              "job_description": {
+                                "type": "string"
+                              },
+                              "skills": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "skill_id": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "null for a skill whose name is not in the library"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              },
+                              "assessment": {
+                                "type": "object",
+                                "properties": {
+                                  "difficulty": {
+                                    "type": "string",
+                                    "enum": [
+                                      "easy",
+                                      "medium",
+                                      "hard"
+                                    ]
+                                  },
+                                  "question_types": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string"
+                                        },
+                                        "label": {
+                                          "type": "string"
+                                        },
+                                        "enabled": {
+                                          "type": "boolean"
+                                        },
+                                        "count": {
+                                          "type": "integer"
+                                        },
+                                        "marks_each": {
+                                          "type": "integer"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "total_marks": {
+                                    "type": "number"
+                                  },
+                                  "pass_mark": {
+                                    "type": "number"
+                                  },
+                                  "duration_minutes": {
+                                    "type": "number",
+                                    "description": "Minutes a candidate has to complete the assessment"
+                                  }
+                                }
+                              },
+                              "questions": {
+                                "type": "object",
+                                "properties": {
+                                  "status": {
+                                    "type": "string",
+                                    "enum": [
+                                      "none",
+                                      "ready",
+                                      "outdated"
+                                    ],
+                                    "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign"
+                                  },
+                                  "count": {
+                                    "type": "integer"
+                                  },
+                                  "generated_at": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              "verification_methods": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "type": "string"
+                                    },
+                                    "enabled": {
+                                      "type": "boolean"
+                                    }
+                                  }
+                                }
+                              },
+                              "group_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Deprecated: the first of `group_ids`, or null. Read `group_ids`"
+                              },
+                              "group_ids": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Every group the mandate is in (up to 20), in the order it was added"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "live",
+                                  "closed"
+                                ],
+                                "description": "closed: no new campaigns, and its running campaigns are paused"
+                              },
+                              "is_external": {
+                                "type": "boolean",
+                                "description": "true when the mandate was created through this API, false when it was made in the Record playground"
+                              },
+                              "created_at": {
+                                "type": "string"
+                              },
+                              "updated_at": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "count": {
+                          "type": "integer",
+                          "description": "How many items this page holds"
+                        },
+                        "total": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "How many items match your filters across all pages. null when that cannot be counted cheaply: a filter worked out per item (status, progress) on a list that is large"
+                        },
+                        "next_cursor": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Pass as `cursor` for the next page; null on the last page"
+                        },
+                        "has_more": {
+                          "type": "boolean",
+                          "description": "true while there is a next page (with a status or progress filter that page can still come back empty)"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_FAILED`: This is a blue-collar group.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND`: No such group.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall GET \"/api/v1/partner/white-collar/groups/{group_id}/mandates\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"GET\", \"/api/v1/partner/white-collar/groups/{group_id}/mandates\");\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"GET\", \"/api/v1/partner/white-collar/groups/{group_id}/mandates\")\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/candidates": {
+      "get": {
+        "operationId": "listWcGroupCandidates",
+        "tags": [
+          "Groups"
+        ],
+        "summary": "List the candidates of a group",
+        "description": "The invited candidates of all the campaigns run on the group's job mandates, newest first. Each row says which job mandate (`mandate_id`, `job_title`) and campaign it belongs to. Pass `mandate_id` to read one job of the group.\n\n**Scope:** `wc_results:read`",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "mandate_id",
+            "in": "query",
+            "required": false,
+            "description": "Only this job mandate of the group",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "sent",
+                "failed",
+                "in_progress",
+                "completed",
+                "timed_out",
+                "disqualified"
+              ]
+            }
+          },
+          {
+            "name": "verdict",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hire",
+                "reject"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Part of the candidate's name or email",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 200, default 50",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The next_cursor of the previous page",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "candidate_id": {
+                                "type": "string",
+                                "description": "Send this to /candidates/{candidate_id}/result and to the campaign's resend and reassign endpoints"
+                              },
+                              "external_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Your own id for the candidate, if you sent one"
+                              },
+                              "campaign_id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "email": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "pending",
+                                  "sent",
+                                  "failed",
+                                  "in_progress",
+                                  "completed",
+                                  "timed_out",
+                                  "disqualified"
+                                ],
+                                "description": "pending: not invited yet. sent: invited, has not started. failed: the invitation could not be delivered. in_progress: started the assessment. completed: submitted. timed_out. disqualified"
+                              },
+                              "invited_at": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "When the latest invitation went out"
+                              },
+                              "score": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Marks scored; null until the candidate has a graded attempt"
+                              },
+                              "total_marks": {
+                                "type": "number"
+                              },
+                              "verdict": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "hire",
+                                      "reject"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "hire: scored at or above the pass mark. reject: below it. null: no verdict yet"
+                              },
+                              "submitted_at": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "can_resend": {
+                                "type": "boolean",
+                                "description": "true when the resend endpoint would send this candidate's invitation again right now"
+                              },
+                              "mandate_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "The job mandate this candidate's campaign was run on"
+                              },
+                              "job_title": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "That job mandate's title"
+                              }
+                            }
+                          }
+                        },
+                        "count": {
+                          "type": "integer",
+                          "description": "How many items this page holds"
+                        },
+                        "total": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "How many items match your filters across all pages. null when that cannot be counted cheaply: a filter worked out per item (status, progress) on a list that is large"
+                        },
+                        "next_cursor": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Pass as `cursor` for the next page; null on the last page"
+                        },
+                        "has_more": {
+                          "type": "boolean",
+                          "description": "true while there is a next page (with a status or progress filter that page can still come back empty)"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_FAILED`: This is a blue-collar group, or a bad filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND`: No such group, or the `mandate_id` is not in it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall GET \"/api/v1/partner/white-collar/groups/{group_id}/candidates\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"GET\", \"/api/v1/partner/white-collar/groups/{group_id}/candidates\");\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"GET\", \"/api/v1/partner/white-collar/groups/{group_id}/candidates\")\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
     "/campaigns": {
       "post": {
         "operationId": "createWcCampaign",

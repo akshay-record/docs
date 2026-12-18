@@ -838,5 +838,53 @@
     "title": "Credit usage",
     "description": "Where your credits were used.",
     "errors": []
+  },
+  "getGroup": {
+    "title": "Overview of a group",
+    "description": "The group and the numbers its Overview shows in the Record playground, adding up all its job mandates and their campaigns. `analytics` is the same object as the group analytics endpoint.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such group."
+      ],
+      [
+        400,
+        "VALIDATION_FAILED",
+        "This is a white-collar group: read it through the white-collar API."
+      ]
+    ]
+  },
+  "listGroupMandates": {
+    "title": "List the job mandates of a group",
+    "description": "The job mandates in the group, in the same shape as the mandate list, whoever made them.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such group."
+      ],
+      [
+        400,
+        "VALIDATION_FAILED",
+        "This is a white-collar group, or a bad filter."
+      ]
+    ]
+  },
+  "listGroupCandidates": {
+    "title": "List the candidates of a group",
+    "description": "Every candidate of every campaign run on the group's job mandates. Each row says which job mandate (`mandate_id`, `job_title`) and campaign it belongs to. Pass `mandate_id` to read one job of the group.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such group, or the `mandate_id` is not in it."
+      ],
+      [
+        400,
+        "VALIDATION_FAILED",
+        "This is a white-collar group, or a bad filter."
+      ]
+    ]
   }
 }
