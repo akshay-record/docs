@@ -310,6 +310,9 @@
             "openapi": "blue-collar-api/api-reference/openapi.json",
             "pages": [
               "GET /groups",
+              "GET /groups/{group_id}",
+              "GET /groups/{group_id}/mandates",
+              "GET /groups/{group_id}/candidates",
               "POST /groups",
               "PUT /mandates/{mandate_id}/group",
               "POST /groups/{group_id}/mandates/{mandate_id}",
@@ -540,6 +543,9 @@
             },
             "pages": [
               "GET /groups",
+              "GET /groups/{group_id}",
+              "GET /groups/{group_id}/mandates",
+              "GET /groups/{group_id}/candidates",
               "POST /groups",
               "PUT /mandates/{mandate_id}/group",
               "POST /groups/{group_id}/mandates/{mandate_id}",

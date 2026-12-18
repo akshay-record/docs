@@ -9,7 +9,7 @@ A name is used once per organisation, project and mode. A job mandate can be in 
 
 | Needs | You get | Scope |
 |---|---|---|
-| Nothing before it | `group_id` | `wc_mandates:write` to change, `wc_mandates:read` to read |
+| Nothing before it | `group_id` | `wc_mandates:write` to change, `wc_mandates:read` to read; `wc_results:read` for the overview and candidates |
 
 ## The group object
 
@@ -43,6 +43,85 @@ const { data } = await res.json();
     "total": 1,
     "next_cursor": null,
     "has_more": false
+  }
+}
+```
+
+## Overview of a group
+
+`GET /groups/{group_id}` · scope `wc_results:read`
+
+The group and how its candidates did, in total and job mandate by job mandate, as the playground's group page shows it. Draft job mandates are left out.
+
+```javascript
+const res = await call("GET", "/api/v1/partner/white-collar/groups/GRP_261009101530123K7M2P9Q4");
+const { data } = await res.json();
+```
+
+```json Response (200)
+{
+  "success": true,
+  "data": {
+    "group": { "group_id": "GRP_…", "name": "Engineering hiring", "collar": "white", "mandate_count": 2, "created_at": "2026-10-29T08:45:23.878Z" },
+    "campaigns": 3,
+    "stats": {
+      "candidates": 48, "invited": 46, "in_progress": 4, "completed": 38, "timed_out": 2, "disqualified": 1, "failed": 1,
+      "hired": 21, "rejected": 17, "retaking": 0, "average_score": 14.2, "completion_rate": 0.826, "pass_rate": 0.553
+    },
+    "by_mandate": [
+      { "mandate_id": "WJM_…", "job_title": "Backend Engineer", "campaigns": 2, "stats": { "candidates": 30, "hired": 14, "…": "same fields as above" } },
+      { "mandate_id": "WJM_…", "job_title": "Data Analyst", "campaigns": 1, "stats": { "candidates": 18, "hired": 7, "…": "same fields as above" } }
+    ],
+    "generated_at": "2026-12-18T06:10:00.000Z"
+  }
+}
+```
+
+Errors: `404 NOT_FOUND` for an unknown group, `400 VALIDATION_FAILED` for a blue-collar group.
+
+## List the job mandates of a group
+
+`GET /groups/{group_id}/mandates` · scope `wc_mandates:read` or `wc_mandates:write`
+
+The job mandates in the group, in the same shape as [`GET /mandates`](/white-collar-api/guides/job-mandates), whoever made them. Oldest first. Filter with `status` (`live` or `closed`) or `search` (part of the job title or company). Pages use `limit` and `cursor`.
+
+```javascript
+const res = await call("GET", "/api/v1/partner/white-collar/groups/GRP_261009101530123K7M2P9Q4/mandates?limit=50");
+const { data } = await res.json();
+```
+
+## List the candidates of a group
+
+`GET /groups/{group_id}/candidates` · scope `wc_results:read`
+
+The invited candidates of all the campaigns run on the group's job mandates, newest first, with score and verdict. Each row has the same fields as [`GET /campaigns/{campaign_id}/candidates`](/white-collar-api/guides/results), plus `mandate_id` and `job_title` for the job mandate it belongs to. Candidates still waiting for their invitation are left out.
+
+| Query | Meaning |
+|---|---|
+| `mandate_id` | Only this job mandate of the group. Not in the group: `404`. |
+| `status` | One candidate status, such as `completed` or `in_progress`. |
+| `verdict` | `hire` or `reject`. |
+| `search` | Part of the candidate's name or email. |
+| `limit`, `cursor` | Paging. |
+
+```javascript
+const res = await call("GET", "/api/v1/partner/white-collar/groups/GRP_261009101530123K7M2P9Q4/candidates?verdict=hire");
+const { data } = await res.json();
+```
+
+```json Response (200)
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "candidate_id": "…", "external_id": "cand-1", "campaign_id": "asmnt_…", "name": "Jane Doe", "email": "jane@example.com",
+        "status": "completed", "invited_at": "2026-12-10T09:00:00.000Z", "score": 16, "total_marks": 20, "verdict": "hire",
+        "submitted_at": "2026-12-10T10:00:00.000Z", "can_resend": false,
+        "mandate_id": "WJM_…", "job_title": "Backend Engineer"
+      }
+    ],
+    "count": 1, "total": 1, "next_cursor": null, "has_more": false
   }
 }
 ```

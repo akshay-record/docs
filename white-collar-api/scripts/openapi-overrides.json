@@ -479,5 +479,53 @@
         "No such mandate or group."
       ]
     ]
+  },
+  "getWcGroup": {
+    "title": "Overview of a group",
+    "description": "The group and how its candidates did, in total and job mandate by job mandate: invited, completed, hired, rejected, average score, completion and pass rate. Draft job mandates are left out.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such group."
+      ],
+      [
+        400,
+        "VALIDATION_FAILED",
+        "This is a blue-collar group: read it through the blue-collar API."
+      ]
+    ]
+  },
+  "listWcGroupMandates": {
+    "title": "List the job mandates of a group",
+    "description": "The white-collar job mandates in the group, in the same shape as the mandate list, whoever made them.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such group."
+      ],
+      [
+        400,
+        "VALIDATION_FAILED",
+        "This is a blue-collar group."
+      ]
+    ]
+  },
+  "listWcGroupCandidates": {
+    "title": "List the candidates of a group",
+    "description": "The invited candidates of all the campaigns run on the group's job mandates, newest first. Each row says which job mandate (`mandate_id`, `job_title`) and campaign it belongs to. Pass `mandate_id` to read one job of the group.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such group, or the `mandate_id` is not in it."
+      ],
+      [
+        400,
+        "VALIDATION_FAILED",
+        "This is a blue-collar group, or a bad filter."
+      ]
+    ]
   }
 }

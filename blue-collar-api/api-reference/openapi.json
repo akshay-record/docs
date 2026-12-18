@@ -9221,6 +9221,1691 @@
         }
       }
     },
+    "/groups/{group_id}": {
+      "get": {
+        "operationId": "getGroup",
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Overview of a group",
+        "description": "The group and the numbers its Overview shows in the Record playground, adding up all its job mandates and their campaigns. `analytics` is the same object as the group analytics endpoint.\n\n**Scope:** `analytics:read`",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "example": "GRP_261009101530123K7M2P9Q4"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The group and its Overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "group": {
+                          "type": "object",
+                          "properties": {
+                            "group_id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "collar": {
+                              "type": "string",
+                              "enum": [
+                                "blue",
+                                "white"
+                              ],
+                              "description": "Fixed when the group is created: the API it was created in"
+                            },
+                            "mandate_count": {
+                              "type": "integer"
+                            },
+                            "created_at": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "analytics": {
+                          "type": "object",
+                          "properties": {
+                            "overview": {
+                              "type": "object",
+                              "properties": {
+                                "sent": {
+                                  "type": "integer",
+                                  "description": "Invites sent. Anyone still Queued is not counted"
+                                },
+                                "sent_by": {
+                                  "type": "object",
+                                  "properties": {
+                                    "whatsapp": {
+                                      "type": "integer"
+                                    },
+                                    "phone": {
+                                      "type": "integer"
+                                    },
+                                    "sms": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                },
+                                "responded": {
+                                  "type": "integer",
+                                  "description": "Anyone who responded: started the verification, said Yes or No, or answered a call"
+                                },
+                                "completed": {
+                                  "type": "integer",
+                                  "description": "Finished with a grade (`graded`) plus those who said No (`not_interested`), as the playground counts it"
+                                },
+                                "graded": {
+                                  "type": "integer",
+                                  "description": "Finished the verification and were graded"
+                                },
+                                "not_interested": {
+                                  "type": "integer",
+                                  "description": "Said No, on WhatsApp, a call or the job card"
+                                },
+                                "good_fit": {
+                                  "type": "integer",
+                                  "description": "Graded as a Good Fit"
+                                },
+                                "not_responded_yet": {
+                                  "type": "integer"
+                                },
+                                "avg_time_to_complete_ms": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "Average time from first answer to completion; null when unknown"
+                                },
+                                "verdicts": {
+                                  "type": "object",
+                                  "properties": {
+                                    "good_fit": {
+                                      "type": "integer"
+                                    },
+                                    "maybe": {
+                                      "type": "integer"
+                                    },
+                                    "not_fit": {
+                                      "type": "integer"
+                                    },
+                                    "no_skill_check": {
+                                      "type": "integer"
+                                    },
+                                    "verified": {
+                                      "type": "integer"
+                                    }
+                                  }
+                                },
+                                "by_channel": {
+                                  "type": "object",
+                                  "properties": {
+                                    "whatsapp": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sent": {
+                                          "type": "integer"
+                                        },
+                                        "responded": {
+                                          "type": "integer"
+                                        },
+                                        "completed": {
+                                          "type": "integer"
+                                        }
+                                      }
+                                    },
+                                    "phone": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sent": {
+                                          "type": "integer"
+                                        },
+                                        "responded": {
+                                          "type": "integer"
+                                        },
+                                        "completed": {
+                                          "type": "integer"
+                                        }
+                                      }
+                                    },
+                                    "sms": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sent": {
+                                          "type": "integer"
+                                        },
+                                        "responded": {
+                                          "type": "integer"
+                                        },
+                                        "completed": {
+                                          "type": "integer"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "completed_after_follow_up": {
+                                  "type": "integer",
+                                  "description": "Completed after at least one nudge"
+                                }
+                              },
+                              "description": "The Overview card exactly as the playground shows it, from the same service, so the numbers always agree"
+                            },
+                            "queue": {
+                              "type": "object",
+                              "properties": {
+                                "total_queued": {
+                                  "type": "integer",
+                                  "description": "Candidates whose invite has not gone out yet and who will still be sent: waiting for their questions, or held by the WhatsApp daily limit or the number's health. Retried automatically when the questions are ready or sending capacity returns. Current state, not date-filtered."
+                                }
+                              },
+                              "description": "Queue stats: the same number as the playground Overview's Queue stats card"
+                            },
+                            "assigned_candidates": {
+                              "type": "integer",
+                              "description": "Candidates added to the campaigns in scope"
+                            },
+                            "tracked_candidates": {
+                              "type": "integer",
+                              "description": "Candidates with a status row in the logs"
+                            },
+                            "funnel": {
+                              "type": "object",
+                              "properties": {
+                                "sent": {
+                                  "type": "integer",
+                                  "description": "Invites sent"
+                                },
+                                "started": {
+                                  "type": "integer",
+                                  "description": "Replied interested or started the verification"
+                                },
+                                "not_started": {
+                                  "type": "integer",
+                                  "description": "Sent, but not started"
+                                },
+                                "completed": {
+                                  "type": "integer",
+                                  "description": "Finished the verification and have a verdict"
+                                },
+                                "not_interested": {
+                                  "type": "integer",
+                                  "description": "Said No (WhatsApp, a call or the job card), even if they then answered the other-jobs questions. The playground counts these as completed and as responded, so `completed + not_interested` is its Completed"
+                                }
+                              }
+                            },
+                            "verification_methods": {
+                              "type": "object",
+                              "properties": {
+                                "total_completed": {
+                                  "type": "integer"
+                                },
+                                "video": {
+                                  "type": "integer"
+                                },
+                                "audio": {
+                                  "type": "integer",
+                                  "description": "Completed over a phone call"
+                                }
+                              }
+                            },
+                            "whatsapp": {
+                              "type": "object",
+                              "properties": {
+                                "sent": {
+                                  "type": "integer"
+                                },
+                                "delivered": {
+                                  "type": "integer"
+                                },
+                                "replied": {
+                                  "type": "integer"
+                                },
+                                "failed": {
+                                  "type": "integer"
+                                },
+                                "completed": {
+                                  "type": "integer"
+                                }
+                              }
+                            },
+                            "follow_ups": {
+                              "type": "object",
+                              "properties": {
+                                "initial_message": {
+                                  "type": "integer"
+                                },
+                                "follow_up_one": {
+                                  "type": "integer"
+                                },
+                                "follow_up_two": {
+                                  "type": "integer"
+                                },
+                                "follow_up_three": {
+                                  "type": "integer"
+                                },
+                                "completed_after_follow_up": {
+                                  "type": "integer",
+                                  "description": "Candidates who completed after at least one nudge"
+                                }
+                              }
+                            },
+                            "calls": {
+                              "type": "object",
+                              "properties": {
+                                "initiated": {
+                                  "type": "integer"
+                                },
+                                "completed": {
+                                  "type": "integer"
+                                },
+                                "not_answered": {
+                                  "type": "integer"
+                                },
+                                "not_interested": {
+                                  "type": "integer"
+                                }
+                              }
+                            },
+                            "channel_conversions": {
+                              "type": "object",
+                              "properties": {
+                                "total_completed": {
+                                  "type": "integer"
+                                },
+                                "whatsapp": {
+                                  "type": "integer",
+                                  "description": "Completed through the WhatsApp link"
+                                },
+                                "sms": {
+                                  "type": "integer",
+                                  "description": "Completed through the SMS link"
+                                },
+                                "phone_call": {
+                                  "type": "integer"
+                                }
+                              }
+                            },
+                            "drop_offs": {
+                              "type": "object",
+                              "properties": {
+                                "sent_not_started": {
+                                  "type": "object",
+                                  "properties": {
+                                    "count": {
+                                      "type": "integer"
+                                    },
+                                    "percentage": {
+                                      "type": "number",
+                                      "description": "In percent"
+                                    }
+                                  },
+                                  "description": "Sent, never started"
+                                },
+                                "started_no_verification": {
+                                  "type": "object",
+                                  "properties": {
+                                    "count": {
+                                      "type": "integer"
+                                    },
+                                    "percentage": {
+                                      "type": "number",
+                                      "description": "In percent"
+                                    }
+                                  },
+                                  "description": "Said interested or asked for a call later, but no verification yet"
+                                },
+                                "completed_no_verdict": {
+                                  "type": "object",
+                                  "properties": {
+                                    "count": {
+                                      "type": "integer"
+                                    },
+                                    "percentage": {
+                                      "type": "number",
+                                      "description": "In percent"
+                                    }
+                                  },
+                                  "description": "Marked completed without a verdict"
+                                }
+                              }
+                            },
+                            "completion_by_language": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "language": {
+                                    "type": "string"
+                                  },
+                                  "reached": {
+                                    "type": "integer"
+                                  },
+                                  "completed": {
+                                    "type": "integer"
+                                  },
+                                  "completion_rate": {
+                                    "type": "number",
+                                    "description": "In percent"
+                                  }
+                                }
+                              }
+                            },
+                            "other_interests": {
+                              "type": "object",
+                              "properties": {
+                                "completed_candidates": {
+                                  "type": "integer"
+                                },
+                                "open_to_other": {
+                                  "type": "integer",
+                                  "description": "Of those, how many named another role they would take"
+                                },
+                                "interests": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "count": {
+                                        "type": "integer"
+                                      },
+                                      "percentage": {
+                                        "type": "number"
+                                      }
+                                    }
+                                  }
+                                },
+                                "experience": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "label": {
+                                        "type": "string"
+                                      },
+                                      "count": {
+                                        "type": "integer"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "group": {
+                      "group_id": "GRP_261009101530123K7M2P9Q4",
+                      "name": "Chennai warehouse",
+                      "collar": "blue",
+                      "mandate_count": 1,
+                      "created_at": "2026-10-09T10:15:30.123Z"
+                    },
+                    "analytics": {
+                      "queue": {
+                        "total_queued": 12
+                      },
+                      "overview": {
+                        "sent": 236,
+                        "sent_by": {
+                          "whatsapp": 200,
+                          "phone": 36,
+                          "sms": 0
+                        },
+                        "responded": 171,
+                        "completed": 109,
+                        "graded": 78,
+                        "not_interested": 31,
+                        "good_fit": 52,
+                        "not_responded_yet": 65,
+                        "avg_time_to_complete_ms": 412000,
+                        "verdicts": {
+                          "good_fit": 52,
+                          "maybe": 14,
+                          "not_fit": 12,
+                          "no_skill_check": 0,
+                          "verified": 78
+                        },
+                        "by_channel": {
+                          "whatsapp": {
+                            "sent": 200,
+                            "responded": 150,
+                            "completed": 95
+                          },
+                          "phone": {
+                            "sent": 36,
+                            "responded": 21,
+                            "completed": 14
+                          },
+                          "sms": {
+                            "sent": 0,
+                            "responded": 0,
+                            "completed": 0
+                          }
+                        },
+                        "completed_after_follow_up": 24
+                      },
+                      "assigned_candidates": 240,
+                      "tracked_candidates": 240,
+                      "funnel": {
+                        "sent": 236,
+                        "started": 132,
+                        "not_started": 104,
+                        "completed": 78,
+                        "not_interested": 31
+                      },
+                      "verification_methods": {
+                        "total_completed": 78,
+                        "video": 60,
+                        "audio": 18
+                      },
+                      "whatsapp": {
+                        "sent": 236,
+                        "delivered": 221,
+                        "replied": 140,
+                        "failed": 5,
+                        "completed": 60
+                      },
+                      "follow_ups": {
+                        "initial_message": 236,
+                        "follow_up_one": 120,
+                        "follow_up_two": 64,
+                        "follow_up_three": 0,
+                        "completed_after_follow_up": 31
+                      },
+                      "calls": {
+                        "initiated": 90,
+                        "completed": 18,
+                        "not_answered": 52,
+                        "not_interested": 9
+                      },
+                      "channel_conversions": {
+                        "total_completed": 78,
+                        "whatsapp": 52,
+                        "sms": 8,
+                        "phone_call": 18
+                      },
+                      "drop_offs": {
+                        "sent_not_started": {
+                          "count": 104,
+                          "percentage": 44.1
+                        },
+                        "started_no_verification": {
+                          "count": 54,
+                          "percentage": 40.9
+                        },
+                        "completed_no_verdict": {
+                          "count": 0,
+                          "percentage": 0
+                        }
+                      },
+                      "completion_by_language": [
+                        {
+                          "language": "tamil",
+                          "reached": 150,
+                          "completed": 51,
+                          "completion_rate": 34
+                        },
+                        {
+                          "language": "hindi",
+                          "reached": 70,
+                          "completed": 22,
+                          "completion_rate": 31.4
+                        }
+                      ],
+                      "other_interests": {
+                        "completed_candidates": 78,
+                        "open_to_other": 21,
+                        "interests": [
+                          {
+                            "name": "Forklift Operator",
+                            "count": 12,
+                            "percentage": 57.1
+                          }
+                        ],
+                        "experience": [
+                          {
+                            "label": "1 to 2 years",
+                            "count": 9
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_FAILED`: This is a white-collar group: read it through the white-collar API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND`: No such group.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall GET \"/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"GET\", \"/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4\");\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"GET\", \"/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4\")\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/mandates": {
+      "get": {
+        "operationId": "listGroupMandates",
+        "tags": [
+          "Groups"
+        ],
+        "summary": "List the job mandates of a group",
+        "description": "The job mandates in the group, in the same shape as the mandate list, whoever made them.\n\n**Scope:** `mandates:read` or `mandates:write`",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "example": "GRP_261009101530123K7M2P9Q4"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "preparing",
+                "ready",
+                "failed",
+                "closed"
+              ]
+            }
+          },
+          {
+            "name": "updated_since",
+            "in": "query",
+            "required": false,
+            "description": "ISO 8601 date-time",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 100, default 50",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "example": 50
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The next_cursor of the previous page",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "mandate_id": {
+                                "type": "string"
+                              },
+                              "job_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Your job id; null for a mandate created without one (it is known by its mandate_id)"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "preparing",
+                                  "ready",
+                                  "failed",
+                                  "closed"
+                                ]
+                              },
+                              "flow_version": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Counts the changes made through this API; null for a playground mandate the API has not changed yet"
+                              },
+                              "methods": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "data_enrichment",
+                                    "skill_verification",
+                                    "interest_collection"
+                                  ]
+                                }
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "company_name": {
+                                "type": "string"
+                              },
+                              "location_type": {
+                                "type": "string",
+                                "enum": [
+                                  "india",
+                                  "abroad"
+                                ],
+                                "description": "india when the job is in India (the default for mandates made before the Abroad option existed)"
+                              },
+                              "location": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "city": {
+                                        "type": "string"
+                                      },
+                                      "state": {
+                                        "type": "string"
+                                      },
+                                      "pincode": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "The place in India; null for an abroad job, or when none was given"
+                              },
+                              "countries": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "code": {
+                                      "type": "string",
+                                      "description": "ISO 3166-1 alpha-2, e.g. SG"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "description": "The countries of an abroad job, in the order picked; empty for an India job"
+                              },
+                              "location_names": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Every place (India) or country name (abroad) the playground shows for the job, in full"
+                              },
+                              "experience": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "min_years": {
+                                        "type": "number"
+                                      },
+                                      "max_years": {
+                                        "type": "number"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "openings": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "salary": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "min": {
+                                        "type": "number"
+                                      },
+                                      "max": {
+                                        "type": "number"
+                                      },
+                                      "currency": {
+                                        "type": "string"
+                                      },
+                                      "period": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "shift": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "employment_type": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "skills": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "skill_id": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "description": "The current name (it follows taxonomy renames)"
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "enum": [
+                                        "active",
+                                        "pending",
+                                        "not_found"
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              "enrichment_questions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "type": "string"
+                                    },
+                                    "text": {
+                                      "type": "string"
+                                    },
+                                    "knockout": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "required": {
+                                      "type": "boolean"
+                                    }
+                                  }
+                                }
+                              },
+                              "call_schedule": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "start_time": {
+                                        "type": "string"
+                                      },
+                                      "end_time": {
+                                        "type": "string"
+                                      },
+                                      "days": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "timezone": {
+                                        "type": "string"
+                                      },
+                                      "max_retries": {
+                                        "type": "integer"
+                                      },
+                                      "retry_after_hours": {
+                                        "type": "integer"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "channels": {
+                                "type": "object",
+                                "properties": {
+                                  "whatsapp": {
+                                    "type": "boolean"
+                                  },
+                                  "voice_call": {
+                                    "type": "boolean"
+                                  },
+                                  "sms_backup": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              "languages": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "verification_methods": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "type": "string"
+                                    },
+                                    "enabled": {
+                                      "type": "boolean"
+                                    }
+                                  }
+                                }
+                              },
+                              "group_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Deprecated: the first of `group_ids`, or null. Read `group_ids`"
+                              },
+                              "group_ids": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "description": "Every group the mandate is in (up to 20), in the order it was added"
+                              },
+                              "warnings": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "is_external": {
+                                "type": "boolean",
+                                "description": "true when the mandate was created through the Partner API, false when it was made in the Record playground"
+                              },
+                              "created_at": {
+                                "type": "string"
+                              },
+                              "updated_at": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "count": {
+                          "type": "integer",
+                          "description": "How many items this page holds"
+                        },
+                        "total": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "How many items match your filters across all pages. null when that cannot be counted cheaply: a filter worked out per item (status, progress) on a list that is large"
+                        },
+                        "next_cursor": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Pass as `cursor` for the next page; null on the last page"
+                        },
+                        "has_more": {
+                          "type": "boolean",
+                          "description": "true while there is a next page (with a status or progress filter that page can still come back empty)"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
+                        "job_id": "job-10452",
+                        "status": "ready",
+                        "flow_version": 1,
+                        "methods": [
+                          "data_enrichment",
+                          "skill_verification",
+                          "interest_collection"
+                        ],
+                        "title": "Warehouse Associate (Forklift)",
+                        "company_name": "Acme Logistics Pvt Ltd",
+                        "location_type": "india",
+                        "location": {
+                          "city": "Chennai",
+                          "state": "Tamil Nadu",
+                          "pincode": "600001"
+                        },
+                        "countries": [],
+                        "location_names": [
+                          "Chennai, Tamil Nadu"
+                        ],
+                        "experience": {
+                          "min_years": 1,
+                          "max_years": 5
+                        },
+                        "openings": 12,
+                        "salary": {
+                          "min": 18000,
+                          "max": 24000,
+                          "currency": "INR",
+                          "period": "month"
+                        },
+                        "description": "Pick, pack and load orders in a busy warehouse. Forklift licence preferred.",
+                        "shift": "Day shift",
+                        "employment_type": "Full-time",
+                        "skills": [
+                          {
+                            "skill_id": "sk_36440",
+                            "name": "Forklift Basic Operation",
+                            "status": "active"
+                          },
+                          {
+                            "skill_id": "sk_38973",
+                            "name": "Pallet Jack Safety Check",
+                            "status": "active"
+                          },
+                          {
+                            "skill_id": "sk_38824",
+                            "name": "Packing Station Setup",
+                            "status": "active"
+                          }
+                        ],
+                        "enrichment_questions": [
+                          {
+                            "key": "has_licence",
+                            "type": "yes_no",
+                            "text": "Do you hold a valid forklift licence?",
+                            "knockout": "no",
+                            "required": true
+                          },
+                          {
+                            "key": "why_this_job",
+                            "type": "voice",
+                            "text": "Tell us in your own words why you want this job.",
+                            "knockout": null,
+                            "required": false
+                          }
+                        ],
+                        "call_schedule": {
+                          "start_time": "09:00",
+                          "end_time": "19:00",
+                          "days": [
+                            "mon",
+                            "tue",
+                            "wed",
+                            "thu",
+                            "fri",
+                            "sat"
+                          ],
+                          "timezone": "Asia/Kolkata",
+                          "max_retries": 3,
+                          "retry_after_hours": 6
+                        },
+                        "channels": {
+                          "whatsapp": true,
+                          "voice_call": true,
+                          "sms_backup": true
+                        },
+                        "languages": [
+                          "en",
+                          "ta"
+                        ],
+                        "verification_methods": [
+                          {
+                            "type": "scenario-questions",
+                            "enabled": true
+                          },
+                          {
+                            "type": "ai-phone-call",
+                            "enabled": true
+                          }
+                        ],
+                        "group_id": "GRP_261009101530123K7M2P9Q4",
+                        "group_ids": [
+                          "GRP_261009101530123K7M2P9Q4"
+                        ],
+                        "warnings": [],
+                        "is_external": true,
+                        "created_at": "2026-10-09T10:16:12.456Z",
+                        "updated_at": "2026-10-09T10:16:12.456Z"
+                      }
+                    ],
+                    "count": 1,
+                    "total": 1,
+                    "next_cursor": null,
+                    "has_more": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_FAILED`: This is a white-collar group, or a bad filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND`: No such group.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall GET \"/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/mandates?limit=50\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"GET\", \"/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/mandates?limit=50\");\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"GET\", \"/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/mandates?limit=50\")\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/candidates": {
+      "get": {
+        "operationId": "listGroupCandidates",
+        "tags": [
+          "Groups"
+        ],
+        "summary": "List the candidates of a group",
+        "description": "Every candidate of every campaign run on the group's job mandates. Each row says which job mandate (`mandate_id`, `job_title`) and campaign it belongs to. Pass `mandate_id` to read one job of the group.\n\n**Scope:** `results:read` or `campaigns:write`",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "example": "GRP_261009101530123K7M2P9Q4"
+          },
+          {
+            "name": "mandate_id",
+            "in": "query",
+            "required": false,
+            "description": "Only this job mandate of the group",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "reply",
+            "in": "query",
+            "required": false,
+            "description": "What the candidate has said to the invite. no_answer_yet = no reply yet. (A result record's own `status` is a different field: pending, completed, declined or failed.) unreachable is no longer returned: a WhatsApp delivery error keeps the candidate as no_answer_yet",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "interested",
+                "not_interested",
+                "no_answer_yet",
+                "unreachable"
+              ]
+            }
+          },
+          {
+            "name": "progress",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "not_yet_started",
+                "in_progress",
+                "completed"
+              ]
+            }
+          },
+          {
+            "name": "updated_since",
+            "in": "query",
+            "required": false,
+            "description": "ISO 8601 date-time",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 200, default 100",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100
+            },
+            "example": 100
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The next_cursor of the previous page",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "candidate_id": {
+                                "type": "string"
+                              },
+                              "campaign_id": {
+                                "type": "string",
+                                "description": "The campaign this candidate was contacted in"
+                              },
+                              "external_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "reply": {
+                                "type": "string",
+                                "enum": [
+                                  "interested",
+                                  "not_interested",
+                                  "no_answer_yet",
+                                  "unreachable"
+                                ],
+                                "description": "What the candidate has said to the invite. no_answer_yet = no reply yet. (A result record's own `status` is a different field: pending, completed, declined or failed.) unreachable is no longer returned: a WhatsApp delivery error keeps the candidate as no_answer_yet"
+                              },
+                              "progress": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "not_yet_started",
+                                      "in_progress",
+                                      "completed"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "verdict": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "total_score": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "language": {
+                                "type": "string"
+                              },
+                              "sent_at": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "completed_at": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "updated_at": {
+                                "type": "string"
+                              },
+                              "report_url": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Public, name-masked result page; treat it as a private link"
+                              },
+                              "delivery": {
+                                "type": "string",
+                                "enum": [
+                                  "queued",
+                                  "sent",
+                                  "failed"
+                                ],
+                                "description": "queued: not contacted yet. sent: the link went out. failed: the link could not be delivered"
+                              },
+                              "delivery_error": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "code": {
+                                        "type": "string",
+                                        "enum": [
+                                          "whatsapp_unavailable",
+                                          "whatsapp_undeliverable",
+                                          "whatsapp_opted_out",
+                                          "whatsapp_failed"
+                                        ],
+                                        "description": "Stable code: whatsapp_unavailable (WhatsApp is held back or down, Record tries again), whatsapp_undeliverable, whatsapp_opted_out, whatsapp_failed"
+                                      },
+                                      "message": {
+                                        "type": "string",
+                                        "description": "A plain message, safe to show. It says when the candidate was contacted by SMS instead"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Why the WhatsApp invite did not go out, or null when nothing went wrong. Never the provider's own text"
+                              },
+                              "can_resend": {
+                                "type": "boolean",
+                                "description": "true when POST /campaigns/{campaign_id}/candidates/{candidate_id}/resend would send this candidate's link again (the campaign must also be running)"
+                              },
+                              "mandate_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "The job mandate this candidate's campaign was run on"
+                              },
+                              "job_title": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "That job mandate's title"
+                              }
+                            }
+                          }
+                        },
+                        "count": {
+                          "type": "integer",
+                          "description": "How many items this page holds"
+                        },
+                        "total": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "How many items match your filters across all pages. null when that cannot be counted cheaply: a filter worked out per item (status, progress) on a list that is large"
+                        },
+                        "next_cursor": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Pass as `cursor` for the next page; null on the last page"
+                        },
+                        "has_more": {
+                          "type": "boolean",
+                          "description": "true while there is a next page (with a status or progress filter that page can still come back empty)"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "campaign_id": "asmnt_9f2c41d7a8b3e65f",
+                        "candidate_id": "a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01",
+                        "external_id": "cand-88231",
+                        "name": "Ravi Kumar",
+                        "reply": "interested",
+                        "progress": "completed",
+                        "verdict": "Good Fit",
+                        "total_score": 78,
+                        "language": "ta",
+                        "sent_at": "2026-10-05T09:30:00.000Z",
+                        "completed_at": "2026-10-05T12:41:10.000Z",
+                        "updated_at": "2026-10-05T12:41:10.000Z",
+                        "report_url": "https://example.com/r/7Hk2p9",
+                        "delivery": "sent",
+                        "delivery_error": null,
+                        "can_resend": false,
+                        "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
+                        "job_title": "Warehouse Associate (Forklift)"
+                      }
+                    ],
+                    "count": 1,
+                    "total": 240,
+                    "next_cursor": "eyJpZCI6IjY2YTEifQ",
+                    "has_more": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_FAILED`: This is a white-collar group, or a bad filter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND`: No such group, or the `mandate_id` is not in it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall GET \"/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/candidates?limit=100\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"GET\", \"/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/candidates?limit=100\");\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"GET\", \"/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/candidates?limit=100\")\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
     "/campaigns": {
       "post": {
         "operationId": "createCampaign",
