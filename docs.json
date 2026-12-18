@@ -306,20 +306,6 @@
             ]
           },
           {
-            "group": "Groups",
-            "openapi": "blue-collar-api/api-reference/openapi.json",
-            "pages": [
-              "GET /groups",
-              "GET /groups/{group_id}",
-              "GET /groups/{group_id}/mandates",
-              "GET /groups/{group_id}/candidates",
-              "POST /groups",
-              "PUT /mandates/{mandate_id}/group",
-              "POST /groups/{group_id}/mandates/{mandate_id}",
-              "DELETE /groups/{group_id}/mandates/{mandate_id}"
-            ]
-          },
-          {
             "group": "Job mandates",
             "openapi": "blue-collar-api/api-reference/openapi.json",
             "pages": [
@@ -335,6 +321,55 @@
               "PUT /mandates/{mandate_id}/enrichment-questions",
               "POST /mandates/{mandate_id}/close",
               "POST /mandates/{mandate_id}/reopen"
+            ]
+          },
+          {
+            "group": "Campaigns",
+            "openapi": "blue-collar-api/api-reference/openapi.json",
+            "pages": [
+              "POST /campaigns",
+              "GET /campaigns/{campaign_id}",
+              "GET /campaigns",
+              "POST /campaigns/{campaign_id}/candidates",
+              "POST /campaigns/{campaign_id}/candidates/{candidate_id}/resend",
+              "POST /campaigns/{campaign_id}/pause",
+              "POST /campaigns/{campaign_id}/resume"
+            ]
+          },
+          {
+            "group": "Groups",
+            "openapi": "blue-collar-api/api-reference/openapi.json",
+            "pages": [
+              "GET /groups",
+              "GET /groups/{group_id}",
+              "GET /groups/{group_id}/mandates",
+              "GET /groups/{group_id}/candidates",
+              "POST /groups",
+              "PUT /mandates/{mandate_id}/group",
+              "POST /groups/{group_id}/mandates/{mandate_id}",
+              "DELETE /groups/{group_id}/mandates/{mandate_id}"
+            ]
+          },
+          {
+            "group": "Results",
+            "openapi": "blue-collar-api/api-reference/openapi.json",
+            "pages": [
+              "GET /campaigns/{campaign_id}/results",
+              "GET /results/{candidate_id}",
+              "GET /mandates/{mandate_id}/campaigns",
+              "GET /campaigns/{campaign_id}/candidates",
+              "GET /mandates/{mandate_id}/candidates",
+              "GET /candidates/{candidate_id}/result",
+              "GET /candidates/{candidate_id}/journey"
+            ]
+          },
+          {
+            "group": "Analytics",
+            "openapi": "blue-collar-api/api-reference/openapi.json",
+            "pages": [
+              "GET /analytics/groups/{group_id}",
+              "GET /analytics/mandates/{mandate_id}",
+              "GET /analytics/campaigns/{campaign_id}"
             ]
           },
           {
@@ -362,41 +397,6 @@
               "GET /countries",
               "GET /employment-types",
               "GET /shifts"
-            ]
-          },
-          {
-            "group": "Campaigns",
-            "openapi": "blue-collar-api/api-reference/openapi.json",
-            "pages": [
-              "POST /campaigns",
-              "GET /campaigns/{campaign_id}",
-              "GET /campaigns",
-              "POST /campaigns/{campaign_id}/candidates",
-              "POST /campaigns/{campaign_id}/candidates/{candidate_id}/resend",
-              "POST /campaigns/{campaign_id}/pause",
-              "POST /campaigns/{campaign_id}/resume"
-            ]
-          },
-          {
-            "group": "Results",
-            "openapi": "blue-collar-api/api-reference/openapi.json",
-            "pages": [
-              "GET /campaigns/{campaign_id}/results",
-              "GET /results/{candidate_id}",
-              "GET /mandates/{mandate_id}/campaigns",
-              "GET /campaigns/{campaign_id}/candidates",
-              "GET /mandates/{mandate_id}/candidates",
-              "GET /candidates/{candidate_id}/result",
-              "GET /candidates/{candidate_id}/journey"
-            ]
-          },
-          {
-            "group": "Analytics",
-            "openapi": "blue-collar-api/api-reference/openapi.json",
-            "pages": [
-              "GET /analytics/groups/{group_id}",
-              "GET /analytics/mandates/{mandate_id}",
-              "GET /analytics/campaigns/{campaign_id}"
             ]
           },
           {
@@ -536,40 +536,6 @@
             ]
           },
           {
-            "group": "Groups",
-            "openapi": {
-              "source": "white-collar-api/api-reference/openapi.json",
-              "directory": "white-collar-api/api-reference"
-            },
-            "pages": [
-              "GET /groups",
-              "GET /groups/{group_id}",
-              "GET /groups/{group_id}/mandates",
-              "GET /groups/{group_id}/candidates",
-              "POST /groups",
-              "PUT /mandates/{mandate_id}/group",
-              "POST /groups/{group_id}/mandates/{mandate_id}",
-              "DELETE /groups/{group_id}/mandates/{mandate_id}"
-            ]
-          },
-          {
-            "group": "Skills",
-            "openapi": {
-              "source": "white-collar-api/api-reference/openapi.json",
-              "directory": "white-collar-api/api-reference"
-            },
-            "pages": [
-              "GET /skills/search",
-              "POST /skills/suggest",
-              "POST /skills/match",
-              "GET /skills/domains",
-              "GET /skills/domains/{domain_id}/sub-domains",
-              "GET /skills/sub-domains/{sub_domain_id}/skills",
-              "GET /skills/{skill_id}",
-              "POST /skills/lookup"
-            ]
-          },
-          {
             "group": "Job mandates",
             "openapi": {
               "source": "white-collar-api/api-reference/openapi.json",
@@ -613,6 +579,23 @@
             ]
           },
           {
+            "group": "Groups",
+            "openapi": {
+              "source": "white-collar-api/api-reference/openapi.json",
+              "directory": "white-collar-api/api-reference"
+            },
+            "pages": [
+              "GET /groups",
+              "GET /groups/{group_id}",
+              "GET /groups/{group_id}/mandates",
+              "GET /groups/{group_id}/candidates",
+              "POST /groups",
+              "PUT /mandates/{mandate_id}/group",
+              "POST /groups/{group_id}/mandates/{mandate_id}",
+              "DELETE /groups/{group_id}/mandates/{mandate_id}"
+            ]
+          },
+          {
             "group": "Results",
             "openapi": {
               "source": "white-collar-api/api-reference/openapi.json",
@@ -635,6 +618,23 @@
             "pages": [
               "GET /analytics/mandates/{mandate_id}",
               "GET /analytics/campaigns/{campaign_id}"
+            ]
+          },
+          {
+            "group": "Skills",
+            "openapi": {
+              "source": "white-collar-api/api-reference/openapi.json",
+              "directory": "white-collar-api/api-reference"
+            },
+            "pages": [
+              "GET /skills/search",
+              "POST /skills/suggest",
+              "POST /skills/match",
+              "GET /skills/domains",
+              "GET /skills/domains/{domain_id}/sub-domains",
+              "GET /skills/sub-domains/{sub_domain_id}/skills",
+              "GET /skills/{skill_id}",
+              "POST /skills/lookup"
             ]
           },
           {
