@@ -62,7 +62,7 @@ Send `limit` for the page size and, for the next page, `cursor` set to the previ
 
 Send an `Idempotency-Key` header (a new UUID) on writes. A retry with the same key returns the first answer instead of doing the work twice, so a timeout never creates a duplicate.
 
-- **Required** on `POST /workflows`, `POST /mandates`, `PUT /mandates/{mandate_id}/questions`, `POST /mandates/{mandate_id}/archive`, `POST /campaigns`, `POST /campaigns/{campaign_id}/candidates` and `POST /skill-requests`. Optional on other writes.
+- **Optional** on every write, but send one on `POST /mandates`, `POST /campaigns` and `POST /campaigns/{campaign_id}/candidates`: a retry then never creates twice.
 - Keys are kept for 24 hours per API key. A replayed answer has the header `Idempotent-Replayed: true`.
 - Only successful answers are kept. After an error, a retry with the same key runs again.
 
@@ -81,7 +81,7 @@ Send an `Idempotency-Key` header (a new UUID) on writes. A retry with the same k
 - **Reads** cover everything in your organisation, project and mode: objects made through the API and in the Record playground. `is_external: true` marks the ones made through the API.
 - **Changes** apply only to what you created through the API. Anything made in the playground answers `403 FORBIDDEN`.
 - **Test and live** data are separate. A TEST key never sees live objects, and the reverse.
-- **Deletes** archive. Nothing is erased, and results stay readable.
+- **There is no delete.** Close a job mandate when it is filled; nothing is erased, and results stay readable.
 - Another organisation's objects answer `404 NOT_FOUND`.
 
 ## Retrying

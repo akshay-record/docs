@@ -1,0 +1,241 @@
+---
+title: "Groups"
+description: "Keep related job mandates together and read their numbers as one."
+---
+
+A group collects related job mandates, for example all the jobs for one site or one client. Groups are the same ones the Record playground shows. A name is used once per organisation. A job can be in several groups: add it to a group, take it out of one group, or use the legacy `PUT /mandates/{mandate_id}/group` to put it in exactly one group (or `"group_id": null` to take it out of all). You can also send `group_id` when you [create a job mandate](/blue-collar-api/guides/job-mandates#create-a-job-mandate). Read a group's combined numbers in [Analytics](/blue-collar-api/guides/analytics).
+
+| Needs | You get | Scope |
+|---|---|---|
+| Nothing before it | `group_id` | `mandates:write` to change, `mandates:read` to read |
+
+## Endpoints
+
+### List mandate groups
+
+`GET /groups`
+
+Your organisation's groups of job mandates.
+
+**Scope:** `mandates:read` or `mandates:write`
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("GET", "/api/v1/partner/groups");
+const { data } = await res.json();
+```
+
+```python Python
+res = call("GET", "/api/v1/partner/groups")
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "group_id": "GRP_261009101530123K7M2P9Q4",
+        "name": "Chennai warehouse",
+        "collar": "blue",
+        "mandate_count": 3,
+        "created_at": "2026-10-09T10:15:30.123Z"
+      }
+    ],
+    "count": 1,
+    "total": 1,
+    "next_cursor": null,
+    "has_more": false
+  }
+}
+```
+
+Can also return the [common errors](/blue-collar-api/reference/errors).
+
+---
+
+### Create a mandate group
+
+`POST /groups`
+
+Create a group to keep related jobs together.
+
+**Scope:** `mandates:write` · **Idempotency-Key:** optional
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("POST", "/api/v1/partner/groups", {
+  "name": "Chennai warehouse"
+});
+const { data } = await res.json();
+```
+
+```python Python
+res = call("POST", "/api/v1/partner/groups", {
+    "name": "Chennai warehouse"
+})
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `201`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "group_id": "GRP_261009101530123K7M2P9Q4",
+    "name": "Chennai warehouse",
+    "collar": "blue",
+    "mandate_count": 0,
+    "created_at": "2026-10-09T10:15:30.123Z"
+  }
+}
+```
+
+| Error | When |
+|---|---|
+| 409 `CONFLICT` | A group with that name exists. |
+
+Can also return the [common errors](/blue-collar-api/reference/errors).
+
+---
+
+### Add a mandate to a group
+
+`POST /groups/{group_id}/mandates/{mandate_id}`
+
+Add a job to a group. A job can be in several groups.
+
+**Scope:** `mandates:write` · **Idempotency-Key:** optional
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("POST", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/mandates/JM_261009101612456H3N8W2L5C9V1Z4");
+const { data } = await res.json();
+```
+
+```python Python
+res = call("POST", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/mandates/JM_261009101612456H3N8W2L5C9V1Z4")
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
+    "group_id": "GRP_261009101530123K7M2P9Q4"
+  }
+}
+```
+
+| Error | When |
+|---|---|
+| 403 `FORBIDDEN` | Mandate was made in the playground. |
+| 404 `NOT_FOUND` | No such mandate. |
+
+Can also return the [common errors](/blue-collar-api/reference/errors).
+
+---
+
+### Remove a mandate from a group
+
+`DELETE /groups/{group_id}/mandates/{mandate_id}`
+
+Take a job out of one group.
+
+**Scope:** `mandates:write` · **Idempotency-Key:** optional
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("DELETE", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/mandates/JM_261009101612456H3N8W2L5C9V1Z4");
+const { data } = await res.json();
+```
+
+```python Python
+res = call("DELETE", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/mandates/JM_261009101612456H3N8W2L5C9V1Z4")
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
+    "group_id": "GRP_261009101530123K7M2P9Q4"
+  }
+}
+```
+
+| Error | When |
+|---|---|
+| 403 `FORBIDDEN` | Mandate was made in the playground. |
+| 404 `NOT_FOUND` | No such mandate. |
+
+Can also return the [common errors](/blue-collar-api/reference/errors).
+
+---
+
+### Set a mandate's group
+
+`PUT /mandates/{mandate_id}/group`
+
+Put a job in exactly one group, or take it out of all groups with `group_id: null`.
+
+**Scope:** `mandates:write` · **Idempotency-Key:** optional
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/group", {
+  "group_id": "GRP_261009101530123K7M2P9Q4"
+});
+const { data } = await res.json();
+```
+
+```python Python
+res = call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/group", {
+    "group_id": "GRP_261009101530123K7M2P9Q4"
+})
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
+    "group_id": "GRP_261009101530123K7M2P9Q4"
+  }
+}
+```
+
+| Error | When |
+|---|---|
+| 403 `FORBIDDEN` | Mandate was made in the playground. |
+| 404 `NOT_FOUND` | No such mandate. |
+
+Can also return the [common errors](/blue-collar-api/reference/errors).

@@ -87,18 +87,15 @@ Record switches the Blue Collar API on per key by granting scopes. A key without
 
 | Scope | Opens |
 |---|---|
-| `skills:read` | Skill search, browse, lookup, match and extract. |
+| `skills:read` | Skill search, browse, lookup, match and suggest. |
 | `skills:request` | Ask Record to add a missing skill, and track your requests. |
-| `workflows:read` | Read workflows. |
-| `workflows:write` | Create, change and archive workflows. Also reads them. |
 | `mandates:read` | Read job mandates and their questions, and the place, country, employment-type and shift lookups. |
 | `mandates:write` | Create, change and close job mandates. Also everything in `mandates:read`. |
-| `campaigns:write` | Create, start, pause and resume campaigns, add candidates and resend links. Also reads campaigns and candidate rows (without verdicts). |
+| `campaigns:write` | Create (and send), pause and resume campaigns, add candidates and resend links. Also reads campaigns and candidate rows (without verdicts). |
 | `results:read` | Campaigns, candidate rows and result records. |
 | `results:answers` | Adds what the candidate said to `GET /candidates/{candidate_id}/result?include=answers`. |
-| `webhooks:manage` | Webhook endpoints, delivery logs, tests and backfills. |
-| `events:read` | The event feed (`POST /events/pull`) and `GET /events/{event_id}`. |
-| `analytics:read` | Workflow, mandate and campaign analytics. |
+| `analytics:read` | Group, mandate and campaign analytics. |
+| `credits:read` | Your available credits and where they were used. |
 
 ## How a request is signed
 
@@ -209,17 +206,17 @@ Test your key with a read:
 <CodeGroup>
 
 ```javascript JavaScript
-const res = await call("GET", "/api/v1/partner/workflows?limit=1");
+const res = await call("GET", "/api/v1/partner/mandates?limit=1");
 console.log(res.status, await res.json());
 ```
 
 ```python Python
-res = call("GET", "/api/v1/partner/workflows?limit=1")
+res = call("GET", "/api/v1/partner/mandates?limit=1")
 print(res.status_code, res.json())
 ```
 
 ```bash cURL
-pcall GET "/api/v1/partner/workflows?limit=1"
+pcall GET "/api/v1/partner/mandates?limit=1"
 ```
 
 </CodeGroup>

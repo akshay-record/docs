@@ -1,0 +1,42 @@
+---
+title: "Statuses"
+description: "Candidate, campaign and question statuses in the Enrichment API."
+---
+
+## Candidate status
+
+A candidate has one of five statuses, in the order they move through.
+
+| Status | Meaning |
+|---|---|
+| `queued` | Not sent yet. |
+| `sent` | The WhatsApp invite went out. A WhatsApp delivery error does not change this: the candidate stays `sent`. |
+| `responded` | Replied to the invite or started answering, not finished. |
+| `completed` | Finished: answered every required question, or a call ended part-way. A result is written. |
+| `not_interested` | Declined the invite (WhatsApp **No**) or the link. A result is written with `status: not_interested`. |
+
+A STOP reply is not a status. The candidate keeps their status and is counted in `opted_out` on the overview and campaign KPIs. The number is never contacted again.
+
+<Note>
+`opted_out`, `failed`, `link_opened`, `interested` and `in_progress` are no longer candidate statuses. In KPIs, `link_opened` now counts candidates who responded, and `failed` is always `0`.
+</Note>
+
+## Campaign status
+
+| Status | Meaning |
+|---|---|
+| `sent` | Live. |
+| `paused` | Paused by you. |
+| `completed` | Finished. |
+| `cancelled` | Stopped for good. |
+
+## Enrichment
+
+| Field | Values |
+|---|---|
+| `status` | `active`, `archived`. |
+| `questions_status` | `pending`, `ready`, `failed`. See [Enrichments](/enrichment-api/guides/enrichments#questions_status). |
+
+## Completion channel
+
+`completed_channel` is `whatsapp` or `sms` (the link was opened from that message), `voice` (the AI call), `web` (the link, source unknown) or `null`.

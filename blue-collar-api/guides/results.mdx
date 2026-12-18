@@ -1,19 +1,19 @@
 ---
 title: "Results"
-description: "Step 4. What Record collected from each candidate, and how to get it."
+description: "Step 3. What Record collected from each candidate, and how to get it."
 ---
 
-A result is what Record **collected** from the candidate: the answers to your screening questions, the skill-verification verdict and score, and other roles they are open to. It comes as one record per candidate. The best way to get it is the [webhook](/blue-collar-api/guides/webhooks); these endpoints are for catching up and checking.
+A result is what Record **collected** from the candidate: the answers to your screening questions, the skill-verification verdict and score, and other roles they are open to. It comes as one record per candidate. Poll for it: ask for `updated_since` your last read to get only what changed, and treat a row with `is_final: true` as done, because it will not change again.
 
 | Needs | You get | Scope |
 |---|---|---|
-| `campaign_id` from [step 3](/blue-collar-api/guides/campaigns) | a record with `status` and `output` | `results:read` |
+| `campaign_id` from [step 2](/blue-collar-api/guides/campaigns) | a record with `status` and `output` | `results:read` |
 
 ## Status
 
 | Status | Meaning |
 |---|---|
-| `pending` | Invited or answering; not finished. Read endpoints only, never sent by webhook. |
+| `pending` | Invited or answering; not finished. `is_final` is `false` until it finishes. |
 | `completed` | Finished. `output` holds what Record collected. |
 | `declined` | The candidate said they are not interested. |
 | `failed` | No result could be got. `reason` is `undeliverable` (the invite could not be delivered) or `no_response` (every attempt went unanswered). |
@@ -27,7 +27,6 @@ A result is what Record **collected** from the candidate: the answers to your sc
   "campaign_id": "asmnt_9f2c41d7a8b3e65f",
   "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
   "job_id": "job-10452",
-  "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
   "name": "Ravi Kumar",
   "status": "completed",
   "reason": null,
@@ -166,7 +165,7 @@ Can also return the [common errors](/blue-collar-api/reference/errors). [Full sc
 
 `GET /campaigns/{campaign_id}/results`
 
-One record per candidate: `status` (pending, completed, declined, failed) and `output` with what Record collected. Prefer the webhook; use this to catch up or check.
+One record per candidate: `status` (pending, completed, declined, failed) and `output` with what Record collected. Poll it with `updated_since` to get only what changed.
 
 **Scope:** `results:read`
 
@@ -204,7 +203,6 @@ pcall GET "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/results?limit=50"
         "campaign_id": "asmnt_9f2c41d7a8b3e65f",
         "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
         "job_id": "job-10452",
-        "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
         "name": "Ravi Kumar",
         "status": "completed",
         "reason": null,
@@ -295,7 +293,7 @@ Can also return the [common errors](/blue-collar-api/reference/errors). [Full sc
 
 `GET /results/{candidate_id}`
 
-The same record the webhook delivers for this candidate.
+The same record the results list returns for this candidate.
 
 **Scope:** `results:read`
 
@@ -324,7 +322,6 @@ pcall GET "/api/v1/partner/results/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01"
     "campaign_id": "asmnt_9f2c41d7a8b3e65f",
     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
     "job_id": "job-10452",
-    "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
     "name": "Ravi Kumar",
     "status": "completed",
     "reason": null,
@@ -487,7 +484,7 @@ One row per candidate with progress, verdict and score, and one candidate's full
 
 `GET /campaigns/{campaign_id}/candidates`
 
-One row per candidate: `candidate_id`, interested or not, progress, verdict and score, plus `delivery` (queued, sent, failed) and `can_resend`, so you can see who needs their link sent again. Phone numbers are never returned. A key with only `campaigns:write` gets the rows with `verdict`, `total_score` and `report_url` left null.
+One row per candidate: `candidate_id`, `campaign_id`, interested or not, progress, verdict and score, plus `delivery` (queued, sent, failed) and `can_resend`, so you can see who needs their link sent again. Phone numbers are never returned. A key with only `campaigns:write` gets the rows with `verdict`, `total_score` and `report_url` left null.
 
 **Scope:** `results:read` or `campaigns:write`
 
@@ -522,6 +519,7 @@ pcall GET "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates?limit=100
     "items": [
       {
         "candidate_id": "a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01",
+        "campaign_id": "asmnt_9f2c41d7a8b3e65f",
         "external_id": "cand-88231",
         "name": "Ravi Kumar",
         "status": "interested",
@@ -553,6 +551,42 @@ pcall GET "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates?limit=100
 | 400 `VALIDATION_FAILED` | Unknown `status` / `progress`, bad date, or `limit` above 200. |
 
 Can also return the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/results/list-campaign-candidates)
+
+---
+
+### List mandate candidates
+
+`GET /mandates/{mandate_id}/candidates`
+
+Every candidate of a job across all its campaigns, in one list. Send only the mandate: you get everyone, and each row's `campaign_id` says which campaign it belongs to. The rows, filters, paging and scopes are the same as for [a campaign's candidates](#list-campaign-candidates). Use `GET /mandates/by-external-id/{job_id}/candidates` if you know the job by your own id.
+
+**Scope:** `results:read` or `campaigns:write`
+
+| Query | Type | Description |
+|---|---|---|
+| `reply` | `string` | Optional. One of `interested`, `not_interested`, `no_answer_yet`. |
+| `progress` | `string` | Optional. One of `not_yet_started`, `in_progress`, `completed`. |
+| `updated_since` | `string` | Optional. ISO 8601 date-time. |
+| `limit` | `integer` | 1 to 200, default 100. |
+| `cursor` | `string` | The next_cursor of the previous page. |
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("GET", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/candidates?limit=100");
+const { data } = await res.json();
+```
+
+```bash cURL
+pcall GET "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/candidates?limit=100"
+```
+
+</CodeGroup>
+
+| Error | When |
+|---|---|
+| 404 `NOT_FOUND` | No such mandate. |
+| 400 `VALIDATION_FAILED` | Unknown `reply` / `progress`, bad date, or `limit` above 200. |
 
 ---
 

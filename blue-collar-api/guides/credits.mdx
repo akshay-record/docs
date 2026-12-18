@@ -1,0 +1,127 @@
+---
+title: "Credits"
+description: "See the credits your organisation can spend and where they were used."
+---
+
+A campaign spends credits when candidates are verified. Read what is left before you send a large campaign: a campaign without enough credits answers `402 INSUFFICIENT_CREDITS`.
+
+| Needs | You get | Scope |
+|---|---|---|
+| Nothing before it | Available credits and usage | `credits:read` |
+
+## Endpoints
+
+### Your credits
+
+`GET /credits`
+
+The credits your organisation can spend.
+
+**Scope:** `credits:read`
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("GET", "/api/v1/partner/credits");
+const { data } = await res.json();
+```
+
+```python Python
+res = call("GET", "/api/v1/partner/credits")
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "mode": "live",
+    "currency": "INR",
+    "account_status": "active",
+    "billing_configured": true,
+    "wallet_configured": true,
+    "wallet": {
+      "granted": 50000,
+      "consumed": 18250,
+      "balance": 31750
+    },
+    "prices": [
+      {
+        "service": "skill_verification",
+        "label": "Scenario questions",
+        "unit_price": 25
+      },
+      {
+        "service": "data_enrichment",
+        "label": "Enrichment",
+        "unit_price": 5
+      }
+    ]
+  }
+}
+```
+
+Can also return the [common errors](/blue-collar-api/reference/errors).
+
+---
+
+### Credit usage
+
+`GET /credits/usage`
+
+Where your credits were used.
+
+**Scope:** `credits:read`
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("GET", "/api/v1/partner/credits/usage?campaign_id=asmnt_9f2c41d7a8b3e65f&limit=50");
+const { data } = await res.json();
+```
+
+```python Python
+res = call("GET", "/api/v1/partner/credits/usage?campaign_id=asmnt_9f2c41d7a8b3e65f&limit=50")
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "ledger_id": "LGR_5f2c1a9b7d3e4f60",
+        "type": "debit",
+        "service": "skill_verification",
+        "service_label": "Scenario questions",
+        "quantity": 1,
+        "unit_price": 25,
+        "credits": -25,
+        "balance_after": 31750,
+        "campaign_id": "asmnt_9f2c41d7a8b3e65f",
+        "candidate_id": "cand_8f3a1c2e",
+        "created_at": "2026-10-05T12:41:11.000Z"
+      }
+    ],
+    "count": 1,
+    "total": 1,
+    "has_more": false,
+    "next_cursor": null,
+    "mode": "live",
+    "totals": {
+      "credits_used": 25
+    }
+  }
+}
+```
+
+Can also return the [common errors](/blue-collar-api/reference/errors).

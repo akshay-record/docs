@@ -1,6 +1,6 @@
 ---
 title: "Skills"
-description: "Step 2a. Find the skills for a job mandate, or ask for a missing one."
+description: "Step 1a. Find the skills for a job mandate, or ask for a missing one."
 ---
 
 Every mandate needs skills from Record's skill taxonomy. Store the `skill_id` values your recruiters pick and send them as the mandate's `skills`. These are helper endpoints: the sample mandate already uses real skill ids, so you can skip this and come back when you build your own skill list.
@@ -12,7 +12,7 @@ Every mandate needs skills from Record's skill taxonomy. Store the `skill_id` va
 | One skill | `GET /skills/{skill_id}` |
 | Re-check stored ids | `POST /skills/lookup` (up to 50) |
 | Map free text to skills | `POST /skills/match`. `suggestion` is `auto` (use it), `confirm` (ask the recruiter) or `none`. |
-| Suggest from a job description | `POST /skills/extract` |
+| Suggest from a job description | `POST /skills/suggest` |
 | Ask for a missing skill | `POST /skill-requests` |
 
 ## Missing skills
@@ -557,24 +557,18 @@ Can also return idempotency errors (`IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_
 
 ---
 
-### Extract skills from a job
+### Suggest skills for a job
 
-`POST /skills/extract`
+`POST /skills/suggest`
 
-Suggest skills from a job title and description. Nothing is saved.
+Send a job title or description and get skills to choose from.
 
 **Scope:** `skills:read` · **Idempotency-Key:** optional
-
-| Field | Type | Description |
-|---|---|---|
-| `title` | `string` | **Required.** 1 to 200 characters. |
-| `description` | `string` | At most 5000 characters. Default `""`. |
-| `collar` | `string` | One of `blue`, `grey`, `white`. |
 
 <CodeGroup>
 
 ```javascript JavaScript
-const res = await call("POST", "/api/v1/partner/skills/extract", {
+const res = await call("POST", "/api/v1/partner/skills/suggest", {
   "title": "Forklift Truck Operator",
   "description": "Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks."
 });
@@ -582,24 +576,22 @@ const { data } = await res.json();
 ```
 
 ```python Python
-res = call("POST", "/api/v1/partner/skills/extract", {
+res = call("POST", "/api/v1/partner/skills/suggest", {
     "title": "Forklift Truck Operator",
     "description": "Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks."
 })
 data = res.json()["data"]
 ```
 
-```bash cURL
-pcall POST "/api/v1/partner/skills/extract" '{
-  "title": "Forklift Truck Operator",
-  "description": "Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks."
-}'
-```
+</CodeGroup>
 
-```json 200 Response
+**Response `200`**
+
+```json
 {
   "success": true,
   "data": {
+    "source": "ai",
     "items": [
       {
         "skill": {
@@ -660,13 +652,11 @@ pcall POST "/api/v1/partner/skills/extract" '{
 }
 ```
 
-</CodeGroup>
-
 | Error | When |
 |---|---|
-| 400 `VALIDATION_FAILED` | Missing `title`. |
+| 400 `VALIDATION_FAILED` | Neither a title nor a description. |
 
-Can also return idempotency errors (`IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_REUSED`) and the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/skills/extract-skills-from-a-job)
+Can also return the [common errors](/blue-collar-api/reference/errors).
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Campaigns"
-description: "Step 3. Send candidates for a job. Record contacts and verifies them."
+description: "Step 2. Send candidates for a job. Record contacts and verifies them."
 ---
 
 A campaign sends your candidates (name + mobile number) to a mandate. Record contacts them on WhatsApp, follows up by call and SMS, and verifies them.
@@ -17,7 +17,7 @@ A campaign sends your candidates (name + mobile number) to a mandate. Record con
 
 - `phone` is a mobile number with 10 digits (`98765 43210`) or with a country code (`+91 98765 43210`). It is never returned by the API.
 - `external_id` is your id for the candidate. It comes back on every result.
-- `metadata` holds up to 10 fields of your own, such as an application id. It needs `external_id` and comes back unchanged on every result and event.
+- `metadata` holds up to 10 fields of your own, such as an application id. It needs `external_id` and comes back unchanged on every result.
 - A number that cannot be used does not fail the batch. It comes back in `rejected` with a reason: `invalid_phone`, `duplicate_in_request` or `already_in_campaign`.
 - Up to 1,000 candidates per call, 20,000 per campaign, and 2,000 different people per key per day (TEST keys: 200), reset at midnight IST.
 
@@ -25,7 +25,6 @@ A campaign sends your candidates (name + mobile number) to a mandate. Record con
 
 | Status | Meaning |
 |---|---|
-| `draft` | Created with `start: manual` and not started yet. |
 | `waiting_for_questions` | Started. Goes out by itself once the mandate is `ready`. |
 | `blocked` | Started but stuck. `blocked.reason` and `blocked.message` say why. |
 | `sending` | Candidates are being contacted. |
@@ -48,7 +47,6 @@ Send your candidates (name + phone) for a mandate. Record contacts and verifies 
 | Field | Type | Description |
 |---|---|---|
 | `mandate_id` | `string` | **Required.** From step 2 (or send your own `job_id` instead, never both). |
-| `start` | `string` | **Required.** `now` sends at once; `manual` only creates a draft (start it later). |
 | `candidates` | `array<object>` | **Required.** 1–1,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`. Each candidate can also carry `metadata`: up to 10 fields of your own (needs `external_id`), returned unchanged on every result and event. |
 | `name`, `external_id`, `language` | `string` | Campaign name, your unique id for it, language `en` `hi` `ta` `te` `kn` `ml` (default `en`). |
 | `job_id` | `string` | Your own job id, if the mandate was created with one. Send this or mandate_id, not both. |
@@ -60,7 +58,6 @@ const res = await call("POST", "/api/v1/partner/campaigns", {
   "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
   "name": "Warehouse Associate - October batch",
   "external_id": "ats-campaign-5521",
-  "start": "now",
   "language": "en",
   "candidates": [
     {
@@ -88,7 +85,6 @@ res = call("POST", "/api/v1/partner/campaigns", {
     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
     "name": "Warehouse Associate - October batch",
     "external_id": "ats-campaign-5521",
-    "start": "now",
     "language": "en",
     "candidates": [
         {
@@ -116,7 +112,6 @@ pcall POST "/api/v1/partner/campaigns" '{
   "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
   "name": "Warehouse Associate - October batch",
   "external_id": "ats-campaign-5521",
-  "start": "now",
   "language": "en",
   "candidates": [
     {
@@ -174,7 +169,7 @@ Save `data.campaign.campaign_id` for the next step.
 | 402 `INSUFFICIENT_CREDITS` | Not enough credits (1 per candidate when skill verification is on). |
 | 403 `FORBIDDEN` | TEST key with a number not on its list, or the mandate was made in the playground. |
 | 404 `NOT_FOUND` | No such mandate. |
-| 409 `CONFLICT` | Mandate is archived, or campaign `external_id` is taken. |
+| 409 `CONFLICT` | Mandate is closed, or campaign `external_id` is taken. |
 | 429 `DAILY_CAP` | 2,000 different candidates already added today. |
 
 Can also return idempotency errors (`IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_REUSED`) and the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/campaigns/create-a-campaign)
@@ -324,65 +319,6 @@ Can also return the [common errors](/blue-collar-api/reference/errors). [Full sc
 
 ---
 
-### Start a campaign
-
-`POST /campaigns/{campaign_id}/start`
-
-Start a campaign you created with `start: manual`. It starts once.
-
-**Scope:** `campaigns:write` · **Idempotency-Key:** optional
-
-<Warning>This contacts real people.</Warning>
-
-<CodeGroup>
-
-```javascript JavaScript
-const res = await call("POST", "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/start");
-const { data } = await res.json();
-```
-
-```python Python
-res = call("POST", "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/start")
-data = res.json()["data"]
-```
-
-```bash cURL
-pcall POST "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/start"
-```
-
-```json 200 Response
-{
-  "success": true,
-  "data": {
-    "campaign_id": "asmnt_9f2c41d7a8b3e65f",
-    "external_id": "ats-campaign-5521",
-    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-    "job_id": "job-10452",
-    "name": "Warehouse Associate - October batch",
-    "status": "waiting_for_questions",
-    "blocked": null,
-    "language": "english",
-    "candidates": { "total": 3, "sent": 0, "queued": 3, "failed": 0 },
-    "created_at": "2026-10-05T09:12:44.000Z",
-    "started_at": "2026-10-05T09:12:45.000Z",
-    "sent_at": null,
-    "paused_at": null
-  }
-}
-```
-
-</CodeGroup>
-
-| Error | When |
-|---|---|
-| 404 `NOT_FOUND` | No such campaign. |
-| 403 `FORBIDDEN` | Campaign was made in the playground, or TEST key number not allowed. |
-| 409 `CONFLICT` | Already started, or the job is archived. |
-
-Can also return idempotency errors (`IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_REUSED`) and the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/campaigns/start-a-campaign)
-
----
-
 ### Add candidates
 
 `POST /campaigns/{campaign_id}/candidates`
@@ -468,7 +404,7 @@ pcall POST "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates" '{
 |---|---|
 | 404 `NOT_FOUND` | No such campaign. |
 | 403 `FORBIDDEN` | Campaign was made in the playground, or TEST key number not allowed. |
-| 409 `CONFLICT` | Campaign is completed / cancelled, or the job is archived. |
+| 409 `CONFLICT` | Campaign is completed / cancelled, or the job is closed. |
 | 422 `LIMIT_EXCEEDED` | More than 20,000 candidates in the campaign. |
 | 402 `INSUFFICIENT_CREDITS` | Not enough credits. |
 | 400 `VALIDATION_FAILED` | No usable phone number in the batch. |
@@ -533,7 +469,7 @@ Can also return idempotency errors (`IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_
 
 `POST /campaigns/{campaign_id}/pause`
 
-Emergency brake: nobody new is contacted until you resume.
+Emergency brake: nobody new is contacted until you resume. Pausing a campaign that is already paused changes nothing and returns `200`, so a repeated call is safe.
 
 **Scope:** `campaigns:write` · **Idempotency-Key:** optional
 
@@ -580,7 +516,7 @@ pcall POST "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/pause"
 |---|---|
 | 404 `NOT_FOUND` | No such campaign. |
 | 403 `FORBIDDEN` | Campaign was made in the playground. |
-| 409 `CONFLICT` | Not started yet, or not in a state that can be paused. |
+| 409 `CONFLICT` | Not started yet, or not in a state that can be paused. A campaign that is already paused is not an error: you get `200` and nothing changes. |
 
 Can also return idempotency errors (`IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_REUSED`) and the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/campaigns/pause-a-campaign)
 
@@ -590,7 +526,7 @@ Can also return idempotency errors (`IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_
 
 `POST /campaigns/{campaign_id}/resume`
 
-Continue a paused campaign: held-back people are contacted now.
+Continue a paused campaign: held-back people are contacted now. Resuming a campaign that is already running changes nothing and returns `200`, so a repeated call is safe.
 
 **Scope:** `campaigns:write` · **Idempotency-Key:** optional
 
@@ -639,6 +575,6 @@ pcall POST "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/resume"
 |---|---|
 | 404 `NOT_FOUND` | No such campaign. |
 | 403 `FORBIDDEN` | Campaign was made in the playground. |
-| 409 `CONFLICT` | Not paused, or the job is archived. |
+| 409 `CONFLICT` | Not in a state that can be resumed, or the job is closed. A campaign that is already running is not an error: you get `200` and nothing changes. |
 
 Can also return idempotency errors (`IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_REUSED`) and the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/campaigns/resume-a-campaign)
