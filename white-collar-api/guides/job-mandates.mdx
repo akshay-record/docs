@@ -10,7 +10,8 @@ A job mandate is one role. It holds the job details, the assessment settings (di
 | Field | Meaning |
 |---|---|
 | `mandate_id` | Record's id, `W_JM_…` (older ones `wcm_…`). |
-| `workflow_id` | The workflow it runs under. |
+| `verification_methods` | `[{ type, enabled }]`: `knowledge-assessment` (the written types) and `programming-challenge` (coding). Both by default. |
+| `group_ids` | The [groups](/white-collar-api/guides/groups) it is in (`group_id` is deprecated). |
 | `external_id` | Your own job id. Unique among your mandates. |
 | `job_title`, `company`, `experience`, `job_description`, `skills` | The job. The questions are written from these and the assessment settings. |
 | `assessment.difficulty` | `easy`, `medium` or `hard`. |
@@ -30,7 +31,7 @@ You can read and change every white-collar job mandate your organisation has, wh
 
 Returns the `id` values `assessment.question_types[].id` takes — `mcq`, `true-false`, `short-answer`, `long-answer`, `coding` — and the difficulties.
 
-The playground shows the same types as "MCQ", "True / False", "Short answer", "Long answer" and "Coding", and lists the ones a workflow switches off too; the API returns the ids above and only the types your workflow allows. A type that is off in the playground is `enabled: false` in the mandate.
+The playground shows the same types as "MCQ", "True / False", "Short answer", "Long answer" and "Coding", and lists the ones the job mandate switches off too; the API returns the ids above. `verification_methods` limits which ones a job mandate may use. A type that is off in the playground is `enabled: false` in the mandate.
 
 ## Create a job mandate
 
@@ -40,8 +41,8 @@ The playground shows the same types as "MCQ", "True / False", "Short answer", "L
 
 ```json Request
 {
-  "workflow_id": "WF_WC_261029141523878IEIL336Z36ZO7E",
   "external_id": "JOB-1042",
+  "group_ids": ["GRP_…"],
   "job_title": "Senior Backend Engineer",
   "company": "Acme Technologies",
   "experience": "5 to 8 years",
@@ -64,7 +65,6 @@ The playground shows the same types as "MCQ", "True / False", "Short answer", "L
   "success": true,
   "data": {
     "mandate_id": "W_JM_260101120000000ABCDEFGHIJKLMN",
-    "workflow_id": "WF_WC_261029141523878IEIL336Z36ZO7E",
     "external_id": "JOB-1042",
     "job_title": "Senior Backend Engineer",
     "company": "Acme Technologies",
@@ -96,12 +96,13 @@ Rules the API checks:
 
 - `total_marks` is optional. It defaults to the sum of the enabled question types; if you send it, it must equal that sum (`400` otherwise).
 - `pass_mark` cannot be higher than the total marks.
-- `skills`: exactly 3, each `{ "skill_id" }` from the [skill library](/white-collar-api/guides/skills); an unknown id or free text is refused with `400`. Coding questions need at least one skill with `coding: true`. `job_description`: up to 5000 characters. `question_types`: each type at most once, at least one enabled. A workflow made in the playground may run only knowledge questions or only coding; a type it does not run is refused with `400`. Workflows made through the API run all of them.
-- The workflow must be a white-collar, recruiter-led workflow of yours (`404`).
+- `skills`: up to 3, each `{ "skill_id" }` from the [skill library](/white-collar-api/guides/skills); an unknown id or free text is refused with `400`. Coding questions need at least one skill with `coding: true`. `job_description`: up to 5000 characters. `question_types`: each type at most once, at least one enabled.
+- `verification_methods` (default both) limits the question types: `knowledge-assessment` allows the written ones, `programming-challenge` allows coding. A type the methods do not allow is refused with `400`.
+- `group_ids`: 1 to 20 [groups](/white-collar-api/guides/groups) of yours, each once (`404` if one does not exist, `409` if it is not a white-collar group). Do not send `group_id` with it.
 
 ## Read and change
 
-- `GET /mandates` · filters `workflow_id`, `status` (`live` or `closed`), `search` (part of the title or company), `limit`, `cursor`.
+- `GET /mandates` · filters `status` (`live` or `closed`), `search` (part of the title or company), `limit`, `cursor`.
 - `GET /mandates/{mandate_id}`.
 - `PATCH /mandates/{mandate_id}` · scope `wc_mandates:write`. Send only what changes; `assessment` fields merge one by one. Changing `question_types` recalculates `total_marks`.
 

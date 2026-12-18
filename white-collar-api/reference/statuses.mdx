@@ -24,9 +24,9 @@ description: "The states of a job mandate, its questions, a campaign and a candi
 
 | `status` | Meaning |
 |---|---|
-| `draft` | Nobody has been invited. |
-| `sending` | Started, and some candidates are still waiting for their invitation. |
-| `sent` | Everyone has been reached. Some invitations may have `failed` (see `candidates.failed`); starting the campaign again retries them. |
+| `draft` | Nobody has been invited. Campaigns created through the API are sent at once; a draft comes from the playground. |
+| `sending` | Created or resumed, and some candidates are still waiting for their invitation. |
+| `sent` | Everyone has been reached. Some invitations may have `failed` (see `candidates.failed`). |
 | `paused` | New invitations are held until you resume. |
 | `completed`, `cancelled` | Finished. |
 

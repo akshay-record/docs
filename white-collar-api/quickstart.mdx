@@ -8,20 +8,10 @@ Use a **TEST** key. Copy the [signing helper](/white-collar-api/authentication#s
 <Steps>
   <Step title="Check your key">
     ```javascript
-    const res = await call("GET", "/api/v1/partner/white-collar/workflows?limit=1");
+    const res = await call("GET", "/api/v1/partner/white-collar/mandates?limit=1");
     console.log(res.status, await res.json());
     ```
     A `200` means the key, secret and clock are right. `403 SCOPE_MISSING` means Record has not granted your key the `wc_*` scopes yet.
-  </Step>
-
-  <Step title="Create a workflow">
-    ```javascript
-    const wf = (await (await call("POST", "/api/v1/partner/white-collar/workflows", {
-      name: "Backend hiring",
-    })).json()).data;
-    // wf.workflow_id  →  "WF_WC_…"
-    ```
-    Record emails each candidate their link (`delivery.email_notification` is always `true`).
   </Step>
 
   <Step title="Find the skills">
@@ -35,7 +25,6 @@ Use a **TEST** key. Copy the [signing helper](/white-collar-api/authentication#s
   <Step title="Create the job mandate">
     ```javascript
     const mandate = (await (await call("POST", "/api/v1/partner/white-collar/mandates", {
-      workflow_id: wf.workflow_id,
       job_title: "Senior Backend Engineer",
       company: "Acme Technologies",
       experience: "5 to 8 years",
@@ -75,7 +64,6 @@ Use a **TEST** key. Copy the [signing helper](/white-collar-api/authentication#s
     const created = (await (await call("POST", "/api/v1/partner/white-collar/campaigns", {
       mandate_id: mandate.mandate_id,
       name: "October batch",
-      start: "now",
       candidates: [
         { external_id: "cand-1", name: "Asha Rao", email: "asha.rao@example.com" },
         { external_id: "cand-2", name: "Vikram Singh", email: "vikram.singh@example.com" },

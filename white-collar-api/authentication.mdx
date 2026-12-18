@@ -62,7 +62,7 @@ Create a key in the Record playground under **Settings → API keys**. The secre
 |---|---|---|
 | Data | Test data only. TEST and LIVE never see each other's objects. | Live data only. |
 | Emails | **Real.** A test campaign still emails its candidates. | Real. |
-| Test Mode caps | 5 workflows, and 50 candidates per workflow. | None. |
+| Test Mode caps | 50 candidates per job mandate. | None. |
 | Limits | One tenth of the live limits. | See [Limits](/white-collar-api/reference/limits). |
 
 ## Scopes
@@ -71,11 +71,9 @@ Record switches the White Collar API on per key by granting scopes. A key withou
 
 | Scope | Opens |
 |---|---|
-| `wc_workflows:read` | Read workflows. |
-| `wc_workflows:write` | Create and change workflows. Also reads them. |
-| `wc_mandates:read` | Read job mandates and their questions, and `GET /question-types`. |
-| `wc_mandates:write` | Create, change, close and reopen job mandates; have Record write the questions or supply your own. Also everything in `wc_mandates:read`. |
-| `wc_campaigns:write` | Create, start, pause and resume campaigns, add candidates, resend and reassign. Also reads campaigns and candidate rows. **Emails real people and spends credits.** |
+| `wc_mandates:read` | Read job mandates, their questions and groups, and `GET /question-types`. |
+| `wc_mandates:write` | Create, change, close and reopen job mandates; have Record write the questions or supply your own; create groups and put job mandates in them. Also everything in `wc_mandates:read`. |
+| `wc_campaigns:write` | Create, pause and resume campaigns, resend and reassign. Also reads campaigns and candidate rows. **Emails real people and spends credits.** |
 | `wc_results:read` | Campaigns, candidate rows, results and analytics. |
 | `wc_recordings:read` | `GET /candidates/{candidate_id}/recording`: a short-lived link to a candidate's screen and camera recording. **Footage of a person**, so it is separate from results. |
 | `wc_credits:read` | `GET /credits` and `GET /credits/usage`: your available credits (test or live, by the key's mode), and where they were used. Read-only. |
@@ -189,17 +187,17 @@ Test your key with a read:
 <CodeGroup>
 
 ```javascript JavaScript
-const res = await call("GET", "/api/v1/partner/white-collar/workflows?limit=1");
+const res = await call("GET", "/api/v1/partner/white-collar/mandates?limit=1");
 console.log(res.status, await res.json());
 ```
 
 ```python Python
-res = call("GET", "/api/v1/partner/white-collar/workflows?limit=1")
+res = call("GET", "/api/v1/partner/white-collar/mandates?limit=1")
 print(res.status_code, res.json())
 ```
 
 ```bash cURL
-pcall GET "/api/v1/partner/white-collar/workflows?limit=1"
+pcall GET "/api/v1/partner/white-collar/mandates?limit=1"
 ```
 
 </CodeGroup>

@@ -26,7 +26,7 @@
     },
     {
       "name": "Groups",
-      "description": "Your organisation's mandate groups"
+      "description": "Your organisation's groups"
     },
     {
       "name": "Job mandates",
@@ -3049,8 +3049,8 @@
         "tags": [
           "Groups"
         ],
-        "summary": "List mandate groups",
-        "description": "Your organisation's groups of job mandates.\n\n**Scope:** `mandates:read` or `mandates:write`",
+        "summary": "List groups",
+        "description": "Your organisation's groups.\n\n**Scope:** `mandates:read` or `mandates:write`",
         "parameters": [
           {
             "name": "limit",
@@ -3211,7 +3211,7 @@
         "tags": [
           "Groups"
         ],
-        "summary": "Create a mandate group",
+        "summary": "Create a group",
         "description": "Create a group to keep related jobs together.\n\n**Scope:** `mandates:write` · **Idempotency-Key:** optional",
         "parameters": [
           {
@@ -4531,7 +4531,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64,
-                    "description": "Deprecated: use `group_ids`. One blue-collar mandate group (GET /groups). On a change it makes this the mandate's only group"
+                    "description": "Deprecated: use `group_ids`. One blue-collar group (GET /groups). On a change it makes this the mandate's only group"
                   },
                   "title": {
                     "type": "string",
@@ -4801,6 +4801,7 @@
                 "required": [
                   "title",
                   "company_name",
+                  "location",
                   "experience",
                   "salary",
                   "description",
@@ -5739,7 +5740,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64,
-                    "description": "Deprecated: use `group_ids`. One blue-collar mandate group (GET /groups). On a change it makes this the mandate's only group"
+                    "description": "Deprecated: use `group_ids`. One blue-collar group (GET /groups). On a change it makes this the mandate's only group"
                   },
                   "title": {
                     "type": "string",

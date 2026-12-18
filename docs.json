@@ -504,7 +504,7 @@
           {
             "group": "Integration",
             "pages": [
-              "white-collar-api/guides/workflows",
+              "white-collar-api/guides/groups",
               "white-collar-api/guides/skills",
               "white-collar-api/guides/job-mandates",
               "white-collar-api/guides/campaigns",
@@ -533,16 +533,17 @@
             ]
           },
           {
-            "group": "Workflows",
+            "group": "Groups",
             "openapi": {
               "source": "white-collar-api/api-reference/openapi.json",
               "directory": "white-collar-api/api-reference"
             },
             "pages": [
-              "POST /workflows",
-              "GET /workflows",
-              "GET /workflows/{workflow_id}",
-              "PATCH /workflows/{workflow_id}"
+              "GET /groups",
+              "POST /groups",
+              "PUT /mandates/{mandate_id}/group",
+              "POST /groups/{group_id}/mandates/{mandate_id}",
+              "DELETE /groups/{group_id}/mandates/{mandate_id}"
             ]
           },
           {
@@ -598,8 +599,6 @@
             "pages": [
               "POST /campaigns",
               "GET /campaigns",
-              "POST /campaigns/{campaign_id}/candidates",
-              "POST /campaigns/{campaign_id}/start",
               "POST /campaigns/{campaign_id}/pause",
               "POST /campaigns/{campaign_id}/resume",
               "POST /campaigns/{campaign_id}/candidates/{candidate_id}/resend",

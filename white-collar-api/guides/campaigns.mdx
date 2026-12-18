@@ -3,7 +3,7 @@ title: "Campaigns"
 description: "Invite candidates to a job's assessment by email, and manage the batch."
 ---
 
-A campaign is one batch of candidates invited to the assessment of one job mandate. Each candidate gets an email with a link. Creating, starting and resuming a campaign **emails real people and spends credits**, so use a TEST key and addresses you own while you build.
+A campaign is one batch of candidates invited to the assessment of one job mandate. Each candidate gets an email with a link. Creating and resuming a campaign **emails real people and spends credits**, so use a TEST key and addresses you own while you build.
 
 <Warning>
   The scope `wc_campaigns:write` contacts real candidates. Record grants it per key.
@@ -20,7 +20,7 @@ A campaign is one batch of candidates invited to the assessment of one job manda
 | Field | Meaning |
 |---|---|
 | `campaign_id` | Record's id, `asmnt_…`. |
-| `external_id`, `mandate_id`, `workflow_id`, `name` | Your id, the job mandate, its workflow, the campaign name. |
+| `external_id`, `mandate_id`, `name` | Your id, the job mandate, the campaign name. |
 | `status` | `draft`, `sending`, `sent`, `paused`, `completed` or `cancelled`. See [statuses](/white-collar-api/reference/statuses#campaigns). |
 | `candidates` | `{ total, pending, sent, completed, failed }`. |
 | `assessment` | The copy this campaign runs: `job_title`, `difficulty`, `total_marks`, `pass_mark`, `duration_minutes`. |
@@ -30,11 +30,12 @@ A campaign is one batch of candidates invited to the assessment of one job manda
 
 `POST /campaigns` · scope `wc_campaigns:write` · `Idempotency-Key` required
 
+The invitations go out as soon as the campaign is created. All of the campaign's candidates come with this call.
+
 | Field | |
 |---|---|
 | `mandate_id` | Required. |
-| `start` | Required. `now` sends the invitations at once; `manual` only creates a draft. |
-| `candidates` | Required, 1 to 500 per call: `{ name, email, external_id? }`. |
+| `candidates` | Required, 1 to 2000: `{ name, email, external_id? }`. |
 | `name` | Optional. Defaults to the job title and today's date. |
 | `external_id` | Optional. Your own id for the campaign. Must be unique. |
 
@@ -44,7 +45,6 @@ A campaign is one batch of candidates invited to the assessment of one job manda
 {
   "mandate_id": "W_JM_260101120000000ABCDEFGHIJKLMN",
   "name": "October batch",
-  "start": "now",
   "candidates": [
     { "external_id": "cand-1", "name": "Asha Rao", "email": "asha.rao@example.com" },
     { "external_id": "cand-2", "name": "Vikram Singh", "email": "vikram.singh@example.com" },
@@ -83,32 +83,26 @@ A candidate is told apart by **email**, once per campaign. An address that is in
 
 ### Sending is asynchronous
 
-`start: now` answers at once. The emails go out in the background, and the campaign reads `sending` until every candidate has been reached, then `sent`. A candidate whose email could not be delivered counts in `candidates.failed`.
+The call answers at once. The emails go out in the background, and the campaign reads `sending` until every candidate has been reached, then `sent`. A candidate whose email could not be delivered counts in `candidates.failed`.
 
 ## Limits that protect you
 
 | Limit | Value |
 |---|---|
-| Candidates per call | 500. |
-| Candidates per campaign | 2000 (`422 LIMIT_EXCEEDED`). |
+| Candidates per campaign | 2000, all sent with the create call. |
 | Different candidates per key per day | 2000 live, 200 test, counted per IST day (`429 DAILY_CAP`, with `Retry-After`). |
-| Test Mode | 50 candidates per workflow. |
+| Test Mode | 50 candidates per job mandate (`403 FORBIDDEN`). |
 
-## Add candidates
-
-`POST /campaigns/{campaign_id}/candidates` · scope `wc_campaigns:write` · `Idempotency-Key` required
-
-Body: `{ "candidates": [ … ] }`, same shape and same `rejected` list. On a campaign that has been **sent**, the newcomers are invited at once. On a draft or a paused campaign they wait until it is started or resumed.
-
-## Start, pause and resume
+## Pause and resume
 
 | Call | What it does |
 |---|---|
-| `POST /campaigns/{campaign_id}/start` | Sends the invitations of a draft. On a campaign that was already sent it retries the candidates whose invitation failed or never went out, and does nothing when everyone has been reached. |
 | `POST /campaigns/{campaign_id}/pause` | Stops new invitations: candidates not yet emailed wait. Candidates already invited keep their link. Only a campaign that has been sent can be paused. |
 | `POST /campaigns/{campaign_id}/resume` | The invitations that were held go out. A closed job cannot resume its campaigns: reopen it first. |
 
-All three need `wc_campaigns:write`; `start` and `resume` can answer `402`. Another call to start while the campaign is being sent answers `409` with `Retry-After`.
+Both need `wc_campaigns:write`; `resume` can answer `402`.
+
+People cannot be added to a campaign after it is created, as in the playground. To invite more people, create another campaign.
 
 ## Resend and reassign
 
@@ -117,5 +111,5 @@ All three need `wc_campaigns:write`; `start` and `resume` can answer `402`. Anot
 
 ## List and get campaigns
 
-- `GET /campaigns` · scope `wc_campaigns:write` or `wc_results:read`. Filters: `mandate_id`, `workflow_id`, `status` (including `sending`), `search` (part of the name), `limit`, `cursor`. Includes campaigns made in the playground (`is_external: false`), which you can change like your own: start, pause, resume, add candidates, resend and reassign. Starting or resuming one still checks credits and charges them the same way.
+- `GET /campaigns` · scope `wc_campaigns:write` or `wc_results:read`. Filters: `mandate_id`, `status` (including `sending`), `search` (part of the name), `limit`, `cursor`. Includes campaigns made in the playground (`is_external: false`), which you can change like your own: pause, resume, resend and reassign. Resuming one still checks credits and charges them the same way.
 - `GET /campaigns/{campaign_id}`.
