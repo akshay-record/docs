@@ -3,35 +3,32 @@ title: "Introduction"
 description: "Verify blue-collar candidates from your own system with the Record Blue Collar API."
 ---
 
-Record contacts your candidates on WhatsApp, follows up by phone call and SMS, and verifies them against the job. The Blue Collar API lets your ATS or backend run that whole flow and receive each candidate's result.
+Record contacts your candidates on WhatsApp, follows up by phone call and SMS, and verifies them against the job. The Blue Collar API lets your ATS or backend run that whole flow and read each candidate's result.
 
-## Verify candidates from your own system, in 4 steps
+## Verify candidates from your own system, in 3 steps
 
 Do the steps in this order. Each one returns an id that the next one needs.
 
 <Steps>
-  <Step title="Workflow">
-    How and when candidates are contacted: channels, send window and retries. Create it once and reuse it. You get `workflow_id`.
-  </Step>
   <Step title="Job mandate">
-    The job: skills to verify and screening questions. Record prepares the questions in the background. Needs `workflow_id`, you get `mandate_id`.
+    The job: the call schedule, exactly 3 skills to verify and your screening questions. Record prepares the questions in the background. You get `mandate_id`.
   </Step>
   <Step title="Campaign">
-    The people: name and phone number of each candidate. Record contacts and verifies them. Needs `mandate_id`, you get `campaign_id`.
+    The people: name and phone number of each candidate. Record contacts them as soon as you create the campaign. Needs `mandate_id`, you get `campaign_id`.
   </Step>
   <Step title="Results">
-    Verdict and score for each candidate, read when you need them. Needs `campaign_id`, you get `candidate_id`.
+    Status, verdict and score for each candidate. Read them whenever you like. Needs `campaign_id` or `mandate_id`.
   </Step>
 </Steps>
 
-## The 7 calls you need
+## The calls you need
 
-1. [`POST /workflows`](/blue-collar-api/guides/workflows#create-a-workflow) → save `workflow_id`
-2. [`POST /mandates`](/blue-collar-api/guides/job-mandates#create-a-job-mandate) → save `mandate_id`
-3. [`GET /mandates/{mandate_id}`](/blue-collar-api/guides/job-mandates#get-a-job-mandate) → repeat until `status` is `ready`
-4. [`POST /campaigns`](/blue-collar-api/guides/campaigns#create-a-campaign) → save `campaign_id`
-5. [`GET /campaigns/{campaign_id}`](/blue-collar-api/guides/campaigns#get-a-campaign) → watch it go out
-6. [`GET /campaigns/{campaign_id}/results`](/blue-collar-api/guides/results#list-campaign-results) → poll with `updated_since`; read `status`, `is_final` and the collected `output`
+1. [`POST /mandates`](/blue-collar-api/guides/job-mandates#create-a-job-mandate) → save `mandate_id`
+2. [`GET /mandates/{mandate_id}`](/blue-collar-api/guides/job-mandates#get-a-job-mandate) → repeat until `status` is `ready`
+3. [`POST /campaigns`](/blue-collar-api/guides/campaigns#create-a-campaign) → save `campaign_id`. The campaign is sent at once; there is no separate start call.
+4. [`GET /campaigns/{campaign_id}`](/blue-collar-api/guides/campaigns#get-a-campaign) → watch it go out
+5. [`GET /campaigns/{campaign_id}/results`](/blue-collar-api/guides/results#list-campaign-results) → poll for results. Use `updated_since` to get only what changed, and `is_final` to know a result will not change again.
+6. [`GET /campaigns/{campaign_id}/candidates`](/blue-collar-api/guides/results#list-campaign-candidates) or [`GET /mandates/{mandate_id}/candidates`](/blue-collar-api/guides/results#list-mandate-candidates) → every candidate and where they are, for one campaign or for the whole job
 
 ## 4 rules to remember
 
@@ -40,30 +37,50 @@ Do the steps in this order. Each one returns an id that the next one needs.
 - Use a **TEST key** first. A campaign contacts real people and spends credits.
 - Every error is `{ "success": false, "error": { "code", … } }`; all codes are explained in [Errors](/blue-collar-api/reference/errors).
 
+## What else you can do
+
+- **Change a job** after you create it with [`PATCH /mandates/{mandate_id}`](/blue-collar-api/guides/job-mandates#change-some-fields-of-a-job-mandate). Send only the fields that change.
+- **Close and reopen** a job, and **pause and resume** a campaign.
+- **Group** related jobs and read [analytics](/blue-collar-api/guides/analytics) for the group.
+- **Resend** a link to a candidate who has not answered.
+
 ## What Record checks
 
 A job mandate runs one or more checks, named in its `methods`.
 
 | Check | What the candidate does | What you get |
 |---|---|---|
-| `data_enrichment` | Answers your 1 to 5 screening questions (yes/no or voice; up to 10 with enrichment only). | The answers, and whether they qualify. |
-| `skill_verification` | Answers 3 scenario questions that Record writes from the job's verified skills. | A verdict, a score, an evidence class per skill and recordings (a video per answer, or one call recording). |
+| `data_enrichment` | Answers your screening questions (yes/no or voice). | The answers, and whether they qualify. |
+| `skill_verification` | Answers 3 scenario questions that Record writes from the job's skills. | A verdict, a score, an evidence class per skill and recordings. |
 | `interest_collection` | Says what other work they have done or would take. | Their current role and other roles they are open to. |
 
-If you leave `methods` out, all three checks run.
+## Try it in Swagger
+
+Each Record API has its own Swagger page, where you can read every endpoint and call it with **Try it**. They are separate pages, one per API:
+
+| API | Swagger page |
+|---|---|
+| Blue collar | `https://api-bc.userecord.io/api/v1/partner/docs/blue-collar` |
+| Enrichment | `https://api-bc.userecord.io/api/v1/partner/docs/enrichment` |
+| White collar | `https://api-bc.userecord.io/api/v1/partner/docs/white-collar` |
+
+Click **Authorize**, enter your key id and secret, then use **Try it** on any endpoint. The page signs each call for you. The older address `/api/v1/partner/docs` still opens the blue-collar page.
 
 ## Before you start
 
 - An API key pair from the Record playground, under **Settings → API keys**.
 - The Blue Collar API switched on for that key. Record does this by granting [scopes](/blue-collar-api/authentication#scopes).
-- A **TEST** key for development. It sees only test data. It contacts the phone numbers you send, just like a live key, so use your own number.
+- A **TEST** key for development. It sees only test data and can only contact phone numbers that Record has listed for it.
 
 <CardGroup cols={2}>
   <Card title="Quickstart" icon="rocket" href="/blue-collar-api/quickstart">
-    Make your first signed call and run the four steps.
+    Make your first signed call and run the three steps.
   </Card>
   <Card title="Authentication" icon="key" href="/blue-collar-api/authentication">
     API keys, scopes and request signing.
+  </Card>
+  <Card title="Results" icon="chart-bar" href="/blue-collar-api/guides/results">
+    Poll for results and read every candidate.
   </Card>
   <Card title="API reference" icon="code" href="/blue-collar-api/api-reference/introduction">
     Every endpoint with its request and response schema.

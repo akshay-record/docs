@@ -133,7 +133,7 @@ Progress of one campaign: the funnel, numbers per channel and where candidates d
     "kpis": {
       "uploaded": 3, "rejected": 1, "sent": 2,
       "sent_by": { "whatsapp": 2, "sms": 0, "call": 1 },
-      "link_opened": 1, "completed": 1, "opted_out": 0, "failed": 0
+      "link_opened": 1, "completed": 1, "opted_out": 0, "failed": 0, "held": 0
     },
     "drop_off": {
       "started": 1,
@@ -147,7 +147,7 @@ Progress of one campaign: the funnel, numbers per channel and where candidates d
 }
 ```
 
-`link_opened` counts candidates who responded (the same as the playground's Responded step). `failed` is always `0`: a WhatsApp delivery error keeps the candidate `sent`.
+`link_opened` counts candidates who responded (the same as the playground's Responded step). `failed` is always `0`: a WhatsApp delivery error keeps the candidate `sent`. `held` counts candidates whose WhatsApp invite is held back (by a daily limit or the number's health); they are sent by themselves when capacity returns.
 
 `queue.total_queued` is the number of candidates not sent yet who will still be sent: waiting for the questions to be ready, or held by the WhatsApp daily limit or the number's health. They go out by themselves when the questions are ready or sending capacity returns. The enrichment overview has the same `queue` for all its campaigns.
 

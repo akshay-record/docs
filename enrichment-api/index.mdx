@@ -21,7 +21,7 @@ Do the steps in this order. Each one returns an id that the next one needs.
     The people: name and phone number of each candidate. Record contacts them straight away. Needs `enrichment_id`, you get `campaign_id`.
   </Step>
   <Step title="Candidates and results">
-    Where each candidate stands, what they answered, and a final result once they finish. Needs `enrichment_id`, you get `candidate_id` and `result_id`.
+    Where each candidate stands, what they answered, and a result: final once they finish, and the answers so far until then. Needs `enrichment_id`, you get `candidate_id` and `result_id`.
   </Step>
 </Steps>
 
@@ -32,7 +32,7 @@ Do the steps in this order. Each one returns an id that the next one needs.
 3. [`POST /enrichments/{enrichment_id}/campaigns`](/enrichment-api/guides/campaigns#create-a-campaign) → save `campaign_id`
 4. [`GET /enrichments/{enrichment_id}/campaigns/{campaign_id}`](/enrichment-api/guides/campaigns#get-a-campaign) → watch it go out
 5. [`GET /enrichments/{enrichment_id}/candidates`](/enrichment-api/guides/candidates-and-results#list-candidates) → who answered, who did not
-6. [`GET /enrichments/{enrichment_id}/results`](/enrichment-api/guides/candidates-and-results#list-results) → the final result of each candidate who finished.
+6. [`GET /enrichments/{enrichment_id}/results`](/enrichment-api/guides/candidates-and-results#list-results) → the result of each candidate: final when `is_final` is `true`, the answers so far otherwise.
 
 ## 4 rules to remember
 

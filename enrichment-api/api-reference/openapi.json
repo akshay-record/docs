@@ -2117,7 +2117,8 @@
                       "link_opened": 1,
                       "completed": 1,
                       "opted_out": 0,
-                      "failed": 0
+                      "failed": 0,
+                      "held": 0
                     },
                     "drop_off": {
                       "started": 1,
@@ -3414,7 +3415,19 @@
                             "type": "object",
                             "properties": {
                               "result_id": {
-                                "type": "string"
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "null until the candidate has finished or declined (is_final: false)"
+                              },
+                              "is_final": {
+                                "type": "boolean",
+                                "description": "true once the result is written (the candidate finished or declined): it never changes after that. false while they are still answering"
                               },
                               "enrichment_id": {
                                 "type": "string"
@@ -3443,7 +3456,7 @@
                               },
                               "status": {
                                 "type": "string",
-                                "description": "completed, or not_interested"
+                                "description": "completed or not_interested when final; queued, sent or responded while they are still going"
                               },
                               "completed_channel": {
                                 "anyOf": [
@@ -3468,7 +3481,7 @@
                               "summary": {
                                 "type": "object",
                                 "additionalProperties": {},
-                                "description": "answered_count, required_count, qualified_count, open_to_work, work, location, disinterest_reason, partial"
+                                "description": "answered_count, required_count, qualified_count, open_to_work, work, location, disinterest_reason, partial. While not final: answered_count and question_count only"
                               },
                               "answers": {
                                 "type": "array",
@@ -3556,6 +3569,7 @@
                     "items": [
                       {
                         "result_id": "ERS_261121100210123X5T9K2M7Q4R8WV",
+                        "is_final": true,
                         "enrichment_id": "WF_EN_261121094822026AEDRUB86TQVSML",
                         "candidate_id": "6f1d2c3e-8a4b-4c57-9d10-2b7e5a9c1f33",
                         "external_id": "cand-1001",
@@ -3850,8 +3864,7 @@
             "required": false,
             "description": "Only rows from this moment on (included)",
             "schema": {
-              "type": "string",
-              "format": "date-time"
+              "type": "string"
             },
             "example": "2026-11-01T00:00:00.000Z"
           },
@@ -3861,8 +3874,7 @@
             "required": false,
             "description": "Only rows before this moment (not included)",
             "schema": {
-              "type": "string",
-              "format": "date-time"
+              "type": "string"
             }
           },
           {

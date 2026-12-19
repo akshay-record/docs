@@ -15,14 +15,14 @@ Read candidates while a campaign runs, and results once they finish. Both carry 
 
 ## How to get results
 
-Read them with [`GET /results`](#list-results). A result is written once, when a candidate finishes or declines, and never changes, so it is final the moment it appears. Poll as often as suits you (reads have their own [rate limit](/enrichment-api/reference/limits)), page with `cursor` until `has_more` is false, and skip a `result_id` you already stored. Many integrations poll every minute or two, and again after starting a campaign.
+Read them with [`GET /results`](#list-results). It has one row per candidate. A candidate who finished or declined has a **final** result (`is_final: true`): it is written once and never changes. A candidate who replied and is still answering has `is_final: false`, with `result_id` `null` and the answers so far, so you can read them as soon as they reply. To keep only finished results, keep the rows with `is_final: true`. Poll as often as suits you (reads have their own [rate limit](/enrichment-api/reference/limits)), page with `cursor` until `has_more` is false, and skip a `result_id` you already stored. Many integrations poll every minute or two, and again after starting a campaign.
 
 ## Candidate or result?
 
 | | Candidate | Result |
 |---|---|---|
-| When it exists | As soon as the campaign is created | Only when the candidate finishes or declines |
-| Changes | Yes, as the candidate moves through the [statuses](/enrichment-api/reference/statuses) | Never. Written once. |
+| When it exists | As soon as the campaign is created | As soon as the candidate replies. Final when they finish or decline |
+| Changes | Yes, as the candidate moves through the [statuses](/enrichment-api/reference/statuses) | Until `is_final` is `true`. After that, never. |
 | Use it for | Following progress, who to chase | Pulling the final answers into your ATS |
 
 ## Endpoints
@@ -93,7 +93,7 @@ One candidate in full.
 
 `GET /enrichments/{enrichment_id}/results`
 
-The final result of each candidate who finished or declined, newest first.
+One row per candidate, newest first: the final result of each who finished or declined, and the answers so far of each who is still answering.
 
 **Scope:** `enrichment:read`
 
@@ -109,6 +109,7 @@ The final result of each candidate who finished or declined, newest first.
     "items": [
       {
         "result_id": "ERS_261121100210123X5T9K2M7Q4R8WV",
+        "is_final": true,
         "enrichment_id": "WF_EN_261121094822026AEDRUB86TQVSML",
         "candidate_id": "6f1d2c3e-8a4b-4c57-9d10-2b7e5a9c1f33",
         "external_id": "cand-1001",
@@ -132,10 +133,12 @@ The final result of each candidate who finished or declined, newest first.
 
 | Field | Description |
 |---|---|
+| `result_id` | `null` until the candidate has finished or declined (`is_final: false`). |
+| `is_final` | `true` once the result is written: it never changes after that. `false` while the candidate is still answering. |
 | `enrichment_id` | The enrichment the result belongs to. |
-| `status` | `completed`, or `not_interested` when the candidate declined. |
-| `summary` | `answered_count`, `required_count`, `qualified_count`. When the candidate gave them also `open_to_work`, `work`, `location`, `disinterest_reason` and `partial` (finished with only some answers). |
+| `status` | `completed` or `not_interested` when final. `queued`, `sent` or `responded` while the candidate is still going. |
+| `summary` | `answered_count`, `required_count`, `qualified_count`. When the candidate gave them also `open_to_work`, `work`, `location`, `disinterest_reason` and `partial` (finished with only some answers). While `is_final` is `false` it has only `answered_count` and `question_count`. |
 | `answers[].value` | `true` or `false` for `yes_no`; a text summary for `voice`. |
 | `answers[].qualified` | `yes_no` only: whether the answer matched the question's `preferred_answer`. |
 
-Poll this endpoint for new results: they are final as soon as they appear.
+Poll this endpoint for new results. A row with `is_final: true` never changes.

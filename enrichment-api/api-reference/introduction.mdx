@@ -33,6 +33,6 @@ Every endpoint page has a **Try it** button. Enter your key id in `x-api-key` an
 | Enrichments | Create, list and read an enrichment, and its overview. |
 | Campaigns | Send candidates, follow progress, pause and resume. |
 | Candidates | Where each candidate stands, and one candidate in full. |
-| Results | The final result of each candidate who finished. |
+| Results | The result of each candidate: final once they finish, the answers so far until then. |
 
-Results are read with [`GET /results`](/enrichment-api/guides/candidates-and-results#how-to-get-results): each one is final as soon as it appears.
+Results are read with [`GET /results`](/enrichment-api/guides/candidates-and-results#how-to-get-results): a row is final when `is_final` is `true`.

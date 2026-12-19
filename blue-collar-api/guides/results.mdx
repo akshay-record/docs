@@ -1,22 +1,22 @@
 ---
 title: "Results"
-description: "Step 4. What Record collected from each candidate, and how to get it."
+description: "Step 3. What Record collected from each candidate, and how to get it."
 ---
 
-A result is what Record **collected** from the candidate: the answers to your screening questions, the skill-verification verdict and score, and other roles they are open to. It comes as one record per candidate. Read it with these endpoints and poll for changes with `updated_since`. `is_final` tells you whether a result can still gain parts.
+A result is what Record **collected** from the candidate: the answers to your screening questions, the skill-verification verdict and score, and other roles they are open to. It comes as one record per candidate. Poll for it: ask for `updated_since` your last read to get only what changed, and treat a row with `is_final: true` as done, because it will not change again.
 
 | Needs | You get | Scope |
 |---|---|---|
-| `campaign_id` from [step 3](/blue-collar-api/guides/campaigns) | a record with `status` and `output` | `results:read` |
+| `campaign_id` from [step 2](/blue-collar-api/guides/campaigns) | a record with `status` and `output` | `results:read` |
 
 ## Status
 
 | Status | Meaning |
 |---|---|
-| `pending` | Invited or answering; not finished. |
+| `pending` | Invited or answering; not finished. `is_final` is `false` until it finishes. |
 | `completed` | Finished. `output` holds what Record collected. |
 | `declined` | The candidate said they are not interested. |
-| `failed` | No result could be got. `reason` is `no_response` (every attempt went unanswered). A WhatsApp delivery error alone does not make a result `failed`: the candidate stays pending, because SMS (when `sms_backup` is on) and voice calls carry on. The provider's reason is in `delivery_error` instead. |
+| `failed` | No result could be got. `reason` is `undeliverable` (the invite could not be delivered) or `no_response` (every attempt went unanswered). |
 
 ## The record
 
@@ -27,20 +27,16 @@ A result is what Record **collected** from the candidate: the answers to your sc
   "campaign_id": "asmnt_9f2c41d7a8b3e65f",
   "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
   "job_id": "job-10452",
-  "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
   "name": "Ravi Kumar",
   "status": "completed",
   "reason": null,
-  "delivery_error": null,
   "attempts": 3,
-  "language": "ta",
+  "language": "tamil",
   "location_name": "Coimbatore",
-  "pincode": "641001",
   "metadata": { "ats_application_id": "app_991" },
   "started_at": "2026-10-05T09:30:00.000Z",
   "completed_at": "2026-10-05T12:41:10.000Z",
   "updated_at": "2026-10-05T12:41:10.000Z",
-  "is_final": true,
   "output": {
     "enrichment": {
       "qualified": true,
@@ -95,23 +91,12 @@ A result is what Record **collected** from the candidate: the answers to your sc
 
 - **Your own fields.** Send up to 10 fields of your own as `metadata` (with `external_id`) when you add a candidate: they come back unchanged on every result.
 - **Sections.** A section of `output` appears only once its data exists and only if that check ran for the job.
-- **`is_final`.** `false` while the result can still gain parts, so read it again later. A `declined` or `failed` result is final at once. A `completed` result is final when every check the job switched on is in `output`, or 10 minutes after completion, even if a part never arrived.
 - **Screening answers** are keyed by the question text. `qualified` is `true` when every yes/no answer is the wanted one (the opposite of its `knockout`, or `yes` when no knockout is set), and `null` when there is no yes/no answer to judge. `answers_native` holds the original-language text of voice answers.
 - **Skill verification** gives the `verdict`, `total_score`, an `evidenceClass` per skill (`Sufficient`, `Partial`, `Minimal`, `Incorrect` or `No Response`), and how many questions were `answered` of `total`. `answers` holds what the candidate said to each question, with its `evidenceClass`, its `score` as score and maximum in one value (like `7.5/10`) and a `summary`.
 - **Other roles (post-screening).** `answers` in `interest_collection` holds what the candidate said for each role. Every entry in `transcripts` has a `label`, the `text` as Record shows it, and `transcript` (what they said, in their own words). `transcript` is left out of the entry when nothing was said, not sent as `null`.
 - **Video or phone call.** The recording depends on how the candidate verified. On the video link, each answer has a `video_url` and its length in `duration_seconds`, and `call_recording_url` is `null`. By phone call there is one recording of the whole call in `call_recording_url`, and every answer's `video_url` and `duration_seconds` are `null`. So check `call_recording_url` first: when it is set, there are no videos. A candidate who did both gets the more recent one.
-- **Location.** `location_name` is the town the candidate was in when they allowed location on the verification link (`null` when they denied it, it could not be looked up, or they verified by phone call); `pincode` is that town's pincode (`null` when no pincode could be found); coordinates are never returned.
+- **Location.** `location_name` is the town the candidate was in when they allowed location on the verification link (`null` when they denied it, it could not be looked up, or they verified by phone call); coordinates are never returned.
 - **Privacy.** Phone numbers are never returned.
-
-## Poll for results
-
-Read the results of a campaign with [`GET /campaigns/{campaign_id}/results`](#list-campaign-results). To get only what changed, pass `updated_since` with the time you started your last poll:
-
-1. Poll, passing `updated_since` (leave it out the first time) and page with `cursor` until `has_more` is `false`.
-2. Keep the time you started the poll. Use it as `updated_since` next time.
-3. A record with `is_final: false` can still change: it comes back in a later poll when it does. Stop reading a record once `is_final` is `true`.
-
-A record moves forward in `updated_at` whenever its status, its answers or its translations change.
 
 ## Endpoints
 
@@ -180,7 +165,7 @@ Can also return the [common errors](/blue-collar-api/reference/errors). [Full sc
 
 `GET /campaigns/{campaign_id}/results`
 
-One record per candidate: `status` (pending, completed, declined, failed) and `output` with what Record collected. Poll it with `updated_since` (the time of your last poll) and read `is_final`.
+One record per candidate: `status` (pending, completed, declined, failed) and `output` with what Record collected. Poll it with `updated_since` to get only what changed.
 
 **Scope:** `results:read`
 
@@ -218,20 +203,16 @@ pcall GET "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/results?limit=50"
         "campaign_id": "asmnt_9f2c41d7a8b3e65f",
         "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
         "job_id": "job-10452",
-        "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
         "name": "Ravi Kumar",
         "status": "completed",
         "reason": null,
-        "delivery_error": null,
         "attempts": 3,
-        "language": "ta",
+        "language": "tamil",
         "location_name": "Coimbatore",
-        "pincode": "641001",
         "metadata": { "ats_application_id": "app_991" },
         "started_at": "2026-10-05T09:30:00.000Z",
         "completed_at": "2026-10-05T12:41:10.000Z",
         "updated_at": "2026-10-05T12:41:10.000Z",
-        "is_final": true,
         "output": {
           "enrichment": {
             "qualified": true,
@@ -312,7 +293,7 @@ Can also return the [common errors](/blue-collar-api/reference/errors). [Full sc
 
 `GET /results/{candidate_id}`
 
-One candidate's result record. Read `is_final` to know whether it can still change.
+The same record the results list returns for this candidate.
 
 **Scope:** `results:read`
 
@@ -341,20 +322,16 @@ pcall GET "/api/v1/partner/results/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01"
     "campaign_id": "asmnt_9f2c41d7a8b3e65f",
     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
     "job_id": "job-10452",
-    "workflow_id": "WF_BG_261009101530123K7M2P9Q4X7R5T8",
     "name": "Ravi Kumar",
     "status": "completed",
     "reason": null,
-    "delivery_error": null,
     "attempts": 3,
-    "language": "ta",
+    "language": "tamil",
     "location_name": "Coimbatore",
-    "pincode": "641001",
     "metadata": { "ats_application_id": "app_991" },
     "started_at": "2026-10-05T09:30:00.000Z",
     "completed_at": "2026-10-05T12:41:10.000Z",
     "updated_at": "2026-10-05T12:41:10.000Z",
-    "is_final": true,
     "output": {
       "enrichment": {
         "qualified": true,
@@ -424,7 +401,7 @@ Can also return the [common errors](/blue-collar-api/reference/errors). [Full sc
 
 `GET /candidates/{candidate_id}/journey`
 
-What Record has done with one candidate so far, in order: the WhatsApp invite, their reply, reminders, the SMS and each voice call, then what is waiting. Use it to explain a `pending` or `failed` status. It is read on request, for the path as well as the result. Phone numbers are never returned.
+What Record has done with one candidate so far, in order: the WhatsApp invite, their reply, reminders, the SMS and each voice call, then what is waiting. Use it to explain a `pending` or `failed` status. It is read on request; the webhook carries only the final result. Phone numbers are never returned.
 
 **Scope:** `results:read`
 
@@ -452,7 +429,6 @@ pcall GET "/api/v1/partner/candidates/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01/journ
     "campaign_id": "asmnt_9f2c41d7a8b3e65f",
     "status": "pending",
     "reason": null,
-    "delivery_error": null,
     "steps": [
       { "key": "whatsapp_sent", "label": "WhatsApp message sent", "state": "done", "at": "2026-10-05T09:30:00.000Z", "detail": null },
       { "key": "whatsapp_delivered", "label": "Delivered", "state": "done", "at": "2026-10-05T09:30:00.000Z", "detail": null },
@@ -483,11 +459,11 @@ Match on `key`, never on `label` (display text that may be reworded). Steps come
 
 | `key` | Step |
 |---|---|
-| `queued` | WhatsApp has not gone out yet. If it is on hold, the label reads "WhatsApp not sent yet" and the `detail` says WhatsApp is temporarily unavailable (and that the candidate was contacted by SMS, when so). |
-| `whatsapp_sent`, `whatsapp_delivered`, `whatsapp_failed` | The WhatsApp invite. For `whatsapp_failed`, the `detail` is the plain `delivery_error.message`. |
+| `queued` | Nothing has gone out yet. |
+| `whatsapp_sent`, `whatsapp_delivered`, `whatsapp_failed` | The WhatsApp invite. |
 | `tapped_yes`, `tapped_no`, `link_opened` | The candidate's reply and the link. |
 | `reminder_sent`, `no_reply`, `link_not_opened` | Reminders and what Record is waiting for. |
-| `sms_sent`, `sms_failed` | The invite SMS, sent with every invite. A candidate with `sms_sent` counts as contacted (`delivery: "sent"`) even when WhatsApp failed or is on hold. |
+| `sms_sent`, `sms_failed` | The SMS sent next to the WhatsApp message. |
 | `call` | One voice call. |
 | `call_queued`, `call_next` | The next call, and the one after it if there is no answer. |
 | `completed` | The candidate finished the verification. |
@@ -508,13 +484,13 @@ One row per candidate with progress, verdict and score, and one candidate's full
 
 `GET /campaigns/{campaign_id}/candidates`
 
-One row per candidate: `candidate_id`, their `reply` (interested or not), progress, verdict and score, plus `delivery` (queued, sent, failed), `delivery_error` and `can_resend`, so you can see who needs their link sent again. `delivery_error` is why the WhatsApp invite did not go out, as the provider reported it: the reason for `failed`, or for a send held back while `delivery` is still `queued`; it is `null` when nothing went wrong. Phone numbers are never returned. A key with only `campaigns:write` gets the rows with `verdict`, `total_score` and `report_url` left null.
+One row per candidate: `candidate_id`, `campaign_id`, interested or not, progress, verdict and score, plus `delivery` (queued, sent, failed) and `can_resend`, so you can see who needs their link sent again. Phone numbers are never returned. A key with only `campaigns:write` gets the rows with `verdict`, `total_score` and `report_url` left null.
 
 **Scope:** `results:read` or `campaigns:write`
 
 | Query | Type | Description |
 |---|---|---|
-| `reply` | `string` | What the candidate said to the invite: `interested`, `not_interested` or `no_answer_yet`. (The old name was `status`.) A candidate whose WhatsApp could not be delivered stays `no_answer_yet`; check `delivery` for it. |
+| `status` | `string` | One of `interested`, `not_interested`, `no_answer_yet`, `unreachable`. |
 | `progress` | `string` | One of `not_yet_started`, `in_progress`, `completed`. |
 | `updated_since` | `string` | ISO 8601 date-time. |
 | `limit` | `integer` | 1 to 200, default 100. |
@@ -543,9 +519,10 @@ pcall GET "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates?limit=100
     "items": [
       {
         "candidate_id": "a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01",
+        "campaign_id": "asmnt_9f2c41d7a8b3e65f",
         "external_id": "cand-88231",
         "name": "Ravi Kumar",
-        "reply": "interested",
+        "status": "interested",
         "progress": "completed",
         "verdict": "Good Fit",
         "total_score": 78,
@@ -577,6 +554,42 @@ Can also return the [common errors](/blue-collar-api/reference/errors). [Full sc
 
 ---
 
+### List mandate candidates
+
+`GET /mandates/{mandate_id}/candidates`
+
+Every candidate of a job across all its campaigns, in one list. Send only the mandate: you get everyone, and each row's `campaign_id` says which campaign it belongs to. The rows, filters, paging and scopes are the same as for [a campaign's candidates](#list-campaign-candidates). Use `GET /mandates/by-external-id/{job_id}/candidates` if you know the job by your own id.
+
+**Scope:** `results:read` or `campaigns:write`
+
+| Query | Type | Description |
+|---|---|---|
+| `reply` | `string` | Optional. One of `interested`, `not_interested`, `no_answer_yet`. |
+| `progress` | `string` | Optional. One of `not_yet_started`, `in_progress`, `completed`. |
+| `updated_since` | `string` | Optional. ISO 8601 date-time. |
+| `limit` | `integer` | 1 to 200, default 100. |
+| `cursor` | `string` | The next_cursor of the previous page. |
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("GET", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/candidates?limit=100");
+const { data } = await res.json();
+```
+
+```bash cURL
+pcall GET "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/candidates?limit=100"
+```
+
+</CodeGroup>
+
+| Error | When |
+|---|---|
+| 404 `NOT_FOUND` | No such mandate. |
+| 400 `VALIDATION_FAILED` | Unknown `reply` / `progress`, bad date, or `limit` above 200. |
+
+---
+
 ### Get a candidate verdict
 
 `GET /candidates/{candidate_id}/result`
@@ -587,7 +600,7 @@ Verdict, score, a rating per skill and a report link. Add `include=answers` to a
 
 | Query | Type | Description |
 |---|---|---|
-| `include` | `string` | `answers` adds what the candidate said: enrichment `answers[]`, skill verification `answers[]` (`answer` in English, `answer_native` in their own language) and interest `transcripts[]` (`text` in English, `transcript` in their own words). Needs the `results:answers` scope. |
+| `include` | `string` | `answers` adds what the candidate said. Needs the `results:answers` scope. |
 
 <CodeGroup>
 
@@ -617,7 +630,7 @@ pcall GET "/api/v1/partner/candidates/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01/resul
     "campaign_id": "asmnt_9f2c41d7a8b3e65f",
     "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
     "job_id": "job-10452",
-    "reply": "interested",
+    "status": "interested",
     "progress": "completed",
     "methods": {
       "data_enrichment": {
@@ -661,17 +674,3 @@ pcall GET "/api/v1/partner/candidates/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01/resul
 | 403 `SCOPE_MISSING` | `include=answers` also needs the `results:answers` scope. |
 
 Can also return the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/results/get-a-candidate-verdict)
-
-
-### Delivery errors
-
-`delivery_error` is `null` or `{ "code", "message" }`. The code is stable; the message is plain wording. The provider's own text and Record's sending numbers are never shown.
-
-| `code` | Meaning |
-|---|---|
-| `whatsapp_unavailable` | WhatsApp is temporarily unavailable. Record sends the invite again when it is back. If an SMS went out, the message says so. |
-| `whatsapp_undeliverable` | WhatsApp cannot deliver to this number. |
-| `whatsapp_opted_out` | The candidate has opted out of WhatsApp messages. |
-| `whatsapp_failed` | The WhatsApp send failed for another reason. |
-
-`sent_at` on a candidate is when the first message went out, by WhatsApp or SMS, whichever came first.
