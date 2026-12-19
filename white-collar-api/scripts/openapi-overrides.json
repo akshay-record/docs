@@ -1,65 +1,17 @@
 {
-  "createWcWorkflow": {
-    "title": "Create a white-collar workflow",
-    "description": "The container job mandates run under: it fixes that Record invites the candidates and whether it emails them. It is visible in the playground (marked as external) and only ever to the API keys of the same org, project and mode.",
-    "errors": [
-      [
-        409,
-        "CONFLICT",
-        "`external_id` is already used by one of your workflows."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "Test Mode allows at most 5 workflows."
-      ]
-    ]
-  },
-  "listWcWorkflows": {
-    "title": "Your organisation's white-collar workflows",
-    "description": "Every white-collar workflow your organisation has in this project and mode, made in the Record playground or through this API (`is_external` tells which). You can change any of them, wherever it was made.",
-    "errors": []
-  },
-  "getWcWorkflow": {
-    "title": "One workflow",
-    "description": "Any white-collar workflow of your organisation, made in the playground or through this API.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ]
-    ]
-  },
-  "updateWcWorkflow": {
-    "title": "Change some fields of one of your workflows",
-    "description": "Only the fields sent change. Works on a workflow made in the playground too.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "`external_id` is already used."
-      ]
-    ]
-  },
   "createWcMandate": {
-    "title": "Create a job mandate under one of your workflows",
-    "description": "A job mandate is one role: its details and the assessment candidates sit (difficulty, which question types, how many, marks, pass mark, duration). Record's AI starts writing the questions as soon as it is posted: read `GET /mandates/{mandate_id}/questions` until they are `ready`, then create campaigns. Send `generate_questions: false` to supply your own with `PUT /mandates/{mandate_id}/questions` instead. The workflow must be a white-collar, recruiter-led one of your organisation.",
+    "title": "Create a job mandate",
+    "description": "A job mandate is one role: its details and the assessment candidates sit (difficulty, which question types, how many, marks, pass mark, duration). Record's AI starts writing the questions as soon as it is posted: read `GET /mandates/{mandate_id}/questions` until they are `ready`, then create campaigns. Send `generate_questions: false` to supply your own with `PUT /mandates/{mandate_id}/questions` instead. Send `group_ids` to put it in groups at once.",
     "errors": [
       [
         404,
         "NOT_FOUND",
-        "the workflow does not exist, or is not a white-collar one of yours."
+        "a group in `group_ids` does not exist."
       ],
       [
         409,
         "CONFLICT",
-        "`external_id` is already used."
+        "`external_id` is already used, or a group is not a white-collar one."
       ]
     ]
   },
@@ -156,8 +108,8 @@
     ]
   },
   "createWcCampaign": {
-    "title": "Create a campaign for one of your job mandates, and start it",
-    "description": "Invites candidates to the job's assessment by email: each gets a link to take it. The job's questions must be `ready` and the job open. `start: now` sends the invitations at once, in the background (the campaign reads `sending` until everyone has been reached); `start: manual` only creates it, start it later with `POST /campaigns/{id}/start`. This emails real people and spends credits, so it needs the `wc_campaigns:write` scope, an `Idempotency-Key`, and is capped per day. An organisation that cannot pay answers 402 before anything is created. An address that is invalid or repeated is returned in `rejected` with the reason; the rest go ahead.",
+    "title": "Create a campaign for one of your job mandates and send it",
+    "description": "Invites candidates to the job's assessment by email: each gets a link to take it. The job's questions must be `ready` and the job open. The invitations go out at once, in the background (the campaign reads `sending` until everyone has been reached). All candidates come with this call: people cannot be added to a campaign afterwards. This emails real people and spends credits, so it needs the `wc_campaigns:write` scope, an `Idempotency-Key`, and is capped per day. An organisation that cannot pay answers 402 before anything is created. An address that is invalid or repeated is returned in `rejected` with the reason; the rest go ahead.",
     "errors": [
       [
         402,
@@ -187,38 +139,6 @@
     "description": "Every campaign your organisation has under its white-collar job mandates in this project and mode, made in the playground or through this API (`is_external` tells which). Oldest first.",
     "errors": []
   },
-  "addWcCampaignCandidates": {
-    "title": "Add more candidates to a campaign",
-    "description": "On a campaign that has been sent, the newcomers are invited at once; on a draft or a paused campaign they wait until it is started or resumed. A candidate already in the campaign (same email) is left out and listed in `rejected`; nothing else is affected. At most 2000 candidates per campaign.",
-    "errors": [
-      [
-        402,
-        "INSUFFICIENT_CREDITS",
-        "the organisation cannot pay for the invitations. Nothing was created or sent."
-      ],
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "the campaign is completed or cancelled."
-      ],
-      [
-        422,
-        "LIMIT_EXCEEDED",
-        "the campaign would hold more than 2000 candidates."
-      ],
-      [
-        429,
-        "DAILY_CAP",
-        "this key has put its daily allowance of different candidates into campaigns. Resets at midnight IST (see `Retry-After`)."
-      ]
-    ],
-    "danger": true
-  },
   "listWcCampaignCandidates": {
     "title": "The candidates of a campaign, with the latest state of each",
     "description": "One row per candidate: invitation state, and score and verdict once they have taken the assessment. Sorted by name. Any campaign of your organisation, made in the playground or through this API.",
@@ -229,28 +149,6 @@
         "no such object for this key's organisation, project and mode."
       ]
     ]
-  },
-  "startWcCampaign": {
-    "title": "Start a campaign that has not been sent yet",
-    "description": "Sends the invitations, in the background. Calling it on a campaign that was already sent retries the candidates whose invitation failed or never went out, and does nothing when everyone has been reached. 402 if the organisation cannot pay for the invitations still to go.",
-    "errors": [
-      [
-        402,
-        "INSUFFICIENT_CREDITS",
-        "the organisation cannot pay for the invitations. Nothing was created or sent."
-      ],
-      [
-        404,
-        "NOT_FOUND",
-        "no such object for this key's organisation, project and mode."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "the campaign is paused, finished, has no candidates, its job is closed, or it is being sent right now (see `Retry-After`)."
-      ]
-    ],
-    "danger": true
   },
   "pauseWcCampaign": {
     "title": "Pause a campaign: nobody new is invited until you resume it",
@@ -522,5 +420,112 @@
     "title": "Suggest skills for a job",
     "description": "Record's AI picks up to 5 library skills from the job title and description. A job mandate takes at most 3.",
     "errors": []
+  },
+  "listWcGroups": {
+    "title": "List groups",
+    "description": "Your organisation's white-collar groups, newest first. They are the same groups the Record playground shows.",
+    "errors": []
+  },
+  "createWcGroup": {
+    "title": "Create a group",
+    "description": "Create a group to keep related job mandates together. A name is used once per organisation, project and mode. The group holds white-collar mandates only.",
+    "errors": [
+      [
+        409,
+        "CONFLICT",
+        "A group with that name exists."
+      ]
+    ]
+  },
+  "setWcMandateGroup": {
+    "title": "Set a mandate's group (legacy)",
+    "description": "Put a job mandate in exactly one group, dropping any other it was in, or take it out of all groups with `group_id: null`. To keep its other groups, use the add and remove calls.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such mandate or group."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "The group is not a white-collar one."
+      ]
+    ]
+  },
+  "addWcMandateToGroup": {
+    "title": "Add a mandate to a group",
+    "description": "Add a job mandate to a group and keep its other groups. Already in the group: nothing changes. A mandate can be in up to 20 groups.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such mandate or group."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "The mandate is already in 20 groups, or the group is not a white-collar one."
+      ]
+    ]
+  },
+  "removeWcMandateFromGroup": {
+    "title": "Remove a mandate from a group",
+    "description": "Take a job mandate out of one group and keep the others. Not in the group: nothing changes.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such mandate or group."
+      ]
+    ]
+  },
+  "getWcGroup": {
+    "title": "Overview of a group",
+    "description": "The group and how its candidates did, in total and job mandate by job mandate: invited, completed, hired, rejected, average score, completion and pass rate. Draft job mandates are left out.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such group."
+      ],
+      [
+        400,
+        "VALIDATION_FAILED",
+        "This is a blue-collar group: read it through the blue-collar API."
+      ]
+    ]
+  },
+  "listWcGroupMandates": {
+    "title": "List the job mandates of a group",
+    "description": "The white-collar job mandates in the group, in the same shape as the mandate list, whoever made them.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such group."
+      ],
+      [
+        400,
+        "VALIDATION_FAILED",
+        "This is a blue-collar group."
+      ]
+    ]
+  },
+  "listWcGroupCandidates": {
+    "title": "List the candidates of a group",
+    "description": "The invited candidates of all the campaigns run on the group's job mandates, newest first. Each row says which job mandate (`mandate_id`, `job_title`) and campaign it belongs to. Pass `mandate_id` to read one job of the group.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such group, or the `mandate_id` is not in it."
+      ],
+      [
+        400,
+        "VALIDATION_FAILED",
+        "This is a blue-collar group, or a bad filter."
+      ]
+    ]
   }
 }

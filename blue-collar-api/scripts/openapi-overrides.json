@@ -1,80 +1,4 @@
 {
-  "createWorkflow": {
-    "title": "Create a workflow",
-    "description": "Create the template your jobs run under: how candidates are reached, when, and which checks run by default. Only `name` and `schedule` are required. Returns `workflow_id`.",
-    "fields": {
-      "name": "Display name, 1–200 characters.",
-      "external_id": "Optional. Your own id (A-Z a-z 0-9 . _ : -, up to 128). Must be unique. Without it, use `workflow_id`.",
-      "status": "`active` (default), `inactive` or `draft`.",
-      "default_methods": "Optional. Checks a mandate uses when it sends none: `data_enrichment`, `skill_verification`, `interest_collection`. Leave out for all three.",
-      "delivery": "Optional. Channels: `whatsapp`, `voice_call`, `sms_backup` (true / false). Leave out for all three on.",
-      "schedule": "Required. Send all six: `start_time` and `end_time` (\"HH:MM\"), `days` (mon…sun, at least one), `timezone` (IANA), `max_retries` 1 to 3, `retry_after_hours` 6, 8 or 12."
-    },
-    "errors": [
-      [
-        400,
-        "VALIDATION_FAILED",
-        "`name` or `schedule` missing, a `schedule` key missing, empty or repeated `days`, time not HH:MM, or an unknown field."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "`external_id` is already used by another workflow."
-      ]
-    ]
-  },
-  "listWorkflows": {
-    "title": "List workflows",
-    "description": "List your organisation’s blue-collar workflows (made here or in the playground).",
-    "errors": [
-      [
-        400,
-        "VALIDATION_FAILED",
-        "Bad `cursor`, or `limit` above 100."
-      ]
-    ]
-  },
-  "getWorkflow": {
-    "title": "Get a workflow",
-    "description": "Get one workflow by its `workflow_id`.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "No such `workflow_id` for this key."
-      ]
-    ]
-  },
-  "updateWorkflow": {
-    "title": "Update a workflow",
-    "description": "Change only the fields you send (send at least one), for example the send window. Fields not listed below cannot be changed.",
-    "fields": {
-      "name": "1–200 characters.",
-      "status": "`active`, `inactive` or `draft`. To archive, use `DELETE`; `archived` cannot be set here.",
-      "external_id": "Must not be used by another workflow (`409 CONFLICT`).",
-      "delivery": "`whatsapp`, `voice_call`, `sms_backup`. Only the keys you send change.",
-      "schedule": "Send `start_time` and `end_time` together. Other keys merge; `days` is replaced as a whole list.",
-      "default_methods": "1–3 different values of `data_enrichment`, `skill_verification`, `interest_collection`. It only decides the checks of mandates that send no `methods` of their own, so existing mandates keep theirs.",
-      "verification_methods": "Record switches both on for every workflow. Sending it (or any other unknown field) is refused with `400 VALIDATION_FAILED`."
-    },
-    "errors": [
-      [
-        400,
-        "VALIDATION_FAILED",
-        "Empty body, `verification_methods` or another unknown field, a time not HH:MM, only one of start_time / end_time, or a bad value."
-      ],
-      [
-        404,
-        "NOT_FOUND",
-        "No such workflow."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "Workflow is archived, or `external_id` is taken."
-      ]
-    ]
-  },
   "searchSkills": {
     "title": "Search skills",
     "description": "Type-ahead: find skills by a few letters (e.g. “fork”) and keep the `skill_id` the recruiter picks.",
@@ -165,17 +89,6 @@
       ]
     ]
   },
-  "suggestSkills": {
-    "title": "Suggest skills for a job",
-    "description": "Suggest skills for a job, the same way the Record playground does: an AI model reads the title and description and picks up to 5 skills of this taxonomy. Nothing is saved. If the AI service is unavailable, `source` is `keyword` and the skills named in the text are returned.",
-    "errors": [
-      [
-        400,
-        "VALIDATION_FAILED",
-        "Missing `title`."
-      ]
-    ]
-  },
   "createSkillRequest": {
     "title": "Request a skill",
     "description": "Ask Record to add a skill that search could not find. Returns `request_id`.",
@@ -219,52 +132,47 @@
   },
   "listEmploymentTypes": {
     "title": "List employment types",
-    "description": "The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. `employment_type` takes only these values; any other text is refused."
+    "description": "The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. Other text is still accepted and kept as sent."
   },
   "listShifts": {
     "title": "List shifts",
-    "description": "The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. `shift` takes only these values; any other text is refused."
+    "description": "The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. Other text is still accepted and kept as sent."
   },
   "createMandate": {
     "title": "Create a job mandate",
     "description": "Create the job Record verifies candidates against. Returns `mandate_id`; questions are prepared in the background.",
     "fields": {
-      "workflow_id": "From step 1.",
+      "call_schedule": "**Required.** When candidates may be contacted: `{ start_time, end_time, days, timezone, max_retries, retry_after_hours }`. Times are 24-hour `HH:MM`.",
       "title, company_name": "Plain text, up to 200 characters.",
-      "skills": "`{ skill_id }` or `{ name, pending: true }` (a skill you requested). Exactly 3 skills.",
-      "methods": "Which checks run. Leave out to use the workflow’s `default_methods`.",
-      "enrichment_questions": "Required. 1–5 items (up to 10 when `data_enrichment` is the only method) `{ key, type: yes_no | voice, text, knockout: yes | no, required }`.",
-      "job_id": "Optional. Your own job id. If you send it, it must not be in use. Without it, use `mandate_id`.",
+      "skills": "Exactly 3 items: `{ skill_id }`, or `{ name, pending: true }` for a skill you requested.",
+      "methods": "Which checks run. Leave out to get `skill_verification`, plus `data_enrichment` when you send questions.",
+      "enrichment_questions": "1–5 items (up to 10 when `data_enrichment` is the only method) `{ key, type: yes_no | voice, text, knockout: yes | no, required }`. Needed when `data_enrichment` is on.",
+      "job_id": "Your own job id. If you send it, it must not be in use.",
       "location_type": "`india` (default) or `abroad`. Same as the playground’s Abroad option.",
-      "location": "Required for an India job. A place in India: `{ city, state?, pincode? }` (find it with `GET /locations`). Not allowed when `location_type` is `abroad`.",
+      "location": "A place in India: `{ city, state?, pincode? }` (find it with `GET /locations`). Not allowed when `location_type` is `abroad`.",
       "countries": "Needed when `location_type` is `abroad`: 1–10 different ISO 3166-1 alpha-2 codes such as `SG` (list them with `GET /countries`; lower case is accepted and stored upper case). India (`IN`) cannot be picked. Not allowed for an India job.",
-      "experience": "Required. `{ min_years, max_years }`, whole years 0–50, `max_years` at least `min_years`. Send both.",
-      "employment_type": "Required. One of the values from `GET /employment-types` (Full-time, Part-time, Contract, Temporary, Internship, Apprenticeship, Freelance, Trainee, Seasonal, Gig / On-demand). Any other text is refused.",
-      "shift": "Required. One of the values from `GET /shifts`: Day shift, Night shift, Rotational, General. Any other text is refused.",
-      "salary": "Required. `{ min, max }` per month in INR; `max` at least `min`.",
-      "description": "Required. Up to 1,500 characters.",
-      "openings": "Optional. 1 to 100000."
+      "experience": "`{ min_years, max_years }`, whole years 0–50, `max_years` at least `min_years`. Send both. Leave it out to clear it on a replace.",
+      "employment_type, shift": "Pick from `GET /employment-types` (Full-time, Part-time, Contract, …) and `GET /shifts` (Day shift, Night shift, Rotational, General). Other text up to 100 characters is kept as sent.",
+      "openings, salary, description": "Job details. `description` up to 1,500 characters.",
+      "channels": "`{ whatsapp, voice_call, sms_backup }`, each true or false.",
+      "languages": "Languages candidates can answer in, such as `en`, `ta`.",
+      "group_id": "Put the job in one of your groups (see `GET /groups`)."
     },
     "errors": [
       [
         400,
         "VALIDATION_FAILED",
-        "Unknown skill, repeated skill / question key, a check without its data, `abroad` without `countries` (or with `location`), `countries` on an India job, an unknown or non-selectable country code, or experience above 50 years."
+        "Fewer than 3 skills, an unknown or repeated skill, a repeated question key, a check without its data, `abroad` without `countries` (or with `location`), `countries` on an India job, an unknown or non-selectable country code, or experience above 50 years."
       ],
       [
         422,
         "LIMIT_EXCEEDED",
-        "More than 3 skills or 5 questions."
-      ],
-      [
-        404,
-        "NOT_FOUND",
-        "`workflow_id` not found."
+        "More than 3 skills, or more than 5 questions (10 when `data_enrichment` is the only method)."
       ],
       [
         409,
         "CONFLICT",
-        "Workflow is archived, or `job_id` is already used."
+        "`job_id` is already used."
       ]
     ]
   },
@@ -292,7 +200,7 @@
   },
   "getMandateQuestionsById": {
     "title": "Get mandate questions",
-    "description": "See what a candidate will be asked, in `en` `ta` `hi` `kn` `te` `ml` `bn` or `mr` (English where a translation is not ready). Read-only: change them with `PUT …/questions`.",
+    "description": "See what a candidate will be asked, in `en` `ta` `hi` `kn` `te` or `ml` (English where a translation is not ready). Read-only: change them with `PUT …/questions`.",
     "errors": [
       [
         404,
@@ -323,7 +231,7 @@
       [
         422,
         "LIMIT_EXCEEDED",
-        "More than 5 screening questions (10 when `data_enrichment` is the only method)."
+        "More than 5 screening questions."
       ],
       [
         404,
@@ -331,9 +239,14 @@
         "No such mandate."
       ],
       [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ],
+      [
         409,
         "CONFLICT",
-        "Closed (reopen it first), still `preparing` (wait Retry-After), or over 10 changes this hour."
+        "Closed, still `preparing` (wait Retry-After), or over 10 changes this hour."
       ]
     ]
   },
@@ -347,19 +260,24 @@
         "No such mandate."
       ],
       [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ],
+      [
         409,
         "CONFLICT",
-        "Archived; `workflow_id` differs; still `preparing` (wait Retry-After); or over 10 changes this hour."
+        "Closed; still `preparing` (wait Retry-After); or over 10 changes this hour."
       ],
       [
         422,
         "LIMIT_EXCEEDED",
-        "More than 3 skills or 5 questions."
+        "More than 3 skills, or more than 5 questions (10 when `data_enrichment` is the only method)."
       ],
       [
         400,
         "VALIDATION_FAILED",
-        "Same field rules as create."
+        "Same field rules as create. Fewer than 3 skills."
       ]
     ]
   },
@@ -373,9 +291,14 @@
         "No such mandate."
       ],
       [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ],
+      [
         409,
         "CONFLICT",
-        "Closed (reopen it first), still `preparing`, or too many changes this hour."
+        "Closed, still `preparing`, or too many changes this hour."
       ],
       [
         400,
@@ -394,9 +317,14 @@
         "No such mandate."
       ],
       [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ],
+      [
         409,
         "CONFLICT",
-        "Closed (reopen it first), still `preparing`, or too many changes this hour."
+        "Closed, still `preparing`, or too many changes this hour."
       ],
       [
         422,
@@ -406,7 +334,7 @@
       [
         400,
         "VALIDATION_FAILED",
-        "Unknown or repeated skill."
+        "Unknown or repeated skill. Fewer than 3 skills."
       ]
     ]
   },
@@ -420,14 +348,19 @@
         "No such mandate."
       ],
       [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ],
+      [
         409,
         "CONFLICT",
-        "Closed (reopen it first), still `preparing`, or too many changes this hour."
+        "Closed, still `preparing`, or too many changes this hour."
       ],
       [
         422,
         "LIMIT_EXCEEDED",
-        "More than 5 questions."
+        "More than 5 questions (10 when `data_enrichment` is the only method)."
       ],
       [
         400,
@@ -438,19 +371,18 @@
   },
   "createCampaign": {
     "title": "Create a campaign",
-    "description": "Send your candidates (name + phone) for a mandate. Record contacts and verifies them. Returns `campaign_id`.",
+    "description": "Send your candidates (name + phone) for a mandate. The campaign goes out as soon as you create it. Returns `campaign_id`.",
     "danger": true,
     "fields": {
-      "mandate_id": "From step 2.",
-      "start": "`now` sends at once; `manual` only creates a draft (start it later).",
-      "candidates": "1–1,000 of `{ name, phone, external_id? }`. Phone: exactly 10 digits (`9876543210`), no `+91`, spaces or dashes. Bad numbers come back in `rejected`.",
-      "name, external_id, language": "Campaign name, your unique id for it, language `en` `hi` `ta` `te` `kn` `ml` `bn` `mr` (default `en`)."
+      "mandate_id": "From the job mandate (or send your own `job_id` instead, never both).",
+      "candidates": "1–1,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`.",
+      "name, external_id, language": "Campaign name, your unique id for it, language `en` `hi` `ta` `te` `kn` `ml` (default `en`)."
     },
     "errors": [
       [
         400,
         "VALIDATION_FAILED",
-        "Missing or malformed `mandate_id`, a `job_id` (not accepted here), or no usable phone number."
+        "Both or neither of `mandate_id` / `job_id`, or no usable phone number."
       ],
       [
         402,
@@ -460,7 +392,7 @@
       [
         403,
         "FORBIDDEN",
-        "TEST key with a number not on its list."
+        "TEST key with a number not on its list, or the mandate was made in the playground."
       ],
       [
         404,
@@ -501,28 +433,6 @@
       ]
     ]
   },
-  "startCampaign": {
-    "title": "Start a campaign",
-    "description": "Start a campaign you created with `start: manual`. It starts once.",
-    "danger": true,
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "No such campaign."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "TEST key number not allowed."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "Already started, or the job is closed."
-      ]
-    ]
-  },
   "addCampaignCandidates": {
     "title": "Add candidates",
     "description": "Add more people (up to 1,000 a call). A number already in the campaign is skipped, so resending is safe.",
@@ -536,12 +446,12 @@
       [
         403,
         "FORBIDDEN",
-        "TEST key number not allowed."
+        "Campaign was made in the playground, or TEST key number not allowed."
       ],
       [
         409,
         "CONFLICT",
-        "Campaign is completed / cancelled, or the job is closed."
+        "Campaign is completed / cancelled, or the job is archived."
       ],
       [
         422,
@@ -576,6 +486,11 @@
         "No such campaign or candidate."
       ],
       [
+        403,
+        "FORBIDDEN",
+        "Campaign was made in the playground."
+      ],
+      [
         409,
         "CONFLICT",
         "Campaign not started, paused, completed or cancelled; or the candidate has completed, declined or is not contacted yet."
@@ -597,6 +512,11 @@
         "No such campaign."
       ],
       [
+        403,
+        "FORBIDDEN",
+        "Campaign was made in the playground."
+      ],
+      [
         409,
         "CONFLICT",
         "Not started yet, or not in a state that can be paused."
@@ -614,9 +534,14 @@
         "No such campaign."
       ],
       [
+        403,
+        "FORBIDDEN",
+        "Campaign was made in the playground."
+      ],
+      [
         409,
         "CONFLICT",
-        "Not paused, or the job is closed."
+        "Not paused, or the job is archived."
       ]
     ]
   },
@@ -665,7 +590,7 @@
   },
   "listCampaignResults": {
     "title": "List campaign results",
-    "description": "One record per candidate: `status` (pending, completed, declined, failed), `is_final` and `output` with what Record collected. Poll it with `updated_since` (the time of your last poll) and read `is_final`: `false` means the result can still gain parts.",
+    "description": "One record per candidate: `status` (pending, completed, declined, failed) and `output` with what Record collected. Prefer the webhook; use this to catch up or check.",
     "errors": [
       [
         404,
@@ -681,7 +606,7 @@
   },
   "getResult": {
     "title": "Get a result",
-    "description": "One candidate's result record. Read `is_final` to know whether it can still change.",
+    "description": "The same record the webhook delivers for this candidate.",
     "errors": [
       [
         404,
@@ -698,22 +623,6 @@
         404,
         "NOT_FOUND",
         "No such `candidate_id` for this key."
-      ]
-    ]
-  },
-  "getWorkflowAnalytics": {
-    "title": "Get workflow analytics",
-    "description": "The workflow Overview numbers from the Record playground. Add `mandate_id` and/or `campaign_id` to narrow it to one job or campaign; each must belong to this workflow.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "No such workflow, or the `mandate_id` / `campaign_id` does not belong to it."
-      ],
-      [
-        400,
-        "VALIDATION_FAILED",
-        "Malformed `mandate_id` or `campaign_id`."
       ]
     ]
   },
@@ -744,24 +653,88 @@
       ]
     ]
   },
-  "getCredits": {
-    "title": "Get your credits",
-    "description": "The credits your organisation can spend on blue-collar campaigns, for the mode of your key (a test key reads the test wallet, a live key the live wallet), and what one candidate costs per verification method."
-  },
-  "listCreditUsage": {
-    "title": "List credit usage",
-    "description": "Where credits were used, newest first: one entry per verification method of each candidate added to a campaign, and refunds or corrections as their own entries. Filter by campaign, candidate or time.",
+  "patchMandateById": {
+    "title": "Change some fields of a job mandate",
+    "description": "Change some fields without resending the rest. Fields you leave out stay as they are; a list or object you send replaces that one in full.",
     "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such mandate."
+      ],
+      [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "Closed, still `preparing` (wait Retry-After), or over 10 changes this hour."
+      ],
       [
         400,
         "VALIDATION_FAILED",
-        "Malformed `campaign_id`, `candidate_id`, `from`, `to` or `cursor`, or `from` is after `to`."
+        "Nothing to change, an unknown field, or a field that breaks the create rules."
+      ]
+    ]
+  },
+  "patchMandate": {
+    "title": "Change some fields of a job mandate",
+    "description": "Change some fields without resending the rest.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such mandate."
+      ],
+      [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
       ]
     ]
   },
   "closeMandateById": {
     "title": "Close a job mandate",
-    "description": "Close the job when the role is filled or cancelled, as a recruiter does in the Record playground: it takes no new campaigns and its running campaigns are paused. Results stay readable. Closing a closed mandate changes nothing.",
+    "description": "No new campaigns start, running ones finish, and results stay readable. Nothing is erased.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such mandate."
+      ],
+      [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ],
+      [
+        409,
+        "CONFLICT",
+        "Still `preparing` (wait Retry-After)."
+      ]
+    ]
+  },
+  "reopenMandateById": {
+    "title": "Reopen a closed job mandate",
+    "description": "Opens a closed job again.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such mandate."
+      ],
+      [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ]
+    ]
+  },
+  "listMandateCandidatesById": {
+    "title": "List mandate candidates",
+    "description": "Every candidate of the job across all its campaigns, whatever their status. Each row carries its `campaign_id`.",
     "errors": [
       [
         404,
@@ -770,14 +743,147 @@
       ]
     ]
   },
-  "reopenMandateById": {
-    "title": "Reopen a job mandate",
-    "description": "Reopen a closed job: it takes campaigns again and its paused campaigns resume, including one you paused yourself. Reopening an open mandate changes nothing.",
+  "suggestSkills": {
+    "title": "Suggest skills for a job",
+    "description": "Send a job title or description and get skills to choose from.",
+    "errors": [
+      [
+        400,
+        "VALIDATION_FAILED",
+        "Neither a title nor a description."
+      ]
+    ]
+  },
+  "listGroups": {
+    "title": "List groups",
+    "description": "Your organisation's groups.",
+    "errors": []
+  },
+  "createGroup": {
+    "title": "Create a group",
+    "description": "Create a group to keep related jobs together.",
+    "errors": [
+      [
+        409,
+        "CONFLICT",
+        "A group with that name exists."
+      ]
+    ]
+  },
+  "setMandateGroup": {
+    "title": "Set a mandate's group",
+    "description": "Put a job in exactly one group, or take it out of all groups with `group_id: null`.",
     "errors": [
       [
         404,
         "NOT_FOUND",
         "No such mandate."
+      ],
+      [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ]
+    ]
+  },
+  "addMandateToGroup": {
+    "title": "Add a mandate to a group",
+    "description": "Add a job to a group. A job can be in several groups.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such mandate."
+      ],
+      [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ]
+    ]
+  },
+  "removeMandateFromGroup": {
+    "title": "Remove a mandate from a group",
+    "description": "Take a job out of one group.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such mandate."
+      ],
+      [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ]
+    ]
+  },
+  "getGroupAnalytics": {
+    "title": "Group analytics",
+    "description": "The same numbers the playground shows for a group, adding up all its jobs.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such group."
+      ]
+    ]
+  },
+  "getCredits": {
+    "title": "Your credits",
+    "description": "The credits your organisation can spend.",
+    "errors": []
+  },
+  "listCreditUsage": {
+    "title": "Credit usage",
+    "description": "Where your credits were used.",
+    "errors": []
+  },
+  "getGroup": {
+    "title": "Overview of a group",
+    "description": "The group and the numbers its Overview shows in the Record playground, adding up all its job mandates and their campaigns. `analytics` is the same object as the group analytics endpoint.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such group."
+      ],
+      [
+        400,
+        "VALIDATION_FAILED",
+        "This is a white-collar group: read it through the white-collar API."
+      ]
+    ]
+  },
+  "listGroupMandates": {
+    "title": "List the job mandates of a group",
+    "description": "The job mandates in the group, in the same shape as the mandate list, whoever made them.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such group."
+      ],
+      [
+        400,
+        "VALIDATION_FAILED",
+        "This is a white-collar group, or a bad filter."
+      ]
+    ]
+  },
+  "listGroupCandidates": {
+    "title": "List the candidates of a group",
+    "description": "Every candidate of every campaign run on the group's job mandates. Each row says which job mandate (`mandate_id`, `job_title`) and campaign it belongs to. Pass `mandate_id` to read one job of the group.",
+    "errors": [
+      [
+        404,
+        "NOT_FOUND",
+        "No such group, or the `mandate_id` is not in it."
+      ],
+      [
+        400,
+        "VALIDATION_FAILED",
+        "This is a white-collar group, or a bad filter."
       ]
     ]
   }

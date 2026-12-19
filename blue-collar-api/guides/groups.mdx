@@ -1,0 +1,666 @@
+---
+title: "Groups"
+description: "Keep related job mandates together and read their numbers as one."
+---
+
+A group collects related job mandates, for example all the jobs for one site or one client. Groups are the same ones the Record playground shows. A name is used once per organisation. A job can be in several groups: add it to a group, take it out of one group, or use the legacy `PUT /mandates/{mandate_id}/group` to put it in exactly one group (or `"group_id": null` to take it out of all). You can also send `group_id` when you [create a job mandate](/blue-collar-api/guides/job-mandates#create-a-job-mandate). Read what is inside a group the way the playground shows it: its [Overview](#overview-of-a-group), its [job mandates](#list-the-job-mandates-of-a-group) and its [candidates](#list-the-candidates-of-a-group), each with the job mandate they belong to.
+
+| Needs | You get | Scope |
+|---|---|---|
+| Nothing before it | `group_id` | `mandates:write` to change, `mandates:read` to read |
+
+## Endpoints
+
+### List groups
+
+`GET /groups`
+
+Your organisation's groups.
+
+**Scope:** `mandates:read` or `mandates:write`
+
+| Query | Description |
+|---|---|
+| `limit` | 1 to 100, default 50 |
+| `cursor` | The next_cursor of the previous page |
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("GET", "/api/v1/partner/groups");
+const { data } = await res.json();
+```
+
+```python Python
+res = call("GET", "/api/v1/partner/groups")
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "group_id": "GRP_261009101530123K7M2P9Q4",
+        "name": "Chennai warehouse",
+        "collar": "blue",
+        "mandate_count": 3,
+        "created_at": "2026-10-09T10:15:30.123Z"
+      }
+    ],
+    "count": 1,
+    "total": 1,
+    "next_cursor": null,
+    "has_more": false
+  }
+}
+```
+
+Can also return the [common errors](/blue-collar-api/reference/errors).
+
+---
+
+### Overview of a group
+
+`GET /groups/{group_id}`
+
+The group and the numbers its Overview shows in the Record playground, adding up all its job mandates and their campaigns. `analytics` is the same object as the group analytics endpoint.
+
+**Scope:** `analytics:read`
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("GET", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4");
+const { data } = await res.json();
+```
+
+```python Python
+res = call("GET", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4")
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "group": {
+      "group_id": "GRP_261009101530123K7M2P9Q4",
+      "name": "Chennai warehouse",
+      "collar": "blue",
+      "mandate_count": 1,
+      "created_at": "2026-10-09T10:15:30.123Z"
+    },
+    "analytics": {
+      "queue": {
+        "total_queued": 12
+      },
+      "overview": {
+        "sent": 236,
+        "sent_by": {
+          "whatsapp": 200,
+          "phone": 36,
+          "sms": 0
+        },
+        "responded": 171,
+        "completed": 109,
+        "graded": 78,
+        "not_interested": 31,
+        "good_fit": 52,
+        "not_responded_yet": 65,
+        "avg_time_to_complete_ms": 412000,
+        "verdicts": {
+          "good_fit": 52,
+          "maybe": 14,
+          "not_fit": 12,
+          "no_skill_check": 0,
+          "verified": 78
+        },
+        "by_channel": {
+          "whatsapp": {
+            "sent": 200,
+            "responded": 150,
+            "completed": 95
+          },
+          "phone": {
+            "sent": 36,
+            "responded": 21,
+            "completed": 14
+          },
+          "sms": {
+            "sent": 0,
+            "responded": 0,
+            "completed": 0
+          }
+        },
+        "completed_after_follow_up": 24
+      },
+      "assigned_candidates": 240,
+      "tracked_candidates": 240,
+      "funnel": {
+        "sent": 236,
+        "started": 132,
+        "not_started": 104,
+        "completed": 78,
+        "not_interested": 31
+      },
+      "verification_methods": {
+        "total_completed": 78,
+        "video": 60,
+        "audio": 18
+      },
+      "whatsapp": {
+        "sent": 236,
+        "delivered": 221,
+        "replied": 140,
+        "failed": 5,
+        "completed": 60
+      },
+      "follow_ups": {
+        "initial_message": 236,
+        "follow_up_one": 120,
+        "follow_up_two": 64,
+        "follow_up_three": 0,
+        "completed_after_follow_up": 31
+      },
+      "calls": {
+        "initiated": 90,
+        "completed": 18,
+        "not_answered": 52,
+        "not_interested": 9
+      },
+      "channel_conversions": {
+        "total_completed": 78,
+        "whatsapp": 52,
+        "sms": 8,
+        "phone_call": 18
+      },
+      "drop_offs": {
+        "sent_not_started": {
+          "count": 104,
+          "percentage": 44.1
+        },
+        "started_no_verification": {
+          "count": 54,
+          "percentage": 40.9
+        },
+        "completed_no_verdict": {
+          "count": 0,
+          "percentage": 0
+        }
+      },
+      "completion_by_language": [
+        {
+          "language": "tamil",
+          "reached": 150,
+          "completed": 51,
+          "completion_rate": 34
+        },
+        {
+          "language": "hindi",
+          "reached": 70,
+          "completed": 22,
+          "completion_rate": 31.4
+        }
+      ],
+      "other_interests": {
+        "completed_candidates": 78,
+        "open_to_other": 21,
+        "interests": [
+          {
+            "name": "Forklift Operator",
+            "count": 12,
+            "percentage": 57.1
+          }
+        ],
+        "experience": [
+          {
+            "label": "1 to 2 years",
+            "count": 9
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+| Error | When |
+|---|---|
+| 400 `VALIDATION_FAILED` | This is a white-collar group: read it through the white-collar API. |
+| 404 `NOT_FOUND` | No such group. |
+
+Can also return the [common errors](/blue-collar-api/reference/errors).
+
+---
+
+### List the job mandates of a group
+
+`GET /groups/{group_id}/mandates`
+
+The job mandates in the group, in the same shape as the mandate list, whoever made them.
+
+**Scope:** `mandates:read` or `mandates:write`
+
+| Query | Description |
+|---|---|
+| `status` |  |
+| `updated_since` | ISO 8601 date-time |
+| `limit` | 1 to 100, default 50 |
+| `cursor` | The next_cursor of the previous page |
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("GET", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/mandates?limit=50");
+const { data } = await res.json();
+```
+
+```python Python
+res = call("GET", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/mandates?limit=50")
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
+        "job_id": "job-10452",
+        "status": "ready",
+        "flow_version": 1,
+        "methods": [
+          "data_enrichment",
+          "skill_verification",
+          "interest_collection"
+        ],
+        "title": "Warehouse Associate (Forklift)",
+        "company_name": "Acme Logistics Pvt Ltd",
+        "location_type": "india",
+        "location": {
+          "city": "Chennai",
+          "state": "Tamil Nadu",
+          "pincode": "600001"
+        },
+        "countries": [],
+        "location_names": [
+          "Chennai, Tamil Nadu"
+        ],
+        "experience": {
+          "min_years": 1,
+          "max_years": 5
+        },
+        "openings": 12,
+        "salary": {
+          "min": 18000,
+          "max": 24000,
+          "currency": "INR",
+          "period": "month"
+        },
+        "description": "Pick, pack and load orders in a busy warehouse. Forklift licence preferred.",
+        "shift": "Day shift",
+        "employment_type": "Full-time",
+        "skills": [
+          {
+            "skill_id": "sk_36440",
+            "name": "Forklift Basic Operation",
+            "status": "active"
+          },
+          {
+            "skill_id": "sk_38973",
+            "name": "Pallet Jack Safety Check",
+            "status": "active"
+          },
+          {
+            "skill_id": "sk_38824",
+            "name": "Packing Station Setup",
+            "status": "active"
+          }
+        ],
+        "enrichment_questions": [
+          {
+            "key": "has_licence",
+            "type": "yes_no",
+            "text": "Do you hold a valid forklift licence?",
+            "knockout": "no",
+            "required": true
+          },
+          {
+            "key": "why_this_job",
+            "type": "voice",
+            "text": "Tell us in your own words why you want this job.",
+            "knockout": null,
+            "required": false
+          }
+        ],
+        "call_schedule": {
+          "start_time": "09:00",
+          "end_time": "19:00",
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat"
+          ],
+          "timezone": "Asia/Kolkata",
+          "max_retries": 3,
+          "retry_after_hours": 6
+        },
+        "channels": {
+          "whatsapp": true,
+          "voice_call": true,
+          "sms_backup": true
+        },
+        "languages": [
+          "en",
+          "ta"
+        ],
+        "verification_methods": [
+          {
+            "type": "scenario-questions",
+            "enabled": true
+          },
+          {
+            "type": "ai-phone-call",
+            "enabled": true
+          }
+        ],
+        "group_id": "GRP_261009101530123K7M2P9Q4",
+        "group_ids": [
+          "GRP_261009101530123K7M2P9Q4"
+        ],
+        "warnings": [],
+        "is_external": true,
+        "created_at": "2026-10-09T10:16:12.456Z",
+        "updated_at": "2026-10-09T10:16:12.456Z"
+      }
+    ],
+    "count": 1,
+    "total": 1,
+    "next_cursor": null,
+    "has_more": false
+  }
+}
+```
+
+| Error | When |
+|---|---|
+| 400 `VALIDATION_FAILED` | This is a white-collar group, or a bad filter. |
+| 404 `NOT_FOUND` | No such group. |
+
+Can also return the [common errors](/blue-collar-api/reference/errors).
+
+---
+
+### List the candidates of a group
+
+`GET /groups/{group_id}/candidates`
+
+Every candidate of every campaign run on the group's job mandates. Each row says which job mandate (`mandate_id`, `job_title`) and campaign it belongs to. Pass `mandate_id` to read one job of the group.
+
+**Scope:** `results:read` or `campaigns:write`
+
+| Query | Description |
+|---|---|
+| `mandate_id` | Only this job mandate of the group |
+| `reply` | What the candidate has said to the invite. no_answer_yet = no reply yet. (A result record's own `status` is a different field: pending, completed, declined or failed.) unreachable is no longer returned: a WhatsApp delivery error keeps the candidate as no_answer_yet |
+| `progress` |  |
+| `updated_since` | ISO 8601 date-time |
+| `limit` | 1 to 200, default 100 |
+| `cursor` | The next_cursor of the previous page |
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("GET", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/candidates?limit=100");
+const { data } = await res.json();
+```
+
+```python Python
+res = call("GET", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/candidates?limit=100")
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "campaign_id": "asmnt_9f2c41d7a8b3e65f",
+        "candidate_id": "a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01",
+        "external_id": "cand-88231",
+        "name": "Ravi Kumar",
+        "reply": "interested",
+        "progress": "completed",
+        "verdict": "Good Fit",
+        "total_score": 78,
+        "language": "ta",
+        "sent_at": "2026-10-05T09:30:00.000Z",
+        "completed_at": "2026-10-05T12:41:10.000Z",
+        "updated_at": "2026-10-05T12:41:10.000Z",
+        "report_url": "https://example.com/r/7Hk2p9",
+        "delivery": "sent",
+        "delivery_error": null,
+        "can_resend": false,
+        "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
+        "job_title": "Warehouse Associate (Forklift)"
+      }
+    ],
+    "count": 1,
+    "total": 240,
+    "next_cursor": "eyJpZCI6IjY2YTEifQ",
+    "has_more": true
+  }
+}
+```
+
+| Error | When |
+|---|---|
+| 400 `VALIDATION_FAILED` | This is a white-collar group, or a bad filter. |
+| 404 `NOT_FOUND` | No such group, or the `mandate_id` is not in it. |
+
+Can also return the [common errors](/blue-collar-api/reference/errors).
+
+---
+
+### Create a group
+
+`POST /groups`
+
+Create a group to keep related jobs together.
+
+**Scope:** `mandates:write` · **Idempotency-Key:** optional
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("POST", "/api/v1/partner/groups", {
+  "name": "Chennai warehouse"
+});
+const { data } = await res.json();
+```
+
+```python Python
+res = call("POST", "/api/v1/partner/groups", {
+    "name": "Chennai warehouse"
+})
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `201`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "group_id": "GRP_261009101530123K7M2P9Q4",
+    "name": "Chennai warehouse",
+    "collar": "blue",
+    "mandate_count": 0,
+    "created_at": "2026-10-09T10:15:30.123Z"
+  }
+}
+```
+
+| Error | When |
+|---|---|
+| 409 `CONFLICT` | A group with that name exists. |
+
+Can also return the [common errors](/blue-collar-api/reference/errors).
+
+---
+
+### Add a mandate to a group
+
+`POST /groups/{group_id}/mandates/{mandate_id}`
+
+Add a job to a group. A job can be in several groups.
+
+**Scope:** `mandates:write` · **Idempotency-Key:** optional
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("POST", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/mandates/JM_261009101612456H3N8W2L5C9V1Z4");
+const { data } = await res.json();
+```
+
+```python Python
+res = call("POST", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/mandates/JM_261009101612456H3N8W2L5C9V1Z4")
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
+    "group_id": "GRP_261009101530123K7M2P9Q4"
+  }
+}
+```
+
+| Error | When |
+|---|---|
+| 403 `FORBIDDEN` | Mandate was made in the playground. |
+| 404 `NOT_FOUND` | No such mandate. |
+
+Can also return the [common errors](/blue-collar-api/reference/errors).
+
+---
+
+### Remove a mandate from a group
+
+`DELETE /groups/{group_id}/mandates/{mandate_id}`
+
+Take a job out of one group.
+
+**Scope:** `mandates:write` · **Idempotency-Key:** optional
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("DELETE", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/mandates/JM_261009101612456H3N8W2L5C9V1Z4");
+const { data } = await res.json();
+```
+
+```python Python
+res = call("DELETE", "/api/v1/partner/groups/GRP_261009101530123K7M2P9Q4/mandates/JM_261009101612456H3N8W2L5C9V1Z4")
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
+    "group_id": "GRP_261009101530123K7M2P9Q4"
+  }
+}
+```
+
+| Error | When |
+|---|---|
+| 403 `FORBIDDEN` | Mandate was made in the playground. |
+| 404 `NOT_FOUND` | No such mandate. |
+
+Can also return the [common errors](/blue-collar-api/reference/errors).
+
+---
+
+### Set a mandate's group
+
+`PUT /mandates/{mandate_id}/group`
+
+Put a job in exactly one group, or take it out of all groups with `group_id: null`.
+
+**Scope:** `mandates:write` · **Idempotency-Key:** optional
+
+<CodeGroup>
+
+```javascript JavaScript
+const res = await call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/group", {
+  "group_id": "GRP_261009101530123K7M2P9Q4"
+});
+const { data } = await res.json();
+```
+
+```python Python
+res = call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/group", {
+    "group_id": "GRP_261009101530123K7M2P9Q4"
+})
+data = res.json()["data"]
+```
+
+</CodeGroup>
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "data": {
+    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
+    "group_id": "GRP_261009101530123K7M2P9Q4"
+  }
+}
+```
+
+| Error | When |
+|---|---|
+| 403 `FORBIDDEN` | Mandate was made in the playground. |
+| 404 `NOT_FOUND` | No such mandate. |
+
+Can also return the [common errors](/blue-collar-api/reference/errors).

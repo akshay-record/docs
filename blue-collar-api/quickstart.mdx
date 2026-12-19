@@ -1,6 +1,6 @@
 ---
 title: "Quickstart"
-description: "From an API key to your first candidate result in six calls."
+description: "From an API key to your first candidate result in a few calls."
 ---
 
 <Warning>
@@ -14,12 +14,12 @@ description: "From an API key to your first candidate result in six calls."
     <CodeGroup>
 
     ```javascript JavaScript
-    const res = await call("GET", "/api/v1/partner/workflows?limit=1");
+    const res = await call("GET", "/api/v1/partner/mandates?limit=1");
     console.log(res.status, await res.json());
     ```
 
     ```python Python
-    res = call("GET", "/api/v1/partner/workflows?limit=1")
+    res = call("GET", "/api/v1/partner/mandates?limit=1")
     print(res.status_code, res.json())
     ```
 
@@ -28,15 +28,14 @@ description: "From an API key to your first candidate result in six calls."
     A `200` with `"success": true` means you are ready.
   </Step>
 
-  <Step title="Create a workflow">
-    A workflow sets how and when candidates are contacted. Create it once and reuse it for every job.
+  <Step title="Create a job mandate">
+    The mandate is the job: its call schedule, exactly 3 skills and your screening questions. Find skill ids with [`GET /skills/search`](/blue-collar-api/guides/skills#search-skills).
 
     <CodeGroup>
 
     ```javascript JavaScript
-    const res = await call("POST", "/api/v1/partner/workflows", {
-      name: "Warehouse associates - Chennai",
-      schedule: {
+    const res = await call("POST", "/api/v1/partner/mandates", {
+      call_schedule: {
         start_time: "09:00",
         end_time: "19:00",
         days: ["mon", "tue", "wed", "thu", "fri", "sat"],
@@ -44,44 +43,9 @@ description: "From an API key to your first candidate result in six calls."
         max_retries: 3,
         retry_after_hours: 6,
       },
-    });
-    const { workflow_id } = (await res.json()).data;
-    ```
-
-    ```python Python
-    res = call("POST", "/api/v1/partner/workflows", {
-        "name": "Warehouse associates - Chennai",
-        "schedule": {
-            "start_time": "09:00",
-            "end_time": "19:00",
-            "days": ["mon", "tue", "wed", "thu", "fri", "sat"],
-            "timezone": "Asia/Kolkata",
-            "max_retries": 3,
-            "retry_after_hours": 6,
-        },
-    })
-    workflow_id = res.json()["data"]["workflow_id"]
-    ```
-
-    </CodeGroup>
-  </Step>
-
-  <Step title="Create a job mandate">
-    The mandate is the job: salary range, work location, experience range, employment type, shift, a description, exactly 3 skills and 1 to 5 screening questions (10 with enrichment only). Find skill ids with [`GET /skills/search`](/blue-collar-api/guides/skills#search-skills).
-
-    <CodeGroup>
-
-    ```javascript JavaScript
-    const res = await call("POST", "/api/v1/partner/mandates", {
-      workflow_id,
       title: "Warehouse Associate (Forklift)",
       company_name: "Acme Logistics Pvt Ltd",
       location: { city: "Chennai", state: "Tamil Nadu" },
-      experience: { min_years: 1, max_years: 4 },
-      salary: { min: 18000, max: 22000 },
-      employment_type: "Full-time",
-      shift: "Day shift",
-      description: "Operate forklifts in a 24x7 warehouse.",
       skills: [
         { skill_id: "sk_36440" },
         { skill_id: "sk_38973" },
@@ -96,19 +60,21 @@ description: "From an API key to your first candidate result in six calls."
 
     ```python Python
     res = call("POST", "/api/v1/partner/mandates", {
-        "workflow_id": workflow_id,
+        "call_schedule": {
+            "start_time": "09:00",
+            "end_time": "19:00",
+            "days": ["mon", "tue", "wed", "thu", "fri", "sat"],
+            "timezone": "Asia/Kolkata",
+            "max_retries": 3,
+            "retry_after_hours": 6,
+        },
         "title": "Warehouse Associate (Forklift)",
         "company_name": "Acme Logistics Pvt Ltd",
         "location": {"city": "Chennai", "state": "Tamil Nadu"},
-        "experience": {"min_years": 1, "max_years": 4},
-        "salary": {"min": 18000, "max": 22000},
-        "employment_type": "Full-time",
-        "shift": "Day shift",
-        "description": "Operate forklifts in a 24x7 warehouse.",
         "skills": [
-            {"skill_id": "sk_36440" },
-            {"skill_id": "sk_38973" },
-            {"skill_id": "sk_38824" },
+            {"skill_id": "sk_36440"},
+            {"skill_id": "sk_38973"},
+            {"skill_id": "sk_38824"},
         ],
         "enrichment_questions": [
             {"key": "has_licence", "type": "yes_no", "text": "Do you hold a valid forklift licence?", "knockout": "no"},
@@ -119,15 +85,11 @@ description: "From an API key to your first candidate result in six calls."
 
     </CodeGroup>
 
-    The answer is `202 Accepted` with `status: "preparing"` while Record writes the skill questions. `GET /api/v1/partner/mandates/{mandate_id}` shows `ready` when they are done. You do not have to wait: a campaign created now goes out by itself once the mandate is ready.
+    The answer is `202 Accepted` with `status: "preparing"` while Record writes the skill questions. `GET /api/v1/partner/mandates/{mandate_id}` shows `ready` when they are done. You do not have to wait: a campaign created now goes out by itself once the mandate is ready. Times in `call_schedule` use the 24-hour clock.
   </Step>
 
   <Step title="Create a campaign">
-    Send the candidates. A TEST key contacts the numbers you send, just like a live key, so use your own number.
-
-    <Warning>
-      The phone number in these samples is a placeholder and may belong to a real person. Replace it with your own number, or a candidate who has agreed to be contacted, before you run it. The sample uses `"start": "now"`, which sends the invite straight away.
-    </Warning>
+    Send the candidates. The campaign goes out as soon as you create it; there is nothing to start. With a TEST key, use only the phone numbers Record listed for your key.
 
     <CodeGroup>
 
@@ -135,18 +97,17 @@ description: "From an API key to your first candidate result in six calls."
     const res = await call("POST", "/api/v1/partner/campaigns", {
       mandate_id,
       name: "Warehouse Associate - October batch",
-      start: "now",
-      candidates: [{ external_id: "cand-88231", name: "Ravi Kumar", phone: "9876543210" }],
+      candidates: [{ external_id: "cand-88231", name: "Ravi Kumar", phone: "+91 98765 43210" }],
     });
     const { campaign, accepted, rejected } = (await res.json()).data;
+const campaign_id = campaign.campaign_id;
     ```
 
     ```python Python
     res = call("POST", "/api/v1/partner/campaigns", {
         "mandate_id": mandate_id,
         "name": "Warehouse Associate - October batch",
-        "start": "now",
-        "candidates": [{"external_id": "cand-88231", "name": "Ravi Kumar", "phone": "9876543210"}],
+        "candidates": [{"external_id": "cand-88231", "name": "Ravi Kumar", "phone": "+91 98765 43210"}],
     })
     data = res.json()["data"]
     campaign_id = data["campaign"]["campaign_id"]
@@ -157,22 +118,24 @@ description: "From an API key to your first candidate result in six calls."
     Numbers that cannot be used come back in `rejected` with a reason. The rest go ahead.
   </Step>
 
-  <Step title="Receive results">
-    Read the results of the campaign. A result has a `status` and, once the candidate has finished, an `output` with what Record collected. Poll for changes with `updated_since` (the time of your last poll) and read `is_final`: `false` means the result can still gain parts, so read it again later. See the [result record](/blue-collar-api/guides/results).
+  <Step title="Read the results">
+    Poll the results. Pass `updated_since` (the newest `updated_at` you have seen) to get only what changed. A row with `is_final: true` will not change again.
 
     <CodeGroup>
 
     ```javascript JavaScript
-    const res = await call("GET", `/api/v1/partner/campaigns/${campaign.campaign_id}/results?updated_since=2026-11-20T00:00:00Z`);
+    const res = await call("GET", `/api/v1/partner/campaigns/${campaign_id}/results`);
     const { items } = (await res.json()).data;
     ```
 
     ```python Python
-    res = call("GET", f"/api/v1/partner/campaigns/{campaign_id}/results?updated_since=2026-11-20T00:00:00Z")
+    res = call("GET", f"/api/v1/partner/campaigns/{campaign_id}/results")
     items = res.json()["data"]["items"]
     ```
 
     </CodeGroup>
+
+    To see every candidate, including those who have not answered yet, read [`GET /campaigns/{campaign_id}/candidates`](/blue-collar-api/guides/results#list-campaign-candidates), or [`GET /mandates/{mandate_id}/candidates`](/blue-collar-api/guides/results#list-mandate-candidates) for all campaigns of the job.
   </Step>
 </Steps>
 
