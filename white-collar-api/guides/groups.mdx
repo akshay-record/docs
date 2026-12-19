@@ -138,17 +138,13 @@ Error: `409 CONFLICT` if a group with that name exists.
 
 ## Put a job mandate in groups
 
-There are three ways. Use the first two to keep a job in several groups.
+A job mandate can be put in groups when you create it, and added to or removed from them later.
 
 - **When you create the job mandate.** Send `group_ids` (1 to 20 group ids) in [`POST /mandates`](/white-collar-api/guides/job-mandates#create-a-job-mandate).
 - **`POST /groups/{group_id}/mandates/{mandate_id}`** adds the group and keeps the others. Already in the group: nothing changes. The 21st group answers `409`.
 - **`DELETE /groups/{group_id}/mandates/{mandate_id}`** takes only that group out and keeps the others. Not in the group: nothing changes.
 
 Both calls need `wc_mandates:write`.
-
-### Legacy: one group only
-
-`PUT /mandates/{mandate_id}/group` puts the job mandate in exactly this group and drops any other it was in. Send `{ "group_id": null }` to take it out of all groups. `group_id` on `POST /mandates` works the same way and is deprecated: use `group_ids`.
 
 A group of the other collar answers `409`. The job mandate object carries `group_ids` (and the deprecated `group_id`).
 

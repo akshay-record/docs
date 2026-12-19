@@ -25,9 +25,10 @@ A campaign sends your candidates (name + mobile number) to a mandate. Record con
 
 | Status | Meaning |
 |---|---|
-| `waiting_for_questions` | Started. Goes out by itself once the mandate is `ready`. |
+| `waiting_for_questions` | Started. Goes out by itself once the mandate is `ready`. You also see this for a few seconds right after you create a campaign, even when the mandate is already `ready`, while Record prepares the send. |
 | `blocked` | Started but stuck. `blocked.reason` and `blocked.message` say why. |
 | `sending` | Candidates are being contacted. |
+| `sent` | Every candidate has been contacted or has failed for good. Results keep coming in. |
 | `paused` | Paused by you. Nobody new is contacted. |
 | `completed` | Finished. |
 | `cancelled` | Stopped for good. |
@@ -260,7 +261,7 @@ List your organisation’s campaigns; filter by `mandate_id` to see one job’s.
 |---|---|---|
 | `mandate_id` | `string` | Record's mandate id (JM_...): the mandate_id returned when you create the mandate. |
 | `job_id` | `string` | Your own id (1 to 128 of A-Z a-z 0-9 . _ : -). |
-| `status` | `string` | One of `draft`, `waiting_for_questions`, `blocked`, `sending`, `paused`, `completed`, `cancelled`. |
+| `status` | `string` | One of `draft`, `waiting_for_questions`, `blocked`, `sending`, `sent`, `paused`, `completed`, `cancelled`. |
 | `limit` | `integer` | 1 to 100, default 50. |
 | `cursor` | `string` | The next_cursor of the previous page. |
 
@@ -316,101 +317,6 @@ pcall GET "/api/v1/partner/campaigns?mandate_id=JM_261009101612456H3N8W2L5C9V1Z4
 | 400 `VALIDATION_FAILED` | Bad `mandate_id` format, `cursor` or `limit`. |
 
 Can also return the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/campaigns/list-campaigns)
-
----
-
-### Add candidates
-
-`POST /campaigns/{campaign_id}/candidates`
-
-Add more people (up to 1,000 a call). A number already in the campaign is skipped, so resending is safe.
-
-**Scope:** `campaigns:write` · **Idempotency-Key:** required
-
-<Warning>This contacts real people.</Warning>
-
-| Field | Type | Description |
-|---|---|---|
-| `candidates` | `array<object>` | **Required.** 1 to 1,000 of `{ name, phone, external_id?, metadata? }`, as in Create a campaign. A number already in the campaign is skipped. |
-
-<CodeGroup>
-
-```javascript JavaScript
-const res = await call("POST", "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates", {
-  "candidates": [
-    {
-      "external_id": "cand-88240",
-      "name": "Anitha Selvam",
-      "phone": "97000 22211"
-    }
-  ]
-});
-const { data } = await res.json();
-```
-
-```python Python
-res = call("POST", "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates", {
-    "candidates": [
-        {
-            "external_id": "cand-88240",
-            "name": "Anitha Selvam",
-            "phone": "97000 22211"
-        }
-    ]
-})
-data = res.json()["data"]
-```
-
-```bash cURL
-pcall POST "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates" '{
-  "candidates": [
-    {
-      "external_id": "cand-88240",
-      "name": "Anitha Selvam",
-      "phone": "97000 22211"
-    }
-  ]
-}'
-```
-
-```json 200 Response
-{
-  "success": true,
-  "data": {
-    "campaign": {
-      "campaign_id": "asmnt_9f2c41d7a8b3e65f",
-      "external_id": "ats-campaign-5521",
-      "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-      "job_id": "job-10452",
-      "name": "Warehouse Associate - October batch",
-      "status": "waiting_for_questions",
-      "blocked": null,
-      "language": "english",
-      "candidates": { "total": 4, "sent": 0, "queued": 4, "failed": 0 },
-      "created_at": "2026-10-05T09:12:44.000Z",
-      "started_at": "2026-10-05T09:12:45.000Z",
-      "sent_at": null,
-      "paused_at": null
-    },
-    "accepted": 1,
-    "rejected": []
-  }
-}
-```
-
-</CodeGroup>
-
-| Error | When |
-|---|---|
-| 404 `NOT_FOUND` | No such campaign. |
-| 403 `FORBIDDEN` | Campaign was made in the playground, or TEST key number not allowed. |
-| 409 `CONFLICT` | Campaign is completed / cancelled, or the job is closed. |
-| 422 `LIMIT_EXCEEDED` | More than 20,000 candidates in the campaign. |
-| 402 `INSUFFICIENT_CREDITS` | Not enough credits. |
-| 400 `VALIDATION_FAILED` | No usable phone number in the batch. |
-| 429 `DAILY_CAP` | 2,000 different candidates already added today. |
-
-Can also return idempotency errors (`IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_REUSED`) and the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/campaigns/add-candidates)
 
 ---
 

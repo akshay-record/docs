@@ -371,7 +371,7 @@
   },
   "createCampaign": {
     "title": "Create a campaign",
-    "description": "Send your candidates (name + phone) for a mandate. The campaign goes out as soon as you create it. Returns `campaign_id`.",
+    "description": "Send your candidates (name + phone) for a mandate. The campaign goes out as soon as you create it. Returns `campaign_id`. For a few seconds after creation the status can read `waiting_for_questions`, even when the mandate is already `ready`, while Record prepares the send. Read the campaign again to see it move to `sending`.",
     "danger": true,
     "fields": {
       "mandate_id": "From the job mandate (or send your own `job_id` instead, never both).",
@@ -430,48 +430,6 @@
         400,
         "VALIDATION_FAILED",
         "Bad `mandate_id` format, `cursor` or `limit`."
-      ]
-    ]
-  },
-  "addCampaignCandidates": {
-    "title": "Add candidates",
-    "description": "Add more people (up to 1,000 a call). A number already in the campaign is skipped, so resending is safe.",
-    "danger": true,
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "No such campaign."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "Campaign was made in the playground, or TEST key number not allowed."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "Campaign is completed / cancelled, or the job is archived."
-      ],
-      [
-        422,
-        "LIMIT_EXCEEDED",
-        "More than 20,000 candidates in the campaign."
-      ],
-      [
-        402,
-        "INSUFFICIENT_CREDITS",
-        "Not enough credits."
-      ],
-      [
-        400,
-        "VALIDATION_FAILED",
-        "No usable phone number in the batch."
-      ],
-      [
-        429,
-        "DAILY_CAP",
-        "2,000 different candidates already added today."
       ]
     ]
   },
@@ -590,7 +548,7 @@
   },
   "listCampaignResults": {
     "title": "List campaign results",
-    "description": "One record per candidate: `status` (pending, completed, declined, failed) and `output` with what Record collected. Prefer the webhook; use this to catch up or check.",
+    "description": "One record per candidate: `status` (pending, completed, declined, failed) and `output` with what Record collected.",
     "errors": [
       [
         404,
@@ -606,7 +564,7 @@
   },
   "getResult": {
     "title": "Get a result",
-    "description": "The same record the webhook delivers for this candidate.",
+    "description": "The result of one candidate: `status` and what Record collected.",
     "errors": [
       [
         404,
@@ -655,7 +613,7 @@
   },
   "patchMandateById": {
     "title": "Change some fields of a job mandate",
-    "description": "Change some fields without resending the rest. Fields you leave out stay as they are; a list or object you send replaces that one in full.",
+    "description": "Send only the fields you want to change; every field you leave out stays as it is. A list or object you do send (`skills`, `enrichment_questions`, `call_schedule`, `location`, `salary` and so on) replaces the old one in full, so send all of it. For example, to change only the end time, send the whole `call_schedule`.",
     "errors": [
       [
         404,
@@ -681,7 +639,7 @@
   },
   "patchMandate": {
     "title": "Change some fields of a job mandate",
-    "description": "Change some fields without resending the rest.",
+    "description": "Send only the fields you want to change; every field you leave out stays as it is. A list or object you do send (`skills`, `enrichment_questions`, `call_schedule`, `location`, `salary` and so on) replaces the old one in full, so send all of it. For example, to change only the end time, send the whole `call_schedule`.",
     "errors": [
       [
         404,
@@ -770,22 +728,6 @@
       ]
     ]
   },
-  "setMandateGroup": {
-    "title": "Set a mandate's group",
-    "description": "Put a job in exactly one group, or take it out of all groups with `group_id: null`.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "No such mandate."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "Mandate was made in the playground."
-      ]
-    ]
-  },
   "addMandateToGroup": {
     "title": "Add a mandate to a group",
     "description": "Add a job to a group. A job can be in several groups.",
@@ -819,7 +761,7 @@
     ]
   },
   "getGroupAnalytics": {
-    "title": "Group analytics",
+    "title": "Get group analytics",
     "description": "The same numbers the playground shows for a group, adding up all its jobs.",
     "errors": [
       [

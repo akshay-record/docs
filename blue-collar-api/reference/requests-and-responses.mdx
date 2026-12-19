@@ -62,7 +62,7 @@ Send `limit` for the page size and, for the next page, `cursor` set to the previ
 
 Send an `Idempotency-Key` header (a new UUID) on writes. A retry with the same key returns the first answer instead of doing the work twice, so a timeout never creates a duplicate.
 
-- **Optional** on every write, but send one on `POST /mandates`, `POST /campaigns` and `POST /campaigns/{campaign_id}/candidates`: a retry then never creates twice.
+- **Optional** on every write, but send one on `POST /mandates` and `POST /campaigns`: a retry then never creates twice.
 - Keys are kept for 24 hours per API key. A replayed answer has the header `Idempotent-Replayed: true`.
 - Only successful answers are kept. After an error, a retry with the same key runs again.
 

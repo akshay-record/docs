@@ -602,7 +602,7 @@ Can also return the [common errors](/blue-collar-api/reference/errors).
 
 `PATCH /mandates/{mandate_id}`
 
-Change some fields without resending the rest. Fields you leave out stay as they are; a list or object you send replaces that one in full.
+Change some fields without resending the rest. Fields you leave out stay as they are; a list or object you send replaces that one in full. So to change only the end time, send the whole `call_schedule`.
 
 **Scope:** `mandates:write` · **Idempotency-Key:** optional
 
