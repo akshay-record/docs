@@ -7,11 +7,11 @@ Each candidate you add to an enrichment campaign costs credits. These two calls 
 
 ## Which wallet you see
 
-The key's mode picks the wallet. A `VFN_TEST_` key sees the test wallet and a `VFN_LIVE_` key the live one. Both are priced the same.
+The key's mode picks the wallet. A `VFN_TEST_` key sees the test wallet and a `VFN_LIVE_` key the live one.
 
 ## Check what you have
 
-[`GET /enrichment-credits`](/api-reference/enrichment-credits/your-available-credits) returns the wallet, the price of one candidate and how many more candidates the balance covers.
+[`GET /enrichment-credits`](/api-reference/enrichment-credits/your-available-credits) returns the wallet and how many more candidates the balance covers.
 
 ```json
 {
@@ -22,7 +22,6 @@ The key's mode picks the wallet. A `VFN_TEST_` key sees the test wallet and a `V
     "billing_configured": true,
     "wallet_configured": true,
     "wallet": { "granted": 1000, "consumed": 500, "balance": 500 },
-    "unit_price": 8,
     "candidates_affordable": 62
   }
 }
@@ -31,7 +30,7 @@ The key's mode picks the wallet. A `VFN_TEST_` key sees the test wallet and a `V
 Read it before you start a campaign. A campaign that costs more than the balance is refused with `402 INSUFFICIENT_CREDITS` and nothing is created: the whole batch is checked first.
 
 <Note>
-  Missing data is a normal answer, not an error. With no billing account you get `200` with `billing_configured: false`. A test wallet that was never set up gives `wallet_configured: false` and `wallet: null`: nothing can be spent from it, and it is not unlimited. A service with no price gives `unit_price: null`, never zero.
+  Missing data is a normal answer, not an error. With no billing account you get `200` with `billing_configured: false`. A test wallet that was never set up gives `wallet_configured: false` and `wallet: null`: nothing can be spent from it, and it is not unlimited.
 </Note>
 
 ## See where credits went
@@ -57,7 +56,6 @@ Read it before you start a campaign. A campaign that costs more than the balance
         "description": "Enrichment assigned",
         "credits": -8,
         "quantity": 1,
-        "unit_price": 8,
         "balance_after": 492,
         "enrichment_id": "WF_EN_…",
         "campaign_id": "EC_…",

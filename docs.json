@@ -330,7 +330,7 @@
               "POST /campaigns",
               "GET /campaigns/{campaign_id}",
               "GET /campaigns",
-              "POST /campaigns/{campaign_id}/candidates",
+              "GET /mandates/{mandate_id}/campaigns",
               "POST /campaigns/{campaign_id}/candidates/{candidate_id}/resend",
               "POST /campaigns/{campaign_id}/pause",
               "POST /campaigns/{campaign_id}/resume"
@@ -345,7 +345,6 @@
               "GET /groups/{group_id}/mandates",
               "GET /groups/{group_id}/candidates",
               "POST /groups",
-              "PUT /mandates/{mandate_id}/group",
               "POST /groups/{group_id}/mandates/{mandate_id}",
               "DELETE /groups/{group_id}/mandates/{mandate_id}"
             ]
@@ -356,7 +355,6 @@
             "pages": [
               "GET /campaigns/{campaign_id}/results",
               "GET /results/{candidate_id}",
-              "GET /mandates/{mandate_id}/campaigns",
               "GET /campaigns/{campaign_id}/candidates",
               "GET /mandates/{mandate_id}/candidates",
               "GET /candidates/{candidate_id}/result",
@@ -590,7 +588,6 @@
               "GET /groups/{group_id}/mandates",
               "GET /groups/{group_id}/candidates",
               "POST /groups",
-              "PUT /mandates/{mandate_id}/group",
               "POST /groups/{group_id}/mandates/{mandate_id}",
               "DELETE /groups/{group_id}/mandates/{mandate_id}"
             ]
@@ -687,7 +684,7 @@
   },
   "api": {
     "playground": {
-      "display": "none",
+      "display": "interactive",
       "proxy": false
     },
     "mdx": {

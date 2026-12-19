@@ -151,41 +151,77 @@
                   "questions": {
                     "type": "array",
                     "items": {
-                      "type": "object",
-                      "properties": {
-                        "question_text": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 300,
-                          "description": "What Record asks the candidate, up to 300 characters"
-                        },
-                        "type": {
-                          "type": "string",
-                          "enum": [
-                            "yes_no",
-                            "voice"
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "question_text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 300,
+                              "description": "What Record asks the candidate, up to 300 characters"
+                            },
+                            "required": {
+                              "type": "boolean",
+                              "default": true,
+                              "description": "A candidate completes only after answering every required question"
+                            },
+                            "type": {
+                              "const": "yes_no",
+                              "type": "string",
+                              "description": "Answered with a tap"
+                            },
+                            "preferred_answer": {
+                              "type": "string",
+                              "enum": [
+                                "yes",
+                                "no"
+                              ],
+                              "description": "The answer that counts as qualified"
+                            }
+                          },
+                          "required": [
+                            "question_text",
+                            "type",
+                            "preferred_answer"
                           ],
-                          "description": "yes_no is answered with a tap, voice is spoken or recorded"
+                          "additionalProperties": false
                         },
-                        "preferred_answer": {
-                          "type": "string",
-                          "enum": [
-                            "yes",
-                            "no"
+                        {
+                          "type": "object",
+                          "properties": {
+                            "question_text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 300,
+                              "description": "What Record asks the candidate, up to 300 characters"
+                            },
+                            "required": {
+                              "type": "boolean",
+                              "default": true,
+                              "description": "A candidate completes only after answering every required question"
+                            },
+                            "type": {
+                              "const": "voice",
+                              "type": "string",
+                              "description": "Spoken or recorded"
+                            },
+                            "preferred_answer": {
+                              "type": "string",
+                              "enum": [
+                                "yes",
+                                "no"
+                              ],
+                              "description": "Not used for a voice question: leave it out"
+                            }
+                          },
+                          "required": [
+                            "question_text",
+                            "type"
                           ],
-                          "description": "Required for yes_no: the answer that counts as qualified"
-                        },
-                        "required": {
-                          "type": "boolean",
-                          "default": true,
-                          "description": "A candidate completes only after answering every required question"
+                          "additionalProperties": false
                         }
-                      },
-                      "required": [
-                        "question_text",
-                        "type"
-                      ],
-                      "additionalProperties": false
+                      ]
                     },
                     "minItems": 1,
                     "maxItems": 15,
@@ -3673,7 +3709,7 @@
           "Enrichment credits"
         ],
         "summary": "Your available credits",
-        "description": "The credits your organisation can spend on enrichments, in the wallet of the key you signed with: a `VFN_TEST_` key sees the test wallet and a `VFN_LIVE_` key the live one. `unit_price` is what one candidate costs and `candidates_affordable` is how many more the balance covers. A campaign that costs more than the balance is refused with `402 INSUFFICIENT_CREDITS` and nothing is created. This call changes nothing. With no billing account or no test wallet you still get `200`, with `billing_configured` or `wallet_configured` false and `wallet` null.\n\n**Scope:** `enrichment:credits`",
+        "description": "The credits your organisation can spend on enrichments, in the wallet of the key you signed with: a `VFN_TEST_` key sees the test wallet and a `VFN_LIVE_` key the live one. `candidates_affordable` is how many more candidates the balance covers. A campaign that costs more than the balance is refused with `402 INSUFFICIENT_CREDITS` and nothing is created. This call changes nothing. With no billing account or no test wallet you still get `200`, with `billing_configured` or `wallet_configured` false and `wallet` null.\n\n**Scope:** `enrichment:credits`",
         "parameters": [],
         "responses": {
           "200": {
@@ -3738,17 +3774,6 @@
                           ],
                           "description": "null when billing or this wallet is not set up"
                         },
-                        "unit_price": {
-                          "anyOf": [
-                            {
-                              "type": "number"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "Credits one candidate costs when added to an enrichment campaign. null when no price is set"
-                        },
                         "candidates_affordable": {
                           "anyOf": [
                             {
@@ -3758,7 +3783,7 @@
                               "type": "null"
                             }
                           ],
-                          "description": "How many more candidates the balance covers at the current price. null when the wallet or price is unknown"
+                          "description": "How many more candidates the balance covers. null when it cannot be worked out"
                         }
                       }
                     }
@@ -3776,7 +3801,6 @@
                       "consumed": 500,
                       "balance": 500
                     },
-                    "unit_price": 8,
                     "candidates_affordable": 62
                   }
                 }
@@ -3951,17 +3975,6 @@
                                 ],
                                 "description": "Candidates this row covers"
                               },
-                              "unit_price": {
-                                "anyOf": [
-                                  {
-                                    "type": "number"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "description": "Price per candidate at that time"
-                              },
                               "balance_after": {
                                 "type": "number",
                                 "description": "The wallet's balance right after this row"
@@ -4071,7 +4084,6 @@
                         "description": "Enrichment assigned",
                         "credits": -8,
                         "quantity": 1,
-                        "unit_price": 8,
                         "balance_after": 492,
                         "enrichment_id": "WF_EN_261121094822026AEDRUB86TQVSML",
                         "campaign_id": "EC_261121095438377TFUX07WN2XT42V",

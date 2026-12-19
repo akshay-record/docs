@@ -67,6 +67,10 @@ The invitations go out as soon as the campaign is created. All of the campaign's
       "is_external": true
     },
     "accepted": 2,
+    "accepted_candidates": [
+      { "candidate_id": "3f6c1a2e-8b4d-4c7a-9e15-2d8f0b6a4c31", "external_id": "cand-1", "name": "Asha Rao", "email": "asha.rao@example.com" },
+      { "candidate_id": "b91d7e40-5a2c-4f86-8c3b-7a0e1d9f2c58", "external_id": "cand-2", "name": "Vikram Singh", "email": "vikram.singh@example.com" }
+    ],
     "rejected": [
       { "index": 2, "external_id": "cand-3", "email": "asha.rao@example.com", "reason": "duplicate_in_request" },
       { "index": 3, "external_id": null, "email": "not-an-email", "reason": "invalid_email" }
@@ -76,6 +80,8 @@ The invitations go out as soon as the campaign is created. All of the campaign's
 ```
 
 </CodeGroup>
+
+`accepted_candidates` lists everyone who went in, with their `candidate_id`. Store it: you use it to [resend an invitation or read a result](/white-collar-api/guides/results). The campaign list returns only counts.
 
 ### Candidates that are left out
 
@@ -106,6 +112,7 @@ People cannot be added to a campaign after it is created, as in the playground. 
 
 ## Resend and reassign
 
+- To retry candidates whose email `failed`, fix the cause, then **pause and resume** the campaign. Resume sends to everyone not yet reached. Resend answers `409` for them.
 - `POST /campaigns/{campaign_id}/candidates/{candidate_id}/resend` — emails the **same** link again. Only for a candidate who was invited and has not finished, while the campaign is running. One resend per candidate per minute (`429`).
 - `POST /campaigns/{campaign_id}/candidates/{candidate_id}/reassign` — lets the candidate take the assessment **again**: the current attempt is archived (it stays on record) and a fresh invitation goes out. Only once the candidate has started or finished (`409` before that). The next result carries `attempt: 2`. Until the candidate opens the new attempt its `status` reads `sent` (invited again); once they start it is `in_progress`, and after they submit it is `completed` with the new score. The earlier attempt stays on record. Analytics keep counting the earlier finished attempt until the new one ends (`stats.retaking` says how many are in a retake), then the new result replaces it. Retakes cost no credits.
 
