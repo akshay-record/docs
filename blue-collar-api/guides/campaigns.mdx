@@ -29,7 +29,7 @@ A campaign sends your candidates (name + mobile number) to a mandate. Record con
 
 | Status | Meaning |
 |---|---|
-| `waiting_for_questions` | Started. Goes out by itself once the mandate is `ready`. |
+| `waiting_for_questions` | Started. Goes out by itself once the mandate is `ready`. You also see this for a few seconds right after you create a campaign, even when the mandate is already `ready`, while Record prepares the send. |
 | `blocked` | Started but stuck. `blocked.reason` and `blocked.message` say why. |
 | `sending` | Started and sent, and at least one candidate has not been contacted yet (still queued or held back). |
 | `sent` | Every candidate has been contacted (WhatsApp or SMS) or has failed for good. Nobody is waiting. Adding more candidates puts it back to `sending`. |

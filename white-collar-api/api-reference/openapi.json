@@ -1690,155 +1690,6 @@
         }
       }
     },
-    "/mandates/{mandate_id}/group": {
-      "put": {
-        "operationId": "setWcMandateGroup",
-        "tags": [
-          "Groups"
-        ],
-        "summary": "Set a mandate's group (legacy)",
-        "description": "Put a job mandate in exactly one group, dropping any other it was in, or take it out of all groups with `group_id: null`. To keep its other groups, use the add and remove calls.\n\n**Scope:** `wc_mandates:write` · **Idempotency-Key:** optional",
-        "parameters": [
-          {
-            "name": "mandate_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^(W_JM_[A-Z0-9]{10,40}|wcm_[0-9a-f]{16})$"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 255
-            },
-            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "group_id": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "group_id"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "group_id": "GRP_261009101530123K7M2P9Q4"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The mandate's only group",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "mandate_id": {
-                          "type": "string"
-                        },
-                        "group_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`NOT_FOUND`: No such mandate or group.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`CONFLICT`: The group is not a white-collar one.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall PUT \"/api/v1/partner/white-collar/mandates/{mandate_id}/group\" '{\n  \"group_id\": \"GRP_261009101530123K7M2P9Q4\"\n}'"
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"PUT\", \"/api/v1/partner/white-collar/mandates/{mandate_id}/group\", {\n  \"group_id\": \"GRP_261009101530123K7M2P9Q4\"\n});\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"PUT\", \"/api/v1/partner/white-collar/mandates/{mandate_id}/group\", {\n    \"group_id\": \"GRP_261009101530123K7M2P9Q4\"\n})\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      }
-    },
     "/groups/{group_id}/mandates/{mandate_id}": {
       "post": {
         "operationId": "addWcMandateToGroup",
@@ -2096,31 +1947,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "verification_methods": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "enum": [
-                            "knowledge-assessment",
-                            "programming-challenge"
-                          ]
-                        },
-                        "enabled": {
-                          "type": "boolean"
-                        }
-                      },
-                      "required": [
-                        "type"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "minItems": 1,
-                    "maxItems": 2,
-                    "description": "Which question types the assessment may hold. Default: both"
-                  },
                   "group_id": {
                     "type": "string",
                     "minLength": 1,
@@ -2171,7 +1997,8 @@
                       "properties": {
                         "skill_id": {
                           "type": "string",
-                          "pattern": "^sk_\\d{1,9}$"
+                          "pattern": "^sk_\\d{1,9}$",
+                          "description": "Get it from the skills API: GET /skills/search, POST /skills/suggest or POST /skills/match"
                         }
                       },
                       "required": [
@@ -2460,20 +2287,6 @@
                                   "type": "null"
                                 }
                               ]
-                            }
-                          }
-                        },
-                        "verification_methods": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string"
-                              },
-                              "enabled": {
-                                "type": "boolean"
-                              }
                             }
                           }
                         },
@@ -2774,20 +2587,6 @@
                                   }
                                 }
                               },
-                              "verification_methods": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "type": {
-                                      "type": "string"
-                                    },
-                                    "enabled": {
-                                      "type": "boolean"
-                                    }
-                                  }
-                                }
-                              },
                               "group_id": {
                                 "anyOf": [
                                   {
@@ -3059,20 +2858,6 @@
                             }
                           }
                         },
-                        "verification_methods": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string"
-                              },
-                              "enabled": {
-                                "type": "boolean"
-                              }
-                            }
-                          }
-                        },
                         "group_id": {
                           "anyOf": [
                             {
@@ -3224,7 +3009,8 @@
                       "properties": {
                         "skill_id": {
                           "type": "string",
-                          "pattern": "^sk_\\d{1,9}$"
+                          "pattern": "^sk_\\d{1,9}$",
+                          "description": "Get it from the skills API: GET /skills/search, POST /skills/suggest or POST /skills/match"
                         }
                       },
                       "required": [
@@ -3310,30 +3096,6 @@
                       }
                     },
                     "additionalProperties": false
-                  },
-                  "verification_methods": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "enum": [
-                            "knowledge-assessment",
-                            "programming-challenge"
-                          ]
-                        },
-                        "enabled": {
-                          "type": "boolean"
-                        }
-                      },
-                      "required": [
-                        "type"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "minItems": 1,
-                    "maxItems": 2
                   },
                   "group_id": {
                     "type": "string",
@@ -3495,20 +3257,6 @@
                                   "type": "null"
                                 }
                               ]
-                            }
-                          }
-                        },
-                        "verification_methods": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string"
-                              },
-                              "enabled": {
-                                "type": "boolean"
-                              }
                             }
                           }
                         },
@@ -3780,20 +3528,6 @@
                             }
                           }
                         },
-                        "verification_methods": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string"
-                              },
-                              "enabled": {
-                                "type": "boolean"
-                              }
-                            }
-                          }
-                        },
                         "group_id": {
                           "anyOf": [
                             {
@@ -4049,20 +3783,6 @@
                                   "type": "null"
                                 }
                               ]
-                            }
-                          }
-                        },
-                        "verification_methods": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string"
-                              },
-                              "enabled": {
-                                "type": "boolean"
-                              }
                             }
                           }
                         },
@@ -5400,20 +5120,6 @@
                                   }
                                 }
                               },
-                              "verification_methods": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "type": {
-                                      "type": "string"
-                                    },
-                                    "enabled": {
-                                      "type": "boolean"
-                                    }
-                                  }
-                                }
-                              },
                               "group_id": {
                                 "anyOf": [
                                   {
@@ -5963,7 +5669,7 @@
         },
         "responses": {
           "201": {
-            "description": "The campaign, how many candidates were accepted, and any that were left out",
+            "description": "The campaign, the candidates that were accepted with their ids, and any that were left out",
             "content": {
               "application/json": {
                 "schema": {
@@ -6040,7 +5746,7 @@
                                 },
                                 "failed": {
                                   "type": "integer",
-                                  "description": "The invitation could not be delivered; send that candidate a new one with the resend endpoint"
+                                  "description": "The invitation could not be delivered. Resend does not work for these: fix the cause, then pause and resume the campaign"
                                 }
                               }
                             },
@@ -6099,7 +5805,36 @@
                           }
                         },
                         "accepted": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "How many candidates went into the campaign"
+                        },
+                        "accepted_candidates": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "candidate_id": {
+                                "type": "string"
+                              },
+                              "external_id": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "email": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "description": "The candidates that went in. Use candidate_id to resend an invitation or read a result"
                         },
                         "rejected": {
                           "type": "array",
@@ -6361,7 +6096,7 @@
                                   },
                                   "failed": {
                                     "type": "integer",
-                                    "description": "The invitation could not be delivered; send that candidate a new one with the resend endpoint"
+                                    "description": "The invitation could not be delivered. Resend does not work for these: fix the cause, then pause and resume the campaign"
                                   }
                                 }
                               },
@@ -6593,7 +6328,7 @@
                             },
                             "failed": {
                               "type": "integer",
-                              "description": "The invitation could not be delivered; send that candidate a new one with the resend endpoint"
+                              "description": "The invitation could not be delivered. Resend does not work for these: fix the cause, then pause and resume the campaign"
                             }
                           }
                         },
@@ -6812,7 +6547,7 @@
                             },
                             "failed": {
                               "type": "integer",
-                              "description": "The invitation could not be delivered; send that candidate a new one with the resend endpoint"
+                              "description": "The invitation could not be delivered. Resend does not work for these: fix the cause, then pause and resume the campaign"
                             }
                           }
                         },
@@ -7319,7 +7054,7 @@
                             },
                             "failed": {
                               "type": "integer",
-                              "description": "The invitation could not be delivered; send that candidate a new one with the resend endpoint"
+                              "description": "The invitation could not be delivered. Resend does not work for these: fix the cause, then pause and resume the campaign"
                             }
                           }
                         },
@@ -9371,7 +9106,7 @@
           "Credits"
         ],
         "summary": "Your available credits",
-        "description": "The credits your organisation can spend on white-collar assessments, for the mode of your key: a test key reads the test credits, a live key the live credits. The two are separate balances at the same prices. `wallet` is null, with `wallet_configured` false, when there is no balance for this mode (for example test credits that were never set up). `prices` is what one candidate costs per kind of question. Credits are used when an invitation is sent and are added only by Record. Needs `wc_credits:read`.\n\n**Scope:** `wc_credits:read`",
+        "description": "The credits your organisation can spend on white-collar assessments, for the mode of your key: a test key reads the test credits, a live key the live credits. The two are separate balances. `wallet` is null, with `wallet_configured` false, when there is no balance for this mode (for example test credits that were never set up). Credits are used when an invitation is sent and are added only by Record. Needs `wc_credits:read`.\n\n**Scope:** `wc_credits:read`",
         "parameters": [],
         "responses": {
           "200": {
@@ -9453,38 +9188,6 @@
                             }
                           ],
                           "description": "null when wallet_configured is false"
-                        },
-                        "prices": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "service": {
-                                "type": "string",
-                                "enum": [
-                                  "mcq",
-                                  "endorsement",
-                                  "knowledge",
-                                  "programming"
-                                ]
-                              },
-                              "label": {
-                                "type": "string"
-                              },
-                              "unit_price": {
-                                "anyOf": [
-                                  {
-                                    "type": "number"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "description": "Credits charged for one candidate. null: no price is set for your organisation, and a send that needs this service is refused"
-                              }
-                            }
-                          },
-                          "description": "What one candidate costs for each kind of question in an assessment. A job mandate is charged `knowledge` for multiple-choice, true / false, short and long answers (even when it has only multiple choice) and `programming` for coding; `mcq` is the older AI MCQ product and is not charged to a mandate"
                         }
                       }
                     }
@@ -9655,16 +9358,6 @@
                                   }
                                 ],
                                 "description": "Candidates this entry is for"
-                              },
-                              "unit_price": {
-                                "anyOf": [
-                                  {
-                                    "type": "number"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
                               },
                               "credits": {
                                 "type": "number",

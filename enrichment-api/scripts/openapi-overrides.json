@@ -197,7 +197,7 @@
   },
   "getEnrichmentCredits": {
     "title": "Your available credits",
-    "description": "The credits your organisation can spend on enrichments, in the wallet of the key you signed with: a `VFN_TEST_` key sees the test wallet and a `VFN_LIVE_` key the live one. `unit_price` is what one candidate costs and `candidates_affordable` is how many more the balance covers. A campaign that costs more than the balance is refused with `402 INSUFFICIENT_CREDITS` and nothing is created. This call changes nothing. With no billing account or no test wallet you still get `200`, with `billing_configured` or `wallet_configured` false and `wallet` null."
+    "description": "The credits your organisation can spend on enrichments, in the wallet of the key you signed with: a `VFN_TEST_` key sees the test wallet and a `VFN_LIVE_` key the live one. `candidates_affordable` is how many more candidates the balance covers. A campaign that costs more than the balance is refused with `402 INSUFFICIENT_CREDITS` and nothing is created. This call changes nothing. With no billing account or no test wallet you still get `200`, with `billing_configured` or `wallet_configured` false and `wallet` null."
   },
   "listEnrichmentCreditUsage": {
     "title": "Where your enrichment credits were used",

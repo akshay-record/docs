@@ -173,6 +173,19 @@ for (const methods of Object.values(spec.paths)) {
   for (const op of Object.values(methods)) markUnique(op.requestBody);
 }
 
+// Fields the API still accepts and returns, but the reference does not show.
+const HIDDEN_FIELDS = ["verification_methods"];
+const hideFields = (node) => {
+  if (!node || typeof node !== "object") return;
+  for (const name of HIDDEN_FIELDS) {
+    if (node.properties) delete node.properties[name];
+    if (Array.isArray(node.required)) node.required = node.required.filter((r) => r !== name);
+  }
+  Object.values(node).forEach(hideFields);
+};
+hideFields(spec.paths);
+hideFields(spec.components.schemas);
+
 // Tags name the URL segment of each endpoint page; match them to the sidebar groups.
 const TAG_NAMES = { Helpers: "Lookups" };
 for (const methods of Object.values(spec.paths)) {

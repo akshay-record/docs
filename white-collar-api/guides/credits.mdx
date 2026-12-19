@@ -9,9 +9,9 @@ Both are read-only: they never change a balance. They need the `wc_credits:read`
 
 ## How credits work
 
-- **What costs credits.** Each candidate invited to an assessment is charged once for every kind of question the assessment has: *knowledge* for multiple choice, true / false, short-answer and long-answer questions, and *programming* for coding questions. If the two are priced the same, they count once. The `mcq` price in the list (the older 15-question AI MCQ product) is not used by job mandates: an assessment of only multiple-choice questions is charged the `knowledge` price (a mix of multiple choice and coding is charged `knowledge` plus `programming`). A retake (`reassign`) is free: it creates no new charge.
+- **What costs credits.** Each candidate invited to an assessment is charged once for every kind of question the assessment has: *knowledge* for multiple choice, true / false, short-answer and long-answer questions, and *programming* for coding questions. An assessment of only multiple-choice questions is charged as *knowledge*; a mix of multiple choice and coding is charged as *knowledge* plus *programming*. A retake (`reassign`) is free: it creates no new charge.
 - **When they are charged.** When an invitation is delivered: creating a campaign, or resuming a paused one. Before anything is sent, Record checks that your credits cover everyone still waiting. An invitation that could not be delivered is not charged, and sending the same candidate again never charges twice.
-- **Test and live are separate balances.** Your organisation has **test credits** and **live credits**, at the same prices. The mode of your API key decides which one every call reads and spends: a `VFN_TEST_` key uses the test credits, a `VFN_LIVE_` key the live credits. A key never sees the other balance.
+- **Test and live are separate balances.** Your organisation has **test credits** and **live credits**. The mode of your API key decides which one every call reads and spends: a `VFN_TEST_` key uses the test credits, a `VFN_LIVE_` key the live credits. A key never sees the other balance.
 - **Test credits are not free.** A test-mode campaign still emails real candidates, so it is paid from the test credits.
 - **Record adds credits.** There is no call to top up. Ask your Record contact to add live or test credits.
 
@@ -28,13 +28,7 @@ Both are read-only: they never change a balance. They need the `wc_credits:read`
     "account_status": "active",
     "billing_configured": true,
     "wallet_configured": true,
-    "wallet": { "granted": 1000, "consumed": 340, "balance": 660 },
-    "prices": [
-      { "service": "mcq", "label": "15 AI MCQ Question", "unit_price": 10 },
-      { "service": "endorsement", "label": "People endorsement", "unit_price": 8 },
-      { "service": "knowledge", "label": "Knowledge assessment", "unit_price": 20 },
-      { "service": "programming", "label": "Programming challenge", "unit_price": 35 }
-    ]
+    "wallet": { "granted": 1000, "consumed": 340, "balance": 660 }
   }
 }
 ```
@@ -43,7 +37,6 @@ Both are read-only: they never change a balance. They need the `wc_credits:read`
 |---|---|
 | `mode` | `live` or `test`: the mode of your key. This is the balance you are looking at. |
 | `wallet.balance` | Credits you can spend now. `granted` is everything added, `consumed` everything used. |
-| `prices` | What one candidate costs per kind of question. `unit_price` is `null` when no price is set for your organisation: a send that needs that service is refused. |
 | `billing_configured` | `false` when your organisation has no billing account yet. Nothing can be sent until Record sets it up. |
 | `wallet_configured` | `false` when there is no balance for this mode, for example test credits that were never set up. `wallet` is then `null`, not zero, and a send in this mode is refused until Record adds credits. |
 
@@ -72,7 +65,6 @@ The entries that moved your balance, newest first. Sending an invitation to a ca
         "service": "knowledge",
         "service_label": "Knowledge assessment",
         "quantity": 1,
-        "unit_price": 20,
         "credits": -20,
         "balance_after": 660,
         "campaign_id": "asmnt_9f2c41d7a8b3e65f",
@@ -95,7 +87,7 @@ The entries that moved your balance, newest first. Sending an invitation to a ca
 
 ## Before a send
 
-A send costs the number of candidates times the price of each kind of question in the assessment (see *How credits work* and `prices` in `GET /credits`). Read your `wallet.balance` first. If it is too small, ask your Record contact to add credits before you send.
+A send is charged per candidate for each kind of question in the assessment (see *How credits work*). Read your `wallet.balance` first. If it is too small, ask your Record contact to add credits before you send.
 
 <Note>
   Another send can use credits at any moment, so keep handling `402 INSUFFICIENT_CREDITS` on the send itself. When it happens, nothing is created or sent. Afterwards, `GET /credits/usage?campaign_id=…` shows what a campaign cost, per candidate.
