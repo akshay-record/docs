@@ -305,7 +305,7 @@
   },
   "getWcCredits": {
     "title": "Your available credits",
-    "description": "The credits your organisation can spend on white-collar assessments, for the mode of your key: a test key reads the test credits, a live key the live credits. The two are separate balances at the same prices. `wallet` is null, with `wallet_configured` false, when there is no balance for this mode (for example test credits that were never set up). `prices` is what one candidate costs per kind of question. Credits are used when an invitation is sent and are added only by Record. Needs `wc_credits:read`.",
+    "description": "The credits your organisation can spend on white-collar assessments, for the mode of your key: a test key reads the test credits, a live key the live credits. The two are separate balances. `wallet` is null, with `wallet_configured` false, when there is no balance for this mode (for example test credits that were never set up). Credits are used when an invitation is sent and are added only by Record. Needs `wc_credits:read`.",
     "errors": []
   },
   "listWcCreditUsage": {
@@ -434,22 +434,6 @@
         409,
         "CONFLICT",
         "A group with that name exists."
-      ]
-    ]
-  },
-  "setWcMandateGroup": {
-    "title": "Set a mandate's group (legacy)",
-    "description": "Put a job mandate in exactly one group, dropping any other it was in, or take it out of all groups with `group_id: null`. To keep its other groups, use the add and remove calls.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "No such mandate or group."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "The group is not a white-collar one."
       ]
     ]
   },

@@ -3345,164 +3345,6 @@
         }
       }
     },
-    "/mandates/{mandate_id}/group": {
-      "put": {
-        "operationId": "setMandateGroup",
-        "tags": [
-          "Groups"
-        ],
-        "summary": "Set a mandate's group",
-        "description": "Put a job in exactly one group, or take it out of all groups with `group_id: null`.\n\n**Scope:** `mandates:write` · **Idempotency-Key:** optional",
-        "parameters": [
-          {
-            "name": "mandate_id",
-            "in": "path",
-            "required": true,
-            "description": "Record's mandate id (B_JM_..., or JM_... on older mandates): the mandate_id returned when you create the mandate",
-            "schema": {
-              "type": "string",
-              "pattern": "^(?:B_)?JM_[A-Z0-9]{10,40}$"
-            },
-            "example": "JM_261009101612456H3N8W2L5C9V1Z4"
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 255
-            },
-            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "group_id": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "group_id"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "group_id": "GRP_261009101530123K7M2P9Q4"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The mandate's only group",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "mandate_id": {
-                          "type": "string"
-                        },
-                        "group_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "data": {
-                    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-                    "group_id": "GRP_261009101530123K7M2P9Q4"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`FORBIDDEN`: Mandate was made in the playground.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`NOT_FOUND`: No such mandate.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall PUT \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/group\" '{\n  \"group_id\": \"GRP_261009101530123K7M2P9Q4\"\n}'"
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/group\", {\n  \"group_id\": \"GRP_261009101530123K7M2P9Q4\"\n});\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/group\", {\n    \"group_id\": \"GRP_261009101530123K7M2P9Q4\"\n})\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      }
-    },
     "/groups/{group_id}/mandates/{mandate_id}": {
       "post": {
         "operationId": "addMandateToGroup",
@@ -4464,7 +4306,7 @@
                       "retry_after_hours"
                     ],
                     "additionalProperties": false,
-                    "description": "When candidates may be contacted. Required to create a mandate; leave it out of a change to keep it"
+                    "description": "When candidates may be contacted. Required to create a mandate; leave it out of a change to keep it. If you send it, send the whole object: it replaces the old one"
                   },
                   "channels": {
                     "type": "object",
@@ -4559,7 +4401,8 @@
                       "city": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 100
+                        "maxLength": 100,
+                        "description": "Find it with the locations API: GET /locations"
                       },
                       "state": {
                         "type": "string",
@@ -4699,7 +4542,8 @@
                           "properties": {
                             "skill_id": {
                               "type": "string",
-                              "pattern": "^sk_\\d{1,9}$"
+                              "pattern": "^sk_\\d{1,9}$",
+                              "description": "Get it from the skills API: GET /skills/search, POST /skills/suggest or POST /skills/match"
                             }
                           },
                           "required": [
@@ -4731,7 +4575,7 @@
                     },
                     "minItems": 1,
                     "maxItems": 50,
-                    "description": "Exactly 3 skills: the playground keeps three"
+                    "description": "Exactly 3 skills: the playground keeps three. Find their `skill_id`s with GET /skills/search or POST /skills/suggest"
                   },
                   "enrichment_questions": {
                     "type": "array",
@@ -5673,7 +5517,7 @@
                       "retry_after_hours"
                     ],
                     "additionalProperties": false,
-                    "description": "When candidates may be contacted. Required to create a mandate; leave it out of a change to keep it"
+                    "description": "When candidates may be contacted. Required to create a mandate; leave it out of a change to keep it. If you send it, send the whole object: it replaces the old one"
                   },
                   "channels": {
                     "type": "object",
@@ -5766,7 +5610,8 @@
                       "city": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 100
+                        "maxLength": 100,
+                        "description": "Find it with the locations API: GET /locations"
                       },
                       "state": {
                         "type": "string",
@@ -5905,7 +5750,8 @@
                           "properties": {
                             "skill_id": {
                               "type": "string",
-                              "pattern": "^sk_\\d{1,9}$"
+                              "pattern": "^sk_\\d{1,9}$",
+                              "description": "Get it from the skills API: GET /skills/search, POST /skills/suggest or POST /skills/match"
                             }
                           },
                           "required": [
@@ -5937,7 +5783,7 @@
                     },
                     "minItems": 1,
                     "maxItems": 50,
-                    "description": "Exactly 3 skills: the playground keeps three"
+                    "description": "Exactly 3 skills: the playground keeps three. Find their `skill_id`s with GET /skills/search or POST /skills/suggest"
                   },
                   "enrichment_questions": {
                     "type": "array",
@@ -6257,7 +6103,7 @@
           "Job mandates"
         ],
         "summary": "Change some fields of a job mandate",
-        "description": "Change some fields without resending the rest. Fields you leave out stay as they are; a list or object you send replaces that one in full.\n\n**Scope:** `mandates:write` · **Idempotency-Key:** optional",
+        "description": "Send only the fields you want to change; every field you leave out stays as it is. A list or object you do send (`skills`, `enrichment_questions`, `call_schedule`, `location`, `salary` and so on) replaces the old one in full, so send all of it. For example, to change only the end time, send the whole `call_schedule`.\n\n**Scope:** `mandates:write` · **Idempotency-Key:** optional",
         "parameters": [
           {
             "name": "mandate_id",
@@ -6340,7 +6186,7 @@
                       "retry_after_hours"
                     ],
                     "additionalProperties": false,
-                    "description": "When candidates may be contacted. Required to create a mandate; leave it out of a change to keep it"
+                    "description": "When candidates may be contacted. Required to create a mandate; leave it out of a change to keep it. If you send it, send the whole object: it replaces the old one"
                   },
                   "channels": {
                     "type": "object",
@@ -6407,7 +6253,8 @@
                       "city": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 100
+                        "maxLength": 100,
+                        "description": "Find it with the locations API: GET /locations"
                       },
                       "state": {
                         "type": "string",
@@ -6546,7 +6393,8 @@
                           "properties": {
                             "skill_id": {
                               "type": "string",
-                              "pattern": "^sk_\\d{1,9}$"
+                              "pattern": "^sk_\\d{1,9}$",
+                              "description": "Get it from the skills API: GET /skills/search, POST /skills/suggest or POST /skills/match"
                             }
                           },
                           "required": [
@@ -6578,7 +6426,7 @@
                     },
                     "minItems": 1,
                     "maxItems": 50,
-                    "description": "Exactly 3 skills: the playground keeps three"
+                    "description": "Exactly 3 skills: the playground keeps three. Find their `skill_id`s with GET /skills/search or POST /skills/suggest"
                   },
                   "enrichment_questions": {
                     "type": "array",
@@ -7077,7 +6925,8 @@
                           "properties": {
                             "skill_id": {
                               "type": "string",
-                              "pattern": "^sk_\\d{1,9}$"
+                              "pattern": "^sk_\\d{1,9}$",
+                              "description": "Get it from the skills API: GET /skills/search, POST /skills/suggest or POST /skills/match"
                             }
                           },
                           "required": [
@@ -7109,7 +6958,7 @@
                     },
                     "minItems": 1,
                     "maxItems": 50,
-                    "description": "Exactly 3 skills: the playground keeps three"
+                    "description": "Exactly 3 skills: the playground keeps three. Find their `skill_id`s with GET /skills/search or POST /skills/suggest"
                   }
                 },
                 "required": [
@@ -10963,7 +10812,7 @@
           "Campaigns"
         ],
         "summary": "Create a campaign",
-        "description": "Send your candidates (name + phone) for a mandate. The campaign goes out as soon as you create it. Returns `campaign_id`.\n\n**Scope:** `campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
+        "description": "Send your candidates (name + phone) for a mandate. The campaign goes out as soon as you create it. Returns `campaign_id`. For a few seconds after creation the status can read `waiting_for_questions`, even when the mandate is already `ready`, while Record prepares the send. Read the campaign again to see it move to `sending`.\n\n**Scope:** `campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -11160,7 +11009,7 @@
                                 "completed",
                                 "cancelled"
                               ],
-                              "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in, and adding candidates makes it `sending` again. paused, completed, cancelled: as set."
+                              "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in. paused, completed, cancelled: as set."
                             },
                             "blocked": {
                               "anyOf": [
@@ -11544,7 +11393,7 @@
                                   "completed",
                                   "cancelled"
                                 ],
-                                "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in, and adding candidates makes it `sending` again. paused, completed, cancelled: as set."
+                                "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in. paused, completed, cancelled: as set."
                               },
                               "blocked": {
                                 "anyOf": [
@@ -11832,7 +11681,7 @@
                             "completed",
                             "cancelled"
                           ],
-                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in, and adding candidates makes it `sending` again. paused, completed, cancelled: as set."
+                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in. paused, completed, cancelled: as set."
                         },
                         "blocked": {
                           "anyOf": [
@@ -12084,14 +11933,178 @@
         }
       }
     },
-    "/campaigns/{campaign_id}/candidates": {
+    "/campaigns/{campaign_id}/candidates/{candidate_id}/resend": {
       "post": {
-        "operationId": "addCampaignCandidates",
+        "operationId": "resendCampaignCandidateLink",
         "tags": [
           "Campaigns"
         ],
-        "summary": "Add candidates",
-        "description": "Add more people (up to 1,000 a call). A number already in the campaign is skipped, so resending is safe.\n\n**Scope:** `campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
+        "summary": "Resend a candidate link",
+        "description": "Send one candidate’s link again over WhatsApp (and SMS) if they have not received or opened it. Get the `candidate_id` from `GET /campaigns/{campaign_id}/candidates` (look for `can_resend: true`). Only for a started campaign you created, and not while it is paused. A candidate who has completed or declined has nothing to resend. One send per candidate per minute.\n\n**Scope:** `campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{4,64}$"
+            },
+            "example": "asmnt_9f2c41d7a8b3e65f"
+          },
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{4,64}$"
+            },
+            "example": "a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The link was sent again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "candidate_id": {
+                          "type": "string"
+                        },
+                        "external_id": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "campaign_id": {
+                          "type": "string"
+                        },
+                        "resent_at": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "candidate_id": "a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01",
+                    "external_id": "cand-88231",
+                    "campaign_id": "asmnt_9f2c41d7a8b3e65f",
+                    "resent_at": "2026-10-05T10:15:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`FORBIDDEN`: Campaign was made in the playground.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND`: No such campaign or candidate.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`CONFLICT`: Campaign not started, paused, completed or cancelled; or the candidate has completed, declined or is not contacted yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`: A link was sent to this candidate less than a minute ago. Wait Retry-After seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall POST \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01/resend\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01/resend\");\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01/resend\")\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
+    "/campaigns/{campaign_id}/pause": {
+      "post": {
+        "operationId": "pauseCampaign",
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "Pause a campaign",
+        "description": "Emergency brake: nobody new is contacted until you resume.\n\n**Scope:** `campaigns:write` · **Idempotency-Key:** optional",
         "parameters": [
           {
             "name": "campaign_id",
@@ -12114,83 +12127,9 @@
             "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "candidates": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "external_id": {
-                          "type": "string",
-                          "pattern": "^[A-Za-z0-9._:-]{1,128}$",
-                          "description": "Your own id for this candidate. Comes back on every result, so you can match it to your record"
-                        },
-                        "name": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 120
-                        },
-                        "phone": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 30,
-                          "description": "A 10-digit Indian mobile number, digits only (9876543210). Record adds +91. Never returned by this API"
-                        },
-                        "metadata": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "anyOf": [
-                              {
-                                "type": "string",
-                                "maxLength": 200
-                              },
-                              {
-                                "type": "number"
-                              },
-                              {
-                                "type": "boolean"
-                              }
-                            ]
-                          },
-                          "description": "Up to 10 fields of your own (your application id, requisition...). Returned unchanged in `metadata` of every result and event. Needs `external_id`"
-                        }
-                      },
-                      "required": [
-                        "name",
-                        "phone"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "minItems": 1,
-                    "maxItems": 1000
-                  }
-                },
-                "required": [
-                  "candidates"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "candidates": [
-                  {
-                    "external_id": "cand-88240",
-                    "name": "Anitha Selvam",
-                    "phone": "9700022211"
-                  }
-                ]
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
-            "description": "The campaign and what was added",
+            "description": "The paused campaign",
             "content": {
               "application/json": {
                 "schema": {
@@ -12206,167 +12145,129 @@
                     "data": {
                       "type": "object",
                       "properties": {
-                        "campaign": {
-                          "type": "object",
-                          "properties": {
-                            "campaign_id": {
+                        "campaign_id": {
+                          "type": "string"
+                        },
+                        "external_id": {
+                          "anyOf": [
+                            {
                               "type": "string"
                             },
-                            "external_id": {
-                              "anyOf": [
-                                {
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "mandate_id": {
-                              "type": "string",
-                              "description": "Record's job mandate id: the mandate this campaign runs under"
-                            },
-                            "job_id": {
-                              "anyOf": [
-                                {
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "description": "Your job id; null for a mandate created without one"
-                            },
-                            "name": {
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mandate_id": {
+                          "type": "string",
+                          "description": "Record's job mandate id: the mandate this campaign runs under"
+                        },
+                        "job_id": {
+                          "anyOf": [
+                            {
                               "type": "string"
                             },
-                            "status": {
-                              "type": "string",
-                              "enum": [
-                                "draft",
-                                "waiting_for_questions",
-                                "blocked",
-                                "sending",
-                                "sent",
-                                "paused",
-                                "completed",
-                                "cancelled"
-                              ],
-                              "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in, and adding candidates makes it `sending` again. paused, completed, cancelled: as set."
-                            },
-                            "blocked": {
-                              "anyOf": [
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "reason": {
-                                      "type": "string"
-                                    },
-                                    "message": {
-                                      "type": "string"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "description": "Why a started campaign is not going out, when it is stuck"
-                            },
-                            "language": {
-                              "type": "string"
-                            },
-                            "candidates": {
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Your job id; null for a mandate created without one"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "draft",
+                            "waiting_for_questions",
+                            "blocked",
+                            "sending",
+                            "sent",
+                            "paused",
+                            "completed",
+                            "cancelled"
+                          ],
+                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in. paused, completed, cancelled: as set."
+                        },
+                        "blocked": {
+                          "anyOf": [
+                            {
                               "type": "object",
                               "properties": {
-                                "total": {
-                                  "type": "integer"
+                                "reason": {
+                                  "type": "string"
                                 },
-                                "sent": {
-                                  "type": "integer",
-                                  "description": "Contacted"
-                                },
-                                "queued": {
-                                  "type": "integer",
-                                  "description": "Waiting to be contacted"
-                                },
-                                "failed": {
-                                  "type": "integer",
-                                  "description": "The invite could not be sent (the candidate's `delivery_error` says why)"
-                                },
-                                "held": {
-                                  "type": "integer",
-                                  "description": "Held back by WhatsApp (a limit or the sending number's health) and not yet reached by SMS: Record tries again. Not counted in `queued`"
+                                "message": {
+                                  "type": "string"
                                 }
                               }
                             },
-                            "created_at": {
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Why a started campaign is not going out, when it is stuck"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "candidates": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer"
+                            },
+                            "sent": {
+                              "type": "integer",
+                              "description": "Contacted"
+                            },
+                            "queued": {
+                              "type": "integer",
+                              "description": "Waiting to be contacted"
+                            },
+                            "failed": {
+                              "type": "integer",
+                              "description": "The invite could not be sent (the candidate's `delivery_error` says why)"
+                            },
+                            "held": {
+                              "type": "integer",
+                              "description": "Held back by WhatsApp (a limit or the sending number's health) and not yet reached by SMS: Record tries again. Not counted in `queued`"
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "started_at": {
+                          "anyOf": [
+                            {
                               "type": "string"
                             },
-                            "started_at": {
-                              "anyOf": [
-                                {
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "sent_at": {
-                              "anyOf": [
-                                {
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            },
-                            "paused_at": {
-                              "anyOf": [
-                                {
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
+                            {
+                              "type": "null"
                             }
-                          }
+                          ]
                         },
-                        "accepted": {
-                          "type": "integer"
-                        },
-                        "rejected": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "index": {
-                                "type": "integer",
-                                "description": "Position in the candidates you sent"
-                              },
-                              "external_id": {
-                                "anyOf": [
-                                  {
-                                    "type": "string"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
-                              },
-                              "reason": {
-                                "type": "string",
-                                "enum": [
-                                  "invalid_phone",
-                                  "duplicate_in_request",
-                                  "already_in_campaign"
-                                ]
-                              }
+                        "sent_at": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
                             }
-                          }
+                          ]
+                        },
+                        "paused_at": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       }
                     }
@@ -12375,56 +12276,32 @@
                 "example": {
                   "success": true,
                   "data": {
-                    "campaign": {
-                      "campaign_id": "asmnt_9f2c41d7a8b3e65f",
-                      "external_id": "ats-campaign-5521",
-                      "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-                      "job_id": "job-10452",
-                      "name": "Warehouse Associate - October batch",
-                      "status": "waiting_for_questions",
-                      "blocked": null,
-                      "language": "english",
-                      "candidates": {
-                        "total": 4,
-                        "sent": 0,
-                        "queued": 4,
-                        "failed": 0,
-                        "held": 0
-                      },
-                      "created_at": "2026-10-05T09:12:44.000Z",
-                      "started_at": "2026-10-05T09:12:45.000Z",
-                      "sent_at": null,
-                      "paused_at": null
+                    "campaign_id": "asmnt_9f2c41d7a8b3e65f",
+                    "external_id": "ats-campaign-5521",
+                    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
+                    "job_id": "job-10452",
+                    "name": "Warehouse Associate - October batch",
+                    "status": "paused",
+                    "blocked": null,
+                    "language": "english",
+                    "candidates": {
+                      "total": 3,
+                      "sent": 0,
+                      "queued": 3,
+                      "failed": 0,
+                      "held": 0
                     },
-                    "accepted": 1,
-                    "rejected": []
+                    "created_at": "2026-10-05T09:12:44.000Z",
+                    "started_at": "2026-10-05T09:12:45.000Z",
+                    "sent_at": null,
+                    "paused_at": "2026-10-05T09:40:00.000Z"
                   }
                 }
               }
             }
           },
-          "400": {
-            "description": "`VALIDATION_FAILED`: No usable phone number in the batch.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "`INSUFFICIENT_CREDITS`: Not enough credits.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "403": {
-            "description": "`FORBIDDEN`: Campaign was made in the playground, or TEST key number not allowed.",
+            "description": "`FORBIDDEN`: Campaign was made in the playground.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12444,27 +12321,7 @@
             }
           },
           "409": {
-            "description": "`CONFLICT`: Campaign is completed / cancelled, or the job is archived.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "`LIMIT_EXCEEDED`: More than 20,000 candidates in the campaign.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "`DAILY_CAP`: 2,000 different candidates already added today.",
+            "description": "`CONFLICT`: Not started yet, or not in a state that can be paused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12484,17 +12341,17 @@
           {
             "lang": "bash",
             "label": "cURL",
-            "source": "pcall POST \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates\" '{\n  \"candidates\": [\n    {\n      \"external_id\": \"cand-88240\",\n      \"name\": \"Anitha Selvam\",\n      \"phone\": \"9700022211\"\n    }\n  ]\n}'"
+            "source": "pcall POST \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/pause\""
           },
           {
             "lang": "javascript",
             "label": "JavaScript",
-            "source": "const res = await call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates\", {\n  \"candidates\": [\n    {\n      \"external_id\": \"cand-88240\",\n      \"name\": \"Anitha Selvam\",\n      \"phone\": \"9700022211\"\n    }\n  ]\n});\nconst { data } = await res.json();"
+            "source": "const res = await call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/pause\");\nconst { data } = await res.json();"
           },
           {
             "lang": "python",
             "label": "Python",
-            "source": "res = call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates\", {\n    \"candidates\": [\n        {\n            \"external_id\": \"cand-88240\",\n            \"name\": \"Anitha Selvam\",\n            \"phone\": \"9700022211\"\n        }\n    ]\n})\ndata = res.json()[\"data\"]"
+            "source": "res = call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/pause\")\ndata = res.json()[\"data\"]"
           }
         ],
         "x-mint": {
@@ -12502,7 +12359,273 @@
             "playground": "interactive"
           }
         }
-      },
+      }
+    },
+    "/campaigns/{campaign_id}/resume": {
+      "post": {
+        "operationId": "resumeCampaign",
+        "tags": [
+          "Campaigns"
+        ],
+        "summary": "Resume a campaign",
+        "description": "Continue a paused campaign: held-back people are contacted now.\n\n**Scope:** `campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{4,64}$"
+            },
+            "example": "asmnt_9f2c41d7a8b3e65f"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The resumed campaign",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "campaign_id": {
+                          "type": "string"
+                        },
+                        "external_id": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mandate_id": {
+                          "type": "string",
+                          "description": "Record's job mandate id: the mandate this campaign runs under"
+                        },
+                        "job_id": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Your job id; null for a mandate created without one"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "draft",
+                            "waiting_for_questions",
+                            "blocked",
+                            "sending",
+                            "sent",
+                            "paused",
+                            "completed",
+                            "cancelled"
+                          ],
+                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in. paused, completed, cancelled: as set."
+                        },
+                        "blocked": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "reason": {
+                                  "type": "string"
+                                },
+                                "message": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Why a started campaign is not going out, when it is stuck"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "candidates": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer"
+                            },
+                            "sent": {
+                              "type": "integer",
+                              "description": "Contacted"
+                            },
+                            "queued": {
+                              "type": "integer",
+                              "description": "Waiting to be contacted"
+                            },
+                            "failed": {
+                              "type": "integer",
+                              "description": "The invite could not be sent (the candidate's `delivery_error` says why)"
+                            },
+                            "held": {
+                              "type": "integer",
+                              "description": "Held back by WhatsApp (a limit or the sending number's health) and not yet reached by SMS: Record tries again. Not counted in `queued`"
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "started_at": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sent_at": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "paused_at": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "campaign_id": "asmnt_9f2c41d7a8b3e65f",
+                    "external_id": "ats-campaign-5521",
+                    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
+                    "job_id": "job-10452",
+                    "name": "Warehouse Associate - October batch",
+                    "status": "sending",
+                    "blocked": null,
+                    "language": "english",
+                    "candidates": {
+                      "total": 3,
+                      "sent": 0,
+                      "queued": 3,
+                      "failed": 0,
+                      "held": 0
+                    },
+                    "created_at": "2026-10-05T09:12:44.000Z",
+                    "started_at": "2026-10-05T09:12:45.000Z",
+                    "sent_at": null,
+                    "paused_at": null
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`FORBIDDEN`: Campaign was made in the playground.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND`: No such campaign.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`CONFLICT`: Not paused, or the job is archived.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [],
+            "SecretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "pcall POST \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/resume\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const res = await call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/resume\");\nconst { data } = await res.json();"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "res = call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/resume\")\ndata = res.json()[\"data\"]"
+          }
+        ],
+        "x-mint": {
+          "metadata": {
+            "playground": "interactive"
+          }
+        }
+      }
+    },
+    "/campaigns/{campaign_id}/candidates": {
       "get": {
         "operationId": "listCampaignCandidates",
         "tags": [
@@ -12859,698 +12982,6 @@
             "lang": "python",
             "label": "Python",
             "source": "res = call(\"GET\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates?reply=interested&limit=100\")\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      }
-    },
-    "/campaigns/{campaign_id}/candidates/{candidate_id}/resend": {
-      "post": {
-        "operationId": "resendCampaignCandidateLink",
-        "tags": [
-          "Campaigns"
-        ],
-        "summary": "Resend a candidate link",
-        "description": "Send one candidate’s link again over WhatsApp (and SMS) if they have not received or opened it. Get the `candidate_id` from `GET /campaigns/{campaign_id}/candidates` (look for `can_resend: true`). Only for a started campaign you created, and not while it is paused. A candidate who has completed or declined has nothing to resend. One send per candidate per minute.\n\n**Scope:** `campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
-        "parameters": [
-          {
-            "name": "campaign_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{4,64}$"
-            },
-            "example": "asmnt_9f2c41d7a8b3e65f"
-          },
-          {
-            "name": "candidate_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{4,64}$"
-            },
-            "example": "a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01"
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 255
-            },
-            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The link was sent again",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "candidate_id": {
-                          "type": "string"
-                        },
-                        "external_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "campaign_id": {
-                          "type": "string"
-                        },
-                        "resent_at": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "data": {
-                    "candidate_id": "a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01",
-                    "external_id": "cand-88231",
-                    "campaign_id": "asmnt_9f2c41d7a8b3e65f",
-                    "resent_at": "2026-10-05T10:15:00.000Z"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`FORBIDDEN`: Campaign was made in the playground.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`NOT_FOUND`: No such campaign or candidate.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`CONFLICT`: Campaign not started, paused, completed or cancelled; or the candidate has completed, declined or is not contacted yet.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "`RATE_LIMITED`: A link was sent to this candidate less than a minute ago. Wait Retry-After seconds.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall POST \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01/resend\""
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01/resend\");\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/candidates/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01/resend\")\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      }
-    },
-    "/campaigns/{campaign_id}/pause": {
-      "post": {
-        "operationId": "pauseCampaign",
-        "tags": [
-          "Campaigns"
-        ],
-        "summary": "Pause a campaign",
-        "description": "Emergency brake: nobody new is contacted until you resume.\n\n**Scope:** `campaigns:write` · **Idempotency-Key:** optional",
-        "parameters": [
-          {
-            "name": "campaign_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{4,64}$"
-            },
-            "example": "asmnt_9f2c41d7a8b3e65f"
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 255
-            },
-            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The paused campaign",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "campaign_id": {
-                          "type": "string"
-                        },
-                        "external_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "mandate_id": {
-                          "type": "string",
-                          "description": "Record's job mandate id: the mandate this campaign runs under"
-                        },
-                        "job_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "Your job id; null for a mandate created without one"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "draft",
-                            "waiting_for_questions",
-                            "blocked",
-                            "sending",
-                            "sent",
-                            "paused",
-                            "completed",
-                            "cancelled"
-                          ],
-                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in, and adding candidates makes it `sending` again. paused, completed, cancelled: as set."
-                        },
-                        "blocked": {
-                          "anyOf": [
-                            {
-                              "type": "object",
-                              "properties": {
-                                "reason": {
-                                  "type": "string"
-                                },
-                                "message": {
-                                  "type": "string"
-                                }
-                              }
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "Why a started campaign is not going out, when it is stuck"
-                        },
-                        "language": {
-                          "type": "string"
-                        },
-                        "candidates": {
-                          "type": "object",
-                          "properties": {
-                            "total": {
-                              "type": "integer"
-                            },
-                            "sent": {
-                              "type": "integer",
-                              "description": "Contacted"
-                            },
-                            "queued": {
-                              "type": "integer",
-                              "description": "Waiting to be contacted"
-                            },
-                            "failed": {
-                              "type": "integer",
-                              "description": "The invite could not be sent (the candidate's `delivery_error` says why)"
-                            },
-                            "held": {
-                              "type": "integer",
-                              "description": "Held back by WhatsApp (a limit or the sending number's health) and not yet reached by SMS: Record tries again. Not counted in `queued`"
-                            }
-                          }
-                        },
-                        "created_at": {
-                          "type": "string"
-                        },
-                        "started_at": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "sent_at": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "paused_at": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "data": {
-                    "campaign_id": "asmnt_9f2c41d7a8b3e65f",
-                    "external_id": "ats-campaign-5521",
-                    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-                    "job_id": "job-10452",
-                    "name": "Warehouse Associate - October batch",
-                    "status": "paused",
-                    "blocked": null,
-                    "language": "english",
-                    "candidates": {
-                      "total": 3,
-                      "sent": 0,
-                      "queued": 3,
-                      "failed": 0,
-                      "held": 0
-                    },
-                    "created_at": "2026-10-05T09:12:44.000Z",
-                    "started_at": "2026-10-05T09:12:45.000Z",
-                    "sent_at": null,
-                    "paused_at": "2026-10-05T09:40:00.000Z"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`FORBIDDEN`: Campaign was made in the playground.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`NOT_FOUND`: No such campaign.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`CONFLICT`: Not started yet, or not in a state that can be paused.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall POST \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/pause\""
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/pause\");\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/pause\")\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      }
-    },
-    "/campaigns/{campaign_id}/resume": {
-      "post": {
-        "operationId": "resumeCampaign",
-        "tags": [
-          "Campaigns"
-        ],
-        "summary": "Resume a campaign",
-        "description": "Continue a paused campaign: held-back people are contacted now.\n\n**Scope:** `campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
-        "parameters": [
-          {
-            "name": "campaign_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{4,64}$"
-            },
-            "example": "asmnt_9f2c41d7a8b3e65f"
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 255
-            },
-            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The resumed campaign",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "campaign_id": {
-                          "type": "string"
-                        },
-                        "external_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "mandate_id": {
-                          "type": "string",
-                          "description": "Record's job mandate id: the mandate this campaign runs under"
-                        },
-                        "job_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "Your job id; null for a mandate created without one"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "draft",
-                            "waiting_for_questions",
-                            "blocked",
-                            "sending",
-                            "sent",
-                            "paused",
-                            "completed",
-                            "cancelled"
-                          ],
-                          "description": "draft: not started. waiting_for_questions: started, goes out by itself once the job's questions are ready. It also reads this for a few seconds right after a start even when the job is already `ready`, while Record prepares the send; it then becomes `sending`. blocked: see `blocked`. sending: launched and at least one candidate still waits to be contacted (queued, or held back by WhatsApp). sent: every candidate was contacted or failed for good; results keep coming in, and adding candidates makes it `sending` again. paused, completed, cancelled: as set."
-                        },
-                        "blocked": {
-                          "anyOf": [
-                            {
-                              "type": "object",
-                              "properties": {
-                                "reason": {
-                                  "type": "string"
-                                },
-                                "message": {
-                                  "type": "string"
-                                }
-                              }
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "Why a started campaign is not going out, when it is stuck"
-                        },
-                        "language": {
-                          "type": "string"
-                        },
-                        "candidates": {
-                          "type": "object",
-                          "properties": {
-                            "total": {
-                              "type": "integer"
-                            },
-                            "sent": {
-                              "type": "integer",
-                              "description": "Contacted"
-                            },
-                            "queued": {
-                              "type": "integer",
-                              "description": "Waiting to be contacted"
-                            },
-                            "failed": {
-                              "type": "integer",
-                              "description": "The invite could not be sent (the candidate's `delivery_error` says why)"
-                            },
-                            "held": {
-                              "type": "integer",
-                              "description": "Held back by WhatsApp (a limit or the sending number's health) and not yet reached by SMS: Record tries again. Not counted in `queued`"
-                            }
-                          }
-                        },
-                        "created_at": {
-                          "type": "string"
-                        },
-                        "started_at": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "sent_at": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "paused_at": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "data": {
-                    "campaign_id": "asmnt_9f2c41d7a8b3e65f",
-                    "external_id": "ats-campaign-5521",
-                    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-                    "job_id": "job-10452",
-                    "name": "Warehouse Associate - October batch",
-                    "status": "sending",
-                    "blocked": null,
-                    "language": "english",
-                    "candidates": {
-                      "total": 3,
-                      "sent": 0,
-                      "queued": 3,
-                      "failed": 0,
-                      "held": 0
-                    },
-                    "created_at": "2026-10-05T09:12:44.000Z",
-                    "started_at": "2026-10-05T09:12:45.000Z",
-                    "sent_at": null,
-                    "paused_at": null
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`FORBIDDEN`: Campaign was made in the playground.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`NOT_FOUND`: No such campaign.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`CONFLICT`: Not paused, or the job is archived.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall POST \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/resume\""
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/resume\");\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"POST\", \"/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/resume\")\ndata = res.json()[\"data\"]"
           }
         ],
         "x-mint": {
@@ -14639,7 +14070,7 @@
           "Results"
         ],
         "summary": "List campaign results",
-        "description": "One record per candidate: `status` (pending, completed, declined, failed) and `output` with what Record collected. Prefer the webhook; use this to catch up or check.\n\n**Scope:** `results:read`",
+        "description": "One record per candidate: `status` (pending, completed, declined, failed) and `output` with what Record collected.\n\n**Scope:** `results:read`",
         "parameters": [
           {
             "name": "campaign_id",
@@ -15384,7 +14815,7 @@
           "Results"
         ],
         "summary": "Get a result",
-        "description": "The same record the webhook delivers for this candidate.\n\n**Scope:** `results:read`",
+        "description": "The result of one candidate: `status` and what Record collected.\n\n**Scope:** `results:read`",
         "parameters": [
           {
             "name": "candidate_id",
@@ -16355,7 +15786,7 @@
         "tags": [
           "Analytics"
         ],
-        "summary": "Group analytics",
+        "summary": "Get group analytics",
         "description": "The same numbers the playground shows for a group, adding up all its jobs.\n\n**Scope:** `analytics:read`",
         "parameters": [
           {
@@ -18469,36 +17900,6 @@
                             }
                           ],
                           "description": "null when wallet_configured is false"
-                        },
-                        "prices": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "service": {
-                                "type": "string",
-                                "enum": [
-                                  "skill_verification",
-                                  "data_enrichment"
-                                ]
-                              },
-                              "label": {
-                                "type": "string"
-                              },
-                              "unit_price": {
-                                "anyOf": [
-                                  {
-                                    "type": "number"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "description": "Credits charged for one candidate, when their invite is sent (not when they start or finish). null: no price is set for your organisation, and a campaign that needs this method is refused"
-                              }
-                            }
-                          },
-                          "description": "What one candidate costs for each verification method"
                         }
                       }
                     }
@@ -18516,19 +17917,7 @@
                       "granted": 50000,
                       "consumed": 18250,
                       "balance": 31750
-                    },
-                    "prices": [
-                      {
-                        "service": "skill_verification",
-                        "label": "Scenario questions",
-                        "unit_price": 25
-                      },
-                      {
-                        "service": "data_enrichment",
-                        "label": "Enrichment",
-                        "unit_price": 5
-                      }
-                    ]
+                    }
                   }
                 }
               }
@@ -18699,16 +18088,6 @@
                                 ],
                                 "description": "Candidates this entry is for"
                               },
-                              "unit_price": {
-                                "anyOf": [
-                                  {
-                                    "type": "number"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
-                              },
                               "credits": {
                                 "type": "number",
                                 "description": "Negative when credits were used, positive when they were given back"
@@ -18805,7 +18184,6 @@
                         "service": "skill_verification",
                         "service_label": "Scenario questions",
                         "quantity": 1,
-                        "unit_price": 25,
                         "credits": -25,
                         "balance_after": 31750,
                         "campaign_id": "asmnt_9f2c41d7a8b3e65f",
