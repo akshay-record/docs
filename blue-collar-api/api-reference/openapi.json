@@ -4453,7 +4453,7 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 100000,
-                    "description": "Job details. `description` up to 1,500 characters."
+                    "description": "Job details. `description` up to 5,000 characters."
                   },
                   "salary": {
                     "type": "object",
@@ -4489,8 +4489,8 @@
                   "description": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 1500,
-                    "description": "Required. Up to 1,500 characters (the question generator's limit)"
+                    "maxLength": 5000,
+                    "description": "Required. Up to 5,000 characters"
                   },
                   "shift": {
                     "type": "string",
@@ -5697,8 +5697,8 @@
                   "description": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 1500,
-                    "description": "Required. Up to 1,500 characters (the question generator's limit)"
+                    "maxLength": 5000,
+                    "description": "Required. Up to 5,000 characters"
                   },
                   "shift": {
                     "type": "string",
@@ -6340,8 +6340,8 @@
                   "description": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 1500,
-                    "description": "Required. Up to 1,500 characters (the question generator's limit)"
+                    "maxLength": 5000,
+                    "description": "Required. Up to 5,000 characters"
                   },
                   "shift": {
                     "type": "string",

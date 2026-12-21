@@ -153,7 +153,7 @@
       "countries": "Needed when `location_type` is `abroad`: 1–10 different ISO 3166-1 alpha-2 codes such as `SG` (list them with `GET /countries`; lower case is accepted and stored upper case). India (`IN`) cannot be picked. Not allowed for an India job.",
       "experience": "`{ min_years, max_years }`, whole years 0–50, `max_years` at least `min_years`. Send both. Leave it out to clear it on a replace.",
       "employment_type, shift": "Pick from `GET /employment-types` (Full-time, Part-time, Contract, …) and `GET /shifts` (Day shift, Night shift, Rotational, General). Other text up to 100 characters is kept as sent.",
-      "openings, salary, description": "Job details. `description` up to 1,500 characters.",
+      "openings, salary, description": "Job details. `description` up to 5,000 characters.",
       "channels": "`{ whatsapp, voice_call, sms_backup }`, each true or false.",
       "languages": "Languages candidates can answer in, such as `en`, `ta`.",
       "group_id": "Put the job in one of your groups (see `GET /groups`)."
