@@ -147,8 +147,10 @@ Both need `wc_results:read`.
 |---|---|
 | `candidates` | Everyone added, invited or not. |
 | `invited` | Invitations that went out (or candidates who opened the assessment regardless). |
+| `completed` | Candidates whose attempt ended: submitted, timed out or disqualified. |
+| `timed_out`, `disqualified` | Of the completed, how many ran out of time / were disqualified. Each candidate's own `status` still says which. |
 | `hired`, `rejected` | Candidates with verdict `hire` / `reject`. |
 | `average_score` | Mean score of the completed candidates with a score; `null` until there is one. |
-| `retaking` | Candidates on a retake who have not finished the new attempt yet. Their earlier finished attempt still counts in the totals. |
+| `retaking` | Candidates on a retake who have not finished the new attempt yet. They are not counted as completed, and their earlier score and verdict are not in the totals, until the new attempt ends. |
 | `completion_rate` | `completed / invited`, 0 to 1. |
 | `pass_rate` | `hired / completed`, 0 to 1. |

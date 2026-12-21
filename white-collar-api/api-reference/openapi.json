@@ -4694,13 +4694,16 @@
                               "type": "integer"
                             },
                             "completed": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Candidates whose attempt ended: submitted, timed out or disqualified"
                             },
                             "timed_out": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Of the completed, how many ran out of time"
                             },
                             "disqualified": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Of the completed, how many were disqualified"
                             },
                             "failed": {
                               "type": "integer",
@@ -4716,7 +4719,7 @@
                             },
                             "retaking": {
                               "type": "integer",
-                              "description": "Candidates who were reassigned and have not finished the new attempt. They keep counting with the attempt they finished before (its status, score and verdict) until the new one ends, so averages and rates do not jump when a retake is sent"
+                              "description": "Candidates who were reassigned and have not finished the new attempt. They are not counted as completed, and their earlier score and verdict are not in the totals, until the new attempt ends. The earlier attempt stays on record"
                             },
                             "average_score": {
                               "anyOf": [
@@ -4782,13 +4785,16 @@
                                     "type": "integer"
                                   },
                                   "completed": {
-                                    "type": "integer"
+                                    "type": "integer",
+                                    "description": "Candidates whose attempt ended: submitted, timed out or disqualified"
                                   },
                                   "timed_out": {
-                                    "type": "integer"
+                                    "type": "integer",
+                                    "description": "Of the completed, how many ran out of time"
                                   },
                                   "disqualified": {
-                                    "type": "integer"
+                                    "type": "integer",
+                                    "description": "Of the completed, how many were disqualified"
                                   },
                                   "failed": {
                                     "type": "integer",
@@ -4804,7 +4810,7 @@
                                   },
                                   "retaking": {
                                     "type": "integer",
-                                    "description": "Candidates who were reassigned and have not finished the new attempt. They keep counting with the attempt they finished before (its status, score and verdict) until the new one ends, so averages and rates do not jump when a retake is sent"
+                                    "description": "Candidates who were reassigned and have not finished the new attempt. They are not counted as completed, and their earlier score and verdict are not in the totals, until the new attempt ends. The earlier attempt stays on record"
                                   },
                                   "average_score": {
                                     "anyOf": [
@@ -8630,13 +8636,16 @@
                               "type": "integer"
                             },
                             "completed": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Candidates whose attempt ended: submitted, timed out or disqualified"
                             },
                             "timed_out": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Of the completed, how many ran out of time"
                             },
                             "disqualified": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Of the completed, how many were disqualified"
                             },
                             "failed": {
                               "type": "integer",
@@ -8652,7 +8661,7 @@
                             },
                             "retaking": {
                               "type": "integer",
-                              "description": "Candidates who were reassigned and have not finished the new attempt. They keep counting with the attempt they finished before (its status, score and verdict) until the new one ends, so averages and rates do not jump when a retake is sent"
+                              "description": "Candidates who were reassigned and have not finished the new attempt. They are not counted as completed, and their earlier score and verdict are not in the totals, until the new attempt ends. The earlier attempt stays on record"
                             },
                             "average_score": {
                               "anyOf": [
@@ -8715,13 +8724,16 @@
                                     "type": "integer"
                                   },
                                   "completed": {
-                                    "type": "integer"
+                                    "type": "integer",
+                                    "description": "Candidates whose attempt ended: submitted, timed out or disqualified"
                                   },
                                   "timed_out": {
-                                    "type": "integer"
+                                    "type": "integer",
+                                    "description": "Of the completed, how many ran out of time"
                                   },
                                   "disqualified": {
-                                    "type": "integer"
+                                    "type": "integer",
+                                    "description": "Of the completed, how many were disqualified"
                                   },
                                   "failed": {
                                     "type": "integer",
@@ -8737,7 +8749,7 @@
                                   },
                                   "retaking": {
                                     "type": "integer",
-                                    "description": "Candidates who were reassigned and have not finished the new attempt. They keep counting with the attempt they finished before (its status, score and verdict) until the new one ends, so averages and rates do not jump when a retake is sent"
+                                    "description": "Candidates who were reassigned and have not finished the new attempt. They are not counted as completed, and their earlier score and verdict are not in the totals, until the new attempt ends. The earlier attempt stays on record"
                                   },
                                   "average_score": {
                                     "anyOf": [
@@ -8896,13 +8908,16 @@
                               "type": "integer"
                             },
                             "completed": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Candidates whose attempt ended: submitted, timed out or disqualified"
                             },
                             "timed_out": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Of the completed, how many ran out of time"
                             },
                             "disqualified": {
-                              "type": "integer"
+                              "type": "integer",
+                              "description": "Of the completed, how many were disqualified"
                             },
                             "failed": {
                               "type": "integer",
@@ -8918,7 +8933,7 @@
                             },
                             "retaking": {
                               "type": "integer",
-                              "description": "Candidates who were reassigned and have not finished the new attempt. They keep counting with the attempt they finished before (its status, score and verdict) until the new one ends, so averages and rates do not jump when a retake is sent"
+                              "description": "Candidates who were reassigned and have not finished the new attempt. They are not counted as completed, and their earlier score and verdict are not in the totals, until the new attempt ends. The earlier attempt stays on record"
                             },
                             "average_score": {
                               "anyOf": [
