@@ -3,7 +3,9 @@ title: "Credits"
 description: "See the credits your organisation can spend and where they were used."
 ---
 
-A campaign spends credits when candidates are verified. Read what is left before you send a large campaign: a campaign without enough credits answers `402 INSUFFICIENT_CREDITS`.
+A campaign spends credits when candidates are verified. Read what is left before you send a large campaign: a campaign that would take you past your credit limit answers `402 INSUFFICIENT_CREDITS`.
+
+Your live credits may go below zero, down to your **credit limit** (1,000 unless Record sets another for you). Test credits stop at zero. Check `wallet.available`, not `wallet.balance`, to know what you can still spend.
 
 | Needs | You get | Scope |
 |---|---|---|
@@ -47,7 +49,9 @@ data = res.json()["data"]
     "wallet": {
       "granted": 50000,
       "consumed": 18250,
-      "balance": 31750
+      "balance": 31750,
+      "credit_limit": 1000,
+      "available": 32750
     }
   }
 }

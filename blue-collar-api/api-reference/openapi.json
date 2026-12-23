@@ -11176,7 +11176,7 @@
             }
           },
           "402": {
-            "description": "`INSUFFICIENT_CREDITS`: Not enough credits (1 per candidate when skill verification is on).",
+            "description": "`INSUFFICIENT_CREDITS`: The campaign would take you past your credit limit (1 credit charge per candidate when skill verification is on).",
             "content": {
               "application/json": {
                 "schema": {
@@ -17818,7 +17818,7 @@
           "Credits"
         ],
         "summary": "Your credits",
-        "description": "The credits your organisation can spend.\n\n**Scope:** `credits:read`",
+        "description": "The credits your organisation can spend. Live credits may go below 0, down to `-credit_limit`; `available` is what is left to spend. Test credits stop at 0.\n\n**Scope:** `credits:read`",
         "parameters": [],
         "responses": {
           "200": {
@@ -17891,7 +17891,15 @@
                                 },
                                 "balance": {
                                   "type": "number",
-                                  "description": "Credits left: what a campaign can spend now"
+                                  "description": "Credits left. Below 0 when you have used more than was added (live wallet only)"
+                                },
+                                "credit_limit": {
+                                  "type": "number",
+                                  "description": "How far below 0 the balance may go. 0 for test credits"
+                                },
+                                "available": {
+                                  "type": "number",
+                                  "description": "What a campaign can spend now: balance plus credit_limit, never below 0"
                                 }
                               }
                             },
@@ -17916,7 +17924,9 @@
                     "wallet": {
                       "granted": 50000,
                       "consumed": 18250,
-                      "balance": 31750
+                      "balance": 31750,
+                      "credit_limit": 1000,
+                      "available": 32750
                     }
                   }
                 }

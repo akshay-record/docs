@@ -387,7 +387,7 @@
       [
         402,
         "INSUFFICIENT_CREDITS",
-        "Not enough credits (1 per candidate when skill verification is on)."
+        "The campaign would take you past your credit limit (1 credit charge per candidate when skill verification is on)."
       ],
       [
         403,
@@ -773,7 +773,7 @@
   },
   "getCredits": {
     "title": "Your credits",
-    "description": "The credits your organisation can spend.",
+    "description": "The credits your organisation can spend. Live credits may go below 0, down to `-credit_limit`; `available` is what is left to spend. Test credits stop at 0.",
     "errors": []
   },
   "listCreditUsage": {

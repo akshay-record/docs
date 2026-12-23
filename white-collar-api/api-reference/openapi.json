@@ -5884,7 +5884,7 @@
             }
           },
           "402": {
-            "description": "`INSUFFICIENT_CREDITS`: the organisation cannot pay for the invitations. Nothing was created or sent.",
+            "description": "`INSUFFICIENT_CREDITS`: the invitations would take the organisation past its credit limit. Nothing was created or sent.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6455,7 +6455,7 @@
           "Campaigns"
         ],
         "summary": "Resume a paused campaign",
-        "description": "The invitations that were held go out, in the background. 402 if the organisation cannot pay for them. A closed job cannot resume its campaigns: reopen it first.\n\n**Scope:** `wc_campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
+        "description": "The invitations that were held go out, in the background. 402 if they would take the organisation past its credit limit. A closed job cannot resume its campaigns: reopen it first.\n\n**Scope:** `wc_campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
         "parameters": [
           {
             "name": "campaign_id",
@@ -6617,7 +6617,7 @@
             }
           },
           "402": {
-            "description": "`INSUFFICIENT_CREDITS`: the organisation cannot pay for the invitations. Nothing was created or sent.",
+            "description": "`INSUFFICIENT_CREDITS`: the invitations would take the organisation past its credit limit. Nothing was created or sent.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9121,7 +9121,7 @@
           "Credits"
         ],
         "summary": "Your available credits",
-        "description": "The credits your organisation can spend on white-collar assessments, for the mode of your key: a test key reads the test credits, a live key the live credits. The two are separate balances. `wallet` is null, with `wallet_configured` false, when there is no balance for this mode (for example test credits that were never set up). Credits are used when an invitation is sent and are added only by Record. Needs `wc_credits:read`.\n\n**Scope:** `wc_credits:read`",
+        "description": "The credits your organisation can spend on white-collar assessments, for the mode of your key: a test key reads the test credits, a live key the live credits. The two are separate balances. Live credits may go below 0, down to `-credit_limit`; `available` is what is left to spend. Test credits stop at 0. `wallet` is null, with `wallet_configured` false, when there is no balance for this mode (for example test credits that were never set up). Credits are used when an invitation is sent and are added only by Record. Needs `wc_credits:read`.\n\n**Scope:** `wc_credits:read`",
         "parameters": [],
         "responses": {
           "200": {
@@ -9194,7 +9194,15 @@
                                 },
                                 "balance": {
                                   "type": "number",
-                                  "description": "Credits left: what a send can spend now"
+                                  "description": "Credits left. Below 0 when you have used more than was added (live wallet only)"
+                                },
+                                "credit_limit": {
+                                  "type": "number",
+                                  "description": "How far below 0 the balance may go. 0 for test credits"
+                                },
+                                "available": {
+                                  "type": "number",
+                                  "description": "What a send can spend now: balance plus credit_limit, never below 0"
                                 }
                               }
                             },

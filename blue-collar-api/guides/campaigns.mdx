@@ -167,7 +167,7 @@ Save `data.campaign.campaign_id` for the next step.
 | Error | When |
 |---|---|
 | 400 `VALIDATION_FAILED` | Both or neither of `mandate_id` / `job_id`, or no usable phone number. |
-| 402 `INSUFFICIENT_CREDITS` | Not enough credits (1 per candidate when skill verification is on). |
+| 402 `INSUFFICIENT_CREDITS` | The campaign would take you past your [credit limit](/blue-collar-api/guides/credits) (1 credit charge per candidate when skill verification is on). |
 | 403 `FORBIDDEN` | TEST key with a number not on its list, or the mandate was made in the playground. |
 | 404 `NOT_FOUND` | No such mandate. |
 | 409 `CONFLICT` | Mandate is closed, or campaign `external_id` is taken. |

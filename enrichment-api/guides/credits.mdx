@@ -11,7 +11,9 @@ The key's mode picks the wallet. A `VFN_TEST_` key sees the test wallet and a `V
 
 ## Check what you have
 
-[`GET /enrichment-credits`](/api-reference/enrichment-credits/your-available-credits) returns the wallet and how many more candidates the balance covers.
+[`GET /enrichment-credits`](/api-reference/enrichment-credits/your-available-credits) returns the wallet and how many more candidates you can still add.
+
+Your live credits may go below zero, down to your **credit limit** (1,000 unless Record sets another for you). Test credits stop at zero. `available` is what you can still spend: `balance` plus `credit_limit`.
 
 ```json
 {
@@ -21,13 +23,13 @@ The key's mode picks the wallet. A `VFN_TEST_` key sees the test wallet and a `V
     "currency": "INR",
     "billing_configured": true,
     "wallet_configured": true,
-    "wallet": { "granted": 1000, "consumed": 500, "balance": 500 },
-    "candidates_affordable": 62
+    "wallet": { "granted": 1000, "consumed": 500, "balance": 500, "credit_limit": 1000, "available": 1500 },
+    "candidates_affordable": 187
   }
 }
 ```
 
-Read it before you start a campaign. A campaign that costs more than the balance is refused with `402 INSUFFICIENT_CREDITS` and nothing is created: the whole batch is checked first.
+Read it before you start a campaign. A campaign that costs more than `available` is refused with `402 INSUFFICIENT_CREDITS` and nothing is created: the whole batch is checked first.
 
 <Note>
   Missing data is a normal answer, not an error. With no billing account you get `200` with `billing_configured: false`. A test wallet that was never set up gives `wallet_configured: false` and `wallet: null`: nothing can be spent from it, and it is not unlimited.

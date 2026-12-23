@@ -106,7 +106,7 @@ data = res.json()["data"]
 }
 ```
 
-**Errors:** `400 VALIDATION_FAILED` (no contactable number, or a field wrong), `402 INSUFFICIENT_CREDITS` (the organisation's credits do not cover the whole batch; nothing is created), `403 FORBIDDEN` (the TEST limit), `404 NOT_FOUND` (no such enrichment, or it is archived), `429 DAILY_CAP` (the key's daily allowance of different people is used up).
+**Errors:** `400 VALIDATION_FAILED` (no contactable number, or a field wrong), `402 INSUFFICIENT_CREDITS` (the whole batch would take the organisation past its credit limit; nothing is created), `403 FORBIDDEN` (the TEST limit), `404 NOT_FOUND` (no such enrichment, or it is archived), `429 DAILY_CAP` (the key's daily allowance of different people is used up).
 
 ### List campaigns
 
