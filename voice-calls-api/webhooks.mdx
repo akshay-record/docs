@@ -1,0 +1,36 @@
+---
+title: "Webhooks"
+description: "Be told when a call ends, a candidate responds or a campaign finishes."
+---
+
+Save an HTTPS address in the dashboard under **API integration**. You get a signing secret that starts with `whsec_`.
+
+## Events
+
+| Event | When | `data` |
+|---|---|---|
+| `call.connected` | a call was picked up and ended | `call_id`, `campaign_id`, `candidate_id`, `called_at`, `duration_seconds`, `minutes`, `credits` |
+| `call.not_connected` | a call was not picked up | the same |
+| `call.responded` | the candidate's answers are ready | `call_id`, `campaign_id`, `candidate_id`, `interested`, `answered`, `questions` |
+| `campaign.completed` | nobody is left to call | `call_id`, `campaign_id`, `completed_at` |
+
+```json
+{
+  "id": "evt_…",
+  "event": "call.responded",
+  "mode": "live",
+  "created_at": "2026-12-23T10:00:00.000Z",
+  "data": { "call_id": "V_JM_…", "campaign_id": "V_CP_…", "candidate_id": "V_CD_…", "interested": true, "answered": 9, "questions": 10 }
+}
+```
+
+## Check the signature
+
+`x-record-signature` is the HMAC-SHA256 (hex) of `<x-record-timestamp>.<raw body>` with your secret.
+
+```js
+const expected = crypto.createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest("hex");
+const valid = crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature));
+```
+
+Answer with any `2xx` within 8 seconds. Otherwise we try twice more, then drop the event, so use the logs to catch up on anything missed.
