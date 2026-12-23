@@ -46,11 +46,6 @@ description: "From an API key to your first candidate result in a few calls."
       title: "Warehouse Associate (Forklift)",
       company_name: "Acme Logistics Pvt Ltd",
       location: { city: "Chennai", state: "Tamil Nadu" },
-      experience: { min_years: 1, max_years: 4 },
-      salary: { min: 18000, max: 22000 },
-      employment_type: "Full-time",
-      shift: "Day shift",
-      description: "Operate forklifts in a 24x7 warehouse.",
       skills: [
         { skill_id: "sk_36440" },
         { skill_id: "sk_38973" },
@@ -76,11 +71,6 @@ description: "From an API key to your first candidate result in a few calls."
         "title": "Warehouse Associate (Forklift)",
         "company_name": "Acme Logistics Pvt Ltd",
         "location": {"city": "Chennai", "state": "Tamil Nadu"},
-        "experience": {"min_years": 1, "max_years": 4},
-        "salary": {"min": 18000, "max": 22000},
-        "employment_type": "Full-time",
-        "shift": "Day shift",
-        "description": "Operate forklifts in a 24x7 warehouse.",
         "skills": [
             {"skill_id": "sk_36440"},
             {"skill_id": "sk_38973"},
@@ -139,7 +129,7 @@ const campaign_id = campaign.campaign_id;
     ```
 
     ```python Python
-    res = call("GET", f"/api/v1/partner/campaigns/{campaign_id}/results?updated_since=2026-11-20T00:00:00Z")
+    res = call("GET", f"/api/v1/partner/campaigns/{campaign_id}/results")
     items = res.json()["data"]["items"]
     ```
 

@@ -22,14 +22,6 @@ Use a **TEST** key. Copy the [signing helper](/white-collar-api/authentication#s
     ```
   </Step>
 
-  <Step title="Find the skills">
-    Skills come from Record's [skill library](/white-collar-api/guides/skills).
-    ```javascript
-    const found = (await (await call("GET", "/api/v1/partner/white-collar/skills/search?q=postgres")).json()).data;
-    // found.items[0]  →  { skill_id: "sk_27371", name: "PostgreSQL", coding: true, … }
-    ```
-  </Step>
-
   <Step title="Create the job mandate">
     ```javascript
     const mandate = (await (await call("POST", "/api/v1/partner/white-collar/mandates", {

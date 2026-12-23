@@ -11,7 +11,6 @@ description: "Base URL, response format, paging, idempotency and data access."
 | Transport | HTTPS only. Plain HTTP answers `403 HTTPS_REQUIRED`. |
 | Body | JSON (`application/json`, UTF-8), at most 256 KB. |
 | Naming | `snake_case` fields. |
-| Your own ids | `external_id` and `job_id` are optional everywhere. Without them, use Record's ids: `workflow_id`, `mandate_id`, `campaign_id` and `candidate_id`. |
 | Times | ISO 8601 in UTC, for example `2026-10-05T12:41:10.000Z`. |
 
 ## Response format
@@ -80,7 +79,7 @@ Send an `Idempotency-Key` header (a new UUID) on writes. A retry with the same k
 ## What you can read and change
 
 - **Reads** cover everything in your organisation, project and mode: objects made through the API and in the Record playground. `is_external: true` marks the ones made through the API.
-- **Changes** apply to everything in your organisation, project and mode, whether it was made in the playground or through the API. `is_external` keeps saying where an object came from.
+- **Changes** apply only to what you created through the API. Anything made in the playground answers `403 FORBIDDEN`.
 - **Test and live** data are separate. A TEST key never sees live objects, and the reverse.
 - **There is no delete.** Close a job mandate when it is filled; nothing is erased, and results stay readable.
 - Another organisation's objects answer `404 NOT_FOUND`.

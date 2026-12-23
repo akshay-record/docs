@@ -132,11 +132,11 @@
   },
   "listEmploymentTypes": {
     "title": "List employment types",
-    "description": "The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. `employment_type` takes only these values; any other text is refused."
+    "description": "The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. Other text is still accepted and kept as sent."
   },
   "listShifts": {
     "title": "List shifts",
-    "description": "The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. `shift` takes only these values; any other text is refused."
+    "description": "The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. Other text is still accepted and kept as sent."
   },
   "createMandate": {
     "title": "Create a job mandate",
@@ -147,9 +147,9 @@
       "skills": "Exactly 3 items: `{ skill_id }`, or `{ name, pending: true }` for a skill you requested.",
       "methods": "Which checks run. Leave out to get `skill_verification`, plus `data_enrichment` when you send questions.",
       "enrichment_questions": "1–5 items (up to 10 when `data_enrichment` is the only method) `{ key, type: yes_no | voice, text, knockout: yes | no, required }`. Needed when `data_enrichment` is on.",
-      "job_id": "Optional. Your own job id. If you send it, it must not be in use. Without it, use `mandate_id`.",
+      "job_id": "Your own job id. If you send it, it must not be in use.",
       "location_type": "`india` (default) or `abroad`. Same as the playground’s Abroad option.",
-      "location": "Required for an India job. A place in India: `{ city, state?, pincode? }` (find it with `GET /locations`). Not allowed when `location_type` is `abroad`.",
+      "location": "A place in India: `{ city, state?, pincode? }` (find it with `GET /locations`). Not allowed when `location_type` is `abroad`.",
       "countries": "Needed when `location_type` is `abroad`: 1–10 different ISO 3166-1 alpha-2 codes such as `SG` (list them with `GET /countries`; lower case is accepted and stored upper case). India (`IN`) cannot be picked. Not allowed for an India job.",
       "experience": "`{ min_years, max_years }`, whole years 0–50, `max_years` at least `min_years`. Send both. Leave it out to clear it on a replace.",
       "employment_type, shift": "Pick from `GET /employment-types` (Full-time, Part-time, Contract, …) and `GET /shifts` (Day shift, Night shift, Rotational, General). Other text up to 100 characters is kept as sent.",
@@ -200,7 +200,7 @@
   },
   "getMandateQuestionsById": {
     "title": "Get mandate questions",
-    "description": "See what a candidate will be asked, in `en` `ta` `hi` `kn` `te` `ml` `bn` or `mr` (English where a translation is not ready). Read-only: change them with `PUT …/questions`.",
+    "description": "See what a candidate will be asked, in `en` `ta` `hi` `kn` `te` or `ml` (English where a translation is not ready). Read-only: change them with `PUT …/questions`.",
     "errors": [
       [
         404,
@@ -239,6 +239,11 @@
         "No such mandate."
       ],
       [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ],
+      [
         409,
         "CONFLICT",
         "Closed, still `preparing` (wait Retry-After), or over 10 changes this hour."
@@ -253,6 +258,11 @@
         404,
         "NOT_FOUND",
         "No such mandate."
+      ],
+      [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
       ],
       [
         409,
@@ -281,6 +291,11 @@
         "No such mandate."
       ],
       [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ],
+      [
         409,
         "CONFLICT",
         "Closed, still `preparing`, or too many changes this hour."
@@ -300,6 +315,11 @@
         404,
         "NOT_FOUND",
         "No such mandate."
+      ],
+      [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
       ],
       [
         409,
@@ -328,6 +348,11 @@
         "No such mandate."
       ],
       [
+        403,
+        "FORBIDDEN",
+        "Mandate was made in the playground."
+      ],
+      [
         409,
         "CONFLICT",
         "Closed, still `preparing`, or too many changes this hour."
@@ -351,13 +376,13 @@
     "fields": {
       "mandate_id": "From the job mandate (or send your own `job_id` instead, never both).",
       "candidates": "1–1,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`.",
-      "name, external_id, language": "Campaign name, your unique id for it, language `en` `hi` `ta` `te` `kn` `ml` `bn` `mr` (default `en`)."
+      "name, external_id, language": "Campaign name, your unique id for it, language `en` `hi` `ta` `te` `kn` `ml` (default `en`)."
     },
     "errors": [
       [
         400,
         "VALIDATION_FAILED",
-        "Missing or malformed `mandate_id`, a `job_id` (not accepted here), or no usable phone number."
+        "Both or neither of `mandate_id` / `job_id`, or no usable phone number."
       ],
       [
         402,
@@ -367,7 +392,7 @@
       [
         403,
         "FORBIDDEN",
-        "TEST key with a number not on its list."
+        "TEST key with a number not on its list, or the mandate was made in the playground."
       ],
       [
         404,
@@ -408,48 +433,6 @@
       ]
     ]
   },
-  "addCampaignCandidates": {
-    "title": "Add candidates",
-    "description": "Add more people (up to 1,000 a call). A number already in the campaign is skipped, so resending is safe.",
-    "danger": true,
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "No such campaign."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "TEST key number not allowed."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "Campaign is completed / cancelled, or the job is closed."
-      ],
-      [
-        422,
-        "LIMIT_EXCEEDED",
-        "More than 20,000 candidates in the campaign."
-      ],
-      [
-        402,
-        "INSUFFICIENT_CREDITS",
-        "Not enough credits."
-      ],
-      [
-        400,
-        "VALIDATION_FAILED",
-        "No usable phone number in the batch."
-      ],
-      [
-        429,
-        "DAILY_CAP",
-        "2,000 different candidates already added today."
-      ]
-    ]
-  },
   "resendCampaignCandidateLink": {
     "title": "Resend a candidate link",
     "description": "Send one candidate’s link again over WhatsApp (and SMS) if they have not received or opened it. Get the `candidate_id` from `GET /campaigns/{campaign_id}/candidates` (look for `can_resend: true`). Only for a started campaign you created, and not while it is paused. A candidate who has completed or declined has nothing to resend. One send per candidate per minute.",
@@ -459,6 +442,11 @@
         404,
         "NOT_FOUND",
         "No such campaign or candidate."
+      ],
+      [
+        403,
+        "FORBIDDEN",
+        "Campaign was made in the playground."
       ],
       [
         409,
@@ -482,6 +470,11 @@
         "No such campaign."
       ],
       [
+        403,
+        "FORBIDDEN",
+        "Campaign was made in the playground."
+      ],
+      [
         409,
         "CONFLICT",
         "Not started yet, or not in a state that can be paused."
@@ -499,9 +492,14 @@
         "No such campaign."
       ],
       [
+        403,
+        "FORBIDDEN",
+        "Campaign was made in the playground."
+      ],
+      [
         409,
         "CONFLICT",
-        "Not paused, or the job is closed."
+        "Not paused, or the job is archived."
       ]
     ]
   },
@@ -550,7 +548,7 @@
   },
   "listCampaignResults": {
     "title": "List campaign results",
-    "description": "One record per candidate: `status` (pending, completed, declined, failed), `is_final` and `output` with what Record collected. Poll it with `updated_since` (the time of your last poll) and read `is_final`: `false` means the result can still gain parts.",
+    "description": "One record per candidate: `status` (pending, completed, declined, failed) and `output` with what Record collected.",
     "errors": [
       [
         404,
@@ -566,7 +564,7 @@
   },
   "getResult": {
     "title": "Get a result",
-    "description": "One candidate's result record. Read `is_final` to know whether it can still change.",
+    "description": "The result of one candidate: `status` and what Record collected.",
     "errors": [
       [
         404,

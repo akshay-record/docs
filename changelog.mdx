@@ -12,6 +12,35 @@ Stay up to date with new features, improvements, and bug fixes shipped in Record
   - Candidates, candidate detail and results now include `location` ("City, State") and `pincode`: where the candidate opened the link. Both are `null` when the candidate did not share their location, and `pincode` is also `null` for candidates who opened the link before it was captured.
 </Update>
 
+<Update label="07/12/2026">
+  ## Verdict control and JD analytics
+
+  _v0.6.8_
+
+  **Platform**
+
+  - Recruiters can change the verdict on a candidate, from both the table and the report.
+  - Recruiters can say whether a verdict was right and why, from inside the report.
+  - Job descriptions now take employment type, a shift, and separate minimum and maximum experience.
+  - Job mandate analytics show drop-off at each step, follow-ups sent and how many replied after one.
+  - Not interested replies are broken down by reason: salary too low, too far from home, shift timings, already has a job, wants different work, not looking now, or a reason they type in.
+  - The result page hides answers that were not given, shows the verdict as Pending until the candidate takes the verification, and no longer marks untaken candidates as not a fit.
+  - The result page loads faster, blue collar most of all.
+
+  **Candidate experience**
+
+  - A photo of the candidate is captured during the video check and shown on the report.
+
+  **Enrichment Agent**
+
+  - Questions, translations and audio are prepared in all eight languages before any candidate is sent a campaign, so nobody gets a broken flow.
+
+  **Skill Verification Agent**
+
+  - Questions, translations and audio are prepared in all eight languages before sending.
+  - Numbers are checked for health before sending, and the system switches to another number when one hits its limit. Candidates without WhatsApp are separated properly instead of being called by mistake.
+</Update>
+
 <Update label="30/11/2026">
   ## Billing, sharing and downloads
 

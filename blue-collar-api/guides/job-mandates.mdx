@@ -55,7 +55,7 @@ Repeat `GET /mandates/{mandate_id}` until `status` is `ready`. A campaign create
 | Skill questions (the 3 Record writes) | Regenerate only | `PUT …/questions` with `skill_questions.regenerate`: all 3 or chosen slots. Record writes the new text; you cannot supply or edit it. Changing the skills also regenerates them. Read them with `GET …/questions`. |
 | Interest questions | No | A fixed prompt per language ("Apart from the job, what other work have you done?"). You can only switch it on or off by adding or removing `interest_collection` in `methods`. |
 
-Any change is refused with `409 CONFLICT` while the mandate is `preparing` (wait for `Retry-After`), and a mandate takes at most 10 changes an hour. Mandates made in the playground can be changed the same way as ones made through the API. A full replace overwrites the questions and settings with what you send; a partial change (methods, skills, questions) starts from what the playground stored.
+Any change is refused with `409 CONFLICT` while the mandate is `preparing` (wait for `Retry-After`), and a mandate takes at most 10 changes an hour. Only mandates created through the API can be changed; playground mandates answer `403 FORBIDDEN`.
 
 ## Close the job
 
@@ -1115,7 +1115,7 @@ Can also return the [common errors](/blue-collar-api/reference/errors).
 
 `GET /mandates/{mandate_id}/questions`
 
-See what a candidate will be asked, in `en` `ta` `hi` `kn` `te` `ml` `bn` or `mr` (English where a translation is not ready). Read-only: change them with `PUT …/questions`.
+See what a candidate will be asked, in `en` `ta` `hi` `kn` `te` or `ml` (English where a translation is not ready). Read-only: change them with `PUT …/questions`.
 
 **Scope:** `mandates:read` or `mandates:write`
 
