@@ -15,7 +15,7 @@ A job mandate is one role. It holds the job details, the assessment settings (di
 | `job_title`, `company`, `experience`, `job_description`, `skills` | The job. The questions are written from these and the assessment settings. |
 | `assessment.difficulty` | `easy`, `medium` or `hard`. |
 | `assessment.question_types` | `[{ id, label, enabled, count, marks_each }]`. `id` is one of the [question types](#question-types). |
-| `assessment.total_marks` | What the enabled question types add up to. |
+| `assessment.total_marks` | What the enabled question types add up to. At most 1000. |
 | `assessment.pass_mark` | The score that counts as a pass. Not above `total_marks`. |
 | `assessment.duration_minutes` | Minutes a candidate has. |
 | `questions` | `{ status, count, generated_at }`. See [statuses](/white-collar-api/reference/statuses#questions). |
@@ -93,6 +93,7 @@ The playground shows the same types as "MCQ", "True / False", "Short answer", "L
 
 Rules the API checks:
 
+- An assessment holds at most 1000 questions in all (200 of one type) and at most 1000 marks in total; more is refused with `400`.
 - `total_marks` is optional. It defaults to the sum of the enabled question types; if you send it, it must equal that sum (`400` otherwise).
 - `pass_mark` cannot be higher than the total marks.
 - `skills`: up to 3, each `{ "skill_id" }` from the [skill library](/white-collar-api/guides/skills); an unknown id or free text is refused with `400`. Coding questions need at least one skill with `coding: true`. `job_description`: up to 5000 characters. `question_types`: each type at most once, at least one enabled.
@@ -123,13 +124,13 @@ A campaign can be created once the job's questions are `ready`. You have two way
 
 Record starts writing the questions **as soon as you post a mandate**, so you do not need this call for a new job: read `GET /mandates/{mandate_id}/questions` until `status` is `ready`. Send `generate_questions: false` when you post the mandate if you will supply your own. While questions are being written, saving questions, generating again or changing the job answers `409`; retry after a few seconds.
 
-Use this call to write them again, for example after a change marked them `outdated` or if they never became `ready`. Record's AI writes the assessment from the job details and the assessment settings, replacing any questions the job had. The call waits for the questions and **can take up to a minute**: if it times out, send the same call again with the same `Idempotency-Key`. A `502` means the questions could not be written; nothing changed, so try again.
+Use this call to write them again, for example after a change marked them `outdated` or if they never became `ready`. Record's AI writes the assessment from the job details and the assessment settings, replacing any questions the job had. For up to 60 questions the call waits for them and **can take up to a minute**: if it times out, send the same call again with the same `Idempotency-Key`. For more than 60 questions the questions are written in the background, which can take well over half an hour: the call answers `202` at once with `status: generating` and `progress`, and you read `GET /mandates/{mandate_id}/questions` until `status` is `ready` (or `failed`, when you call this again). Asking again while it runs joins the run; no second one starts. A `502` means the questions could not be written; nothing changed, so try again.
 
 ### Supply your own questions
 
 `PUT /mandates/{mandate_id}/questions` · scope `wc_mandates:write`
 
-Replaces the job's questions with 1 to 200 of yours and marks them `ready`. Sending the same list again changes nothing. The marks and question types follow the questions you send; Record remembers the original mix, so asking Record to write the questions again (`POST /mandates/{mandate_id}/questions/generate`) goes back to it.
+Replaces the job's questions with 1 to 1000 of yours and marks them `ready`. Sending the same list again changes nothing. The marks and question types follow the questions you send; Record remembers the original mix, so asking Record to write the questions again (`POST /mandates/{mandate_id}/questions/generate`) goes back to it.
 
 | Field | |
 |---|---|

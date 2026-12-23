@@ -2067,13 +2067,13 @@
                       "total_marks": {
                         "type": "number",
                         "exclusiveMinimum": 0,
-                        "maximum": 10000,
+                        "maximum": 1000,
                         "description": "Optional: defaults to what the enabled question types add up to; if sent, it must equal that sum"
                       },
                       "pass_mark": {
                         "type": "number",
                         "exclusiveMinimum": 0,
-                        "maximum": 10000,
+                        "maximum": 1000,
                         "description": "The score that counts as a pass (verdict hire). Not above the total marks"
                       },
                       "duration_minutes": {
@@ -2271,9 +2271,11 @@
                               "enum": [
                                 "none",
                                 "ready",
-                                "outdated"
+                                "outdated",
+                                "generating",
+                                "failed"
                               ],
-                              "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign"
+                              "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign. generating: the questions are being written in the background (a large set takes a long time); read the mandate again until it is ready. failed: the run gave up; POST /mandates/{id}/questions/generate tries again"
                             },
                             "count": {
                               "type": "integer"
@@ -2568,9 +2570,11 @@
                                     "enum": [
                                       "none",
                                       "ready",
-                                      "outdated"
+                                      "outdated",
+                                      "generating",
+                                      "failed"
                                     ],
-                                    "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign"
+                                    "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign. generating: the questions are being written in the background (a large set takes a long time); read the mandate again until it is ready. failed: the run gave up; POST /mandates/{id}/questions/generate tries again"
                                   },
                                   "count": {
                                     "type": "integer"
@@ -2839,9 +2843,11 @@
                               "enum": [
                                 "none",
                                 "ready",
-                                "outdated"
+                                "outdated",
+                                "generating",
+                                "failed"
                               ],
-                              "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign"
+                              "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign. generating: the questions are being written in the background (a large set takes a long time); read the mandate again until it is ready. failed: the run gave up; POST /mandates/{id}/questions/generate tries again"
                             },
                             "count": {
                               "type": "integer"
@@ -3079,13 +3085,13 @@
                       "total_marks": {
                         "type": "number",
                         "exclusiveMinimum": 0,
-                        "maximum": 10000,
+                        "maximum": 1000,
                         "description": "Optional: defaults to what the enabled question types add up to; if sent, it must equal that sum"
                       },
                       "pass_mark": {
                         "type": "number",
                         "exclusiveMinimum": 0,
-                        "maximum": 10000,
+                        "maximum": 1000,
                         "description": "The score that counts as a pass (verdict hire). Not above the total marks"
                       },
                       "duration_minutes": {
@@ -3241,9 +3247,11 @@
                               "enum": [
                                 "none",
                                 "ready",
-                                "outdated"
+                                "outdated",
+                                "generating",
+                                "failed"
                               ],
-                              "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign"
+                              "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign. generating: the questions are being written in the background (a large set takes a long time); read the mandate again until it is ready. failed: the run gave up; POST /mandates/{id}/questions/generate tries again"
                             },
                             "count": {
                               "type": "integer"
@@ -3509,9 +3517,11 @@
                               "enum": [
                                 "none",
                                 "ready",
-                                "outdated"
+                                "outdated",
+                                "generating",
+                                "failed"
                               ],
-                              "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign"
+                              "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign. generating: the questions are being written in the background (a large set takes a long time); read the mandate again until it is ready. failed: the run gave up; POST /mandates/{id}/questions/generate tries again"
                             },
                             "count": {
                               "type": "integer"
@@ -3767,9 +3777,11 @@
                               "enum": [
                                 "none",
                                 "ready",
-                                "outdated"
+                                "outdated",
+                                "generating",
+                                "failed"
                               ],
-                              "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign"
+                              "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign. generating: the questions are being written in the background (a large set takes a long time); read the mandate again until it is ready. failed: the run gave up; POST /mandates/{id}/questions/generate tries again"
                             },
                             "count": {
                               "type": "integer"
@@ -3915,9 +3927,11 @@
                           "enum": [
                             "none",
                             "ready",
-                            "outdated"
+                            "outdated",
+                            "generating",
+                            "failed"
                           ],
-                          "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign"
+                          "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign. generating: the questions are being written in the background (a large set takes a long time); read the mandate again until it is ready. failed: the run gave up; POST /mandates/{id}/questions/generate tries again"
                         },
                         "generated_at": {
                           "anyOf": [
@@ -4063,7 +4077,7 @@
           "Questions"
         ],
         "summary": "Supply your own questions",
-        "description": "Replaces the job's questions with the ones sent (1 to 200) and marks them `ready`. Their marks should add up to the assessment's total marks: `total_marks` in the answer is the sum, so you can check it. Sending the same list again changes nothing.\n\n**Scope:** `wc_mandates:write` · **Idempotency-Key:** optional",
+        "description": "Replaces the job's questions with the ones sent (1 to 1000) and marks them `ready`. Their marks should add up to the assessment's total marks: `total_marks` in the answer is the sum, so you can check it. Sending the same list again changes nothing.\n\n**Scope:** `wc_mandates:write` · **Idempotency-Key:** optional",
         "parameters": [
           {
             "name": "mandate_id",
@@ -4261,9 +4275,11 @@
                           "enum": [
                             "none",
                             "ready",
-                            "outdated"
+                            "outdated",
+                            "generating",
+                            "failed"
                           ],
-                          "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign"
+                          "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign. generating: the questions are being written in the background (a large set takes a long time); read the mandate again until it is ready. failed: the run gave up; POST /mandates/{id}/questions/generate tries again"
                         },
                         "generated_at": {
                           "anyOf": [
@@ -4459,9 +4475,11 @@
                           "enum": [
                             "none",
                             "ready",
-                            "outdated"
+                            "outdated",
+                            "generating",
+                            "failed"
                           ],
-                          "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign"
+                          "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign. generating: the questions are being written in the background (a large set takes a long time); read the mandate again until it is ready. failed: the run gave up; POST /mandates/{id}/questions/generate tries again"
                         },
                         "generated_at": {
                           "anyOf": [
@@ -5107,9 +5125,11 @@
                                     "enum": [
                                       "none",
                                       "ready",
-                                      "outdated"
+                                      "outdated",
+                                      "generating",
+                                      "failed"
                                     ],
-                                    "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign"
+                                    "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign. generating: the questions are being written in the background (a large set takes a long time); read the mandate again until it is ready. failed: the run gave up; POST /mandates/{id}/questions/generate tries again"
                                   },
                                   "count": {
                                     "type": "integer"
