@@ -19,6 +19,8 @@ description: "The states of a job mandate, its questions, a campaign and a candi
 | `none` | The job has no questions yet. |
 | `ready` | The questions match the job and the assessment settings. A campaign can be created. |
 | `outdated` | The job or its assessment was changed after the questions were written. Write or save the questions again before the next campaign. |
+| `generating` | Record is writing the questions in the background (a large set takes a long time). Read the mandate again until it is `ready`. |
+| `failed` | The run gave up. Call `POST /mandates/{mandate_id}/questions/generate` to try again. |
 
 ## Campaigns
 
