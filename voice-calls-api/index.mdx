@@ -14,15 +14,17 @@ Record calls your candidates, asks the questions you choose and gives you the an
 
 <Steps>
   <Step title="Create a call">
-    The job and 1 to 15 questions (yes/no or voice). You get `call_id`. Wait until its `status` is `ready`: the questions are being translated.
+    The job and 1 to 10 questions, each with an optional preferred answer. You get `call_id`. Wait until its `status` is `ready`: the questions are being translated.
   </Step>
   <Step title="Start a campaign">
     Names and phone numbers. Record starts calling in the next calling window. You get `campaign_id`.
   </Step>
   <Step title="Read the results">
-    Read the counts, the list of candidates and one report per candidate, or receive [webhooks](/voice-calls-api/webhooks).
+    Ask for what has changed, then read the counts and one report per candidate. See [Get your results](/voice-calls-api/reference#get-your-results).
   </Step>
 </Steps>
+
+To do all of it in one request, use [Call now](/voice-calls-api/reference#call-now).
 
 ## How calling works
 
@@ -31,9 +33,10 @@ Record calls your candidates, asks the questions you choose and gives you the an
 | Calling window | 9:00 AM to 9:00 PM IST, Monday to Sunday |
 | Calls per candidate | 3 in total, 4 hours apart |
 | Stops early when | the candidate answers at least one question, or says they are not interested |
-| "Call me later" | the 3 calls start again 4 hours later, up to 3 times |
-| Languages | `english`, `tamil`, `hindi`, `telugu`, `kannada`, `malayalam`, `bengali`, `marathi`. The call opens in the campaign's language and switches if asked. |
+| Repeat calls | ask every question again from the first one |
+| "Call me later" | the 3 calls start again 4 hours later, up to 3 times. Answers given before that are not kept. |
+| Languages | `english`, `tamil`, `hindi`, `telugu`, `kannada`, `malayalam`, `bengali`, `marathi`. The call opens in English and asks the candidate which language they want. The campaign's `language` is used if they don't name one; it is `english` unless you send another. |
 | Credits | charged for each started minute of a connected call. Unanswered calls are free. |
 | Not enough credits | a call already running finishes, then further calls wait |
 
-A candidate who is not interested counts as responded, and a candidate who responded counts as connected.
+A candidate is **completed** when they answer every question or say they are not interested. Completed candidates also count as answered.

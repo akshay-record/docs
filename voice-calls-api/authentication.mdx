@@ -59,6 +59,8 @@ Field names are `snake_case`. A success is `{ "success": true, "data": … }`; a
 | 400 | Something in the request is wrong; `details` says what |
 | 401 | Missing or wrong key or signature, clock too far off, or a replayed request |
 | 403 | The key lacks the scope, or voice calls are not turned on for the organization |
+| 402 | Not enough credits to start calling |
 | 404 | No such call, campaign or candidate |
+| 409 | The job is closed or could not be prepared, `job_id` is already used, or the same `Idempotency-Key` is still running or was used for another request |
 | 429 | Too many requests; wait `Retry-After` seconds |
 | 503 | This API is not available on this address |

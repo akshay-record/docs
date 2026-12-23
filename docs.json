@@ -499,8 +499,7 @@
             "pages": [
               "voice-calls-api/index",
               "voice-calls-api/authentication",
-              "voice-calls-api/reference",
-              "voice-calls-api/webhooks"
+              "voice-calls-api/reference"
             ]
           }
         ]
