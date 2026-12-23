@@ -2769,6 +2769,28 @@
                                   }
                                 ]
                               },
+                              "location": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Where the candidate opened the link, \"City, State\"; null when they did not share their location"
+                              },
+                              "pincode": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Postal code of that place; null when unknown (older candidates have none)"
+                              },
                               "campaign_id": {
                                 "type": "string"
                               },
@@ -2859,6 +2881,8 @@
                         "phone_number": "+919876543210",
                         "status": "completed",
                         "language": "english",
+                        "location": "Chennai, Tamil Nadu",
+                        "pincode": "600001",
                         "campaign_id": "EC_261121095438377TFUX07WN2XT42V",
                         "is_completed": true,
                         "completed_channel": "whatsapp",
@@ -3022,6 +3046,28 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "location": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Where the candidate opened the link, \"City, State\"; null when they did not share their location"
+                        },
+                        "pincode": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Postal code of that place; null when unknown (older candidates have none)"
                         },
                         "campaign_id": {
                           "type": "string"
@@ -3269,6 +3315,8 @@
                     "phone_number": "+919876543210",
                     "status": "completed",
                     "language": "english",
+                    "location": "Chennai, Tamil Nadu",
+                    "pincode": "600001",
                     "campaign_id": "EC_261121095438377TFUX07WN2XT42V",
                     "is_interested": true,
                     "is_completed": true,
@@ -3490,6 +3538,28 @@
                               "phone_number": {
                                 "type": "string"
                               },
+                              "location": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Where the candidate opened the link, \"City, State\"; null when they did not share their location"
+                              },
+                              "pincode": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Postal code of that place; null when unknown"
+                              },
                               "status": {
                                 "type": "string",
                                 "description": "completed or not_interested when final; queued, sent or responded while they are still going"
@@ -3611,6 +3681,8 @@
                         "external_id": "cand-1001",
                         "name": "Ravi Kumar",
                         "phone_number": "+919876543210",
+                        "location": "Chennai, Tamil Nadu",
+                        "pincode": "600001",
                         "campaign_id": "EC_261121095438377TFUX07WN2XT42V",
                         "status": "completed",
                         "completed_channel": "whatsapp",
