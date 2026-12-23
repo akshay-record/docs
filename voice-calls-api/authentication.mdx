@@ -1,0 +1,64 @@
+---
+title: "Authentication"
+description: "Sign every request with your API key pair."
+---
+
+Create a key in the dashboard under **API integration**, then ask Record to turn the Voice Calls API on for that key. You use both halves of the pair: the key id (`VFN_LIVE_…` or `VFN_TEST_…`) and its secret, which is shown only once. The secret is never sent; it signs each request.
+
+| Header | Value |
+|---|---|
+| `x-api-key` | the key id |
+| `x-timestamp` | milliseconds since the epoch, within 5 minutes of Record's clock |
+| `x-signature` | hex HMAC-SHA256 of `METHOD:/path?query:timestamp:body`, keyed with the secret |
+| `Idempotency-Key` | required on every `POST`; a retry with the same key returns the first answer |
+| `Content-Type` | `application/json` on requests with a body |
+
+`/path?query` is the full path as sent, starting `/api/v1/partner/voice`. `body` is the exact bytes sent (empty for `GET`). A signed `POST` is accepted once, so sign a retry again.
+
+```js
+const crypto = require("crypto");
+
+async function record(method, path, body) {
+  const pathAndQuery = `/api/v1/partner/voice${path}`;
+  const raw = body === undefined ? "" : JSON.stringify(body);
+  const ts = String(Date.now());
+  const signature = crypto.createHmac("sha256", process.env.RECORD_API_SECRET).update(`${method}:${pathAndQuery}:${ts}:${raw}`).digest("hex");
+  const headers = { "x-api-key": process.env.RECORD_API_KEY, "x-timestamp": ts, "x-signature": signature };
+  if (raw) {
+    headers["Content-Type"] = "application/json";
+    headers["Idempotency-Key"] = crypto.randomUUID();
+  }
+  const response = await fetch(process.env.RECORD_API_URL + pathAndQuery, { method, headers, body: raw || undefined });
+  return response.json();
+}
+
+// await record("GET", "/logs?page=1");
+```
+
+`RECORD_API_URL` is the API address Record gives you.
+
+## Scopes
+
+| Scope | Opens |
+|---|---|
+| `voice_calls:read` | read a call |
+| `voice_calls:write` | create and read calls |
+| `voice_campaigns:write` | start campaigns |
+| `voice_results:read` | analytics, logs and candidate reports |
+
+## Test and live
+
+A **TEST** key sees only test data and gets one tenth of the rate limits. A TEST campaign **places real calls** and spends test credits. A call (job mandate) holds at most 50 candidates in test mode.
+
+## Answers and errors
+
+Field names are `snake_case`. A success is `{ "success": true, "data": … }`; a failure is `{ "success": false, "error": { "code", "message", "details", "request_id" } }`.
+
+| Status | Meaning |
+|---|---|
+| 400 | Something in the request is wrong; `details` says what |
+| 401 | Missing or wrong key or signature, clock too far off, or a replayed request |
+| 403 | The key lacks the scope, or voice calls are not turned on for the organization |
+| 404 | No such call, campaign or candidate |
+| 429 | Too many requests; wait `Retry-After` seconds |
+| 503 | This API is not available on this address |

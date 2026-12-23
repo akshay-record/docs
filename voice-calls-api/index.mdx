@@ -1,0 +1,39 @@
+---
+title: "Voice Calls API"
+sidebarTitle: "Introduction"
+description: "Call your candidates, ask them your questions on the phone, and read every answer from your own system."
+---
+
+Record calls your candidates, asks the questions you choose and gives you the answers, a summary, the recording and the transcript. It uses voice calls only: no WhatsApp and no SMS.
+
+<Note>
+  The Voice Calls API works only for organizations that have the voice calls dashboard. Ask Record to turn it on.
+</Note>
+
+## 3 steps
+
+<Steps>
+  <Step title="Create a call">
+    The job and 1 to 15 questions (yes/no or voice). You get `call_id`. Wait until its `status` is `ready`: the questions are being translated.
+  </Step>
+  <Step title="Start a campaign">
+    Names and phone numbers. Record starts calling in the next calling window. You get `campaign_id`.
+  </Step>
+  <Step title="Read the results">
+    Read the counts, the list of candidates and one report per candidate, or receive [webhooks](/voice-calls-api/webhooks).
+  </Step>
+</Steps>
+
+## How calling works
+
+| Rule | Value |
+|---|---|
+| Calling window | 9:00 AM to 9:00 PM IST, Monday to Sunday |
+| Calls per candidate | 3 in total, 4 hours apart |
+| Stops early when | the candidate answers at least one question, or says they are not interested |
+| "Call me later" | the 3 calls start again 4 hours later, up to 3 times |
+| Languages | `english`, `tamil`, `hindi`, `telugu`, `kannada`, `malayalam`, `bengali`, `marathi`. The call opens in the campaign's language and switches if asked. |
+| Credits | charged for each started minute of a connected call. Unanswered calls are free. |
+| Not enough credits | a call already running finishes, then further calls wait |
+
+A candidate who is not interested counts as responded, and a candidate who responded counts as connected.

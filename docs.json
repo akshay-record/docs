@@ -492,6 +492,20 @@
         ]
       },
       {
+        "tab": "Voice Calls API",
+        "groups": [
+          {
+            "group": "Voice calls",
+            "pages": [
+              "voice-calls-api/index",
+              "voice-calls-api/authentication",
+              "voice-calls-api/reference",
+              "voice-calls-api/webhooks"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "White Collar API Guides",
         "groups": [
           {
