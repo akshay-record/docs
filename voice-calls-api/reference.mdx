@@ -23,25 +23,37 @@ All paths start with `/api/v1/partner/voice`. Every request is [signed](/voice-c
   "employment_type": "Full-time",
   "positions_needed": 5,
   "job_description": "Deliver parcels on a two wheeler.",
-  "skills": ["Driving", "Navigation", "Handling"],
+  "job_id": "48213",
   "questions": [
-    { "text": "Do you have a two wheeler?", "type": "yes_no" },
-    { "text": "Which areas do you know well?", "type": "voice" }
+    { "text": "Do you have a two wheeler?", "preferred_answer": "Yes" },
+    { "text": "Which areas do you know well?" }
   ]
 }
 ```
 
-- Exactly **3 skills** and **1 to 15 questions** (the example shows 2 for brevity). `type` is `yes_no` or `voice`.
+- **1 to 10 questions**, asked in this order. `preferred_answer` is optional.
+- `job_id` is your own id for the job. It is optional, must be unique, and comes back with results.
 - For a job abroad send `"location_type": "abroad"` and `"countries": ["SG"]` instead of `location`.
-- `positions_needed` and `job_description` are optional.
+- `positions_needed` is optional. `job_description` is required.
 
-Answer: `{ "call_id": "V_JM_…", "status": "preparing" }`
+Answer (`201`):
+
+```json
+{
+  "call_id": "V_JM_…",
+  "job_title": "Delivery Executive",
+  "company": "Acme",
+  "status": "preparing",
+  "job_id": "48213",
+  "questions": [{ "question_id": "…", "text": "Do you have a two wheeler?", "preferred_answer": "Yes" }]
+}
+```
 
 ## Get a call
 
 `GET /calls/{call_id}`
 
-`status` is `preparing`, `ready` or `failed`. Start campaigns once it is `ready`.
+Same answer as [Create a call](#create-a-call). `status` is `preparing`, `ready` or `failed`. Start campaigns once it is `ready`.
 
 ## Start a campaign
 
@@ -51,11 +63,11 @@ Answer: `{ "call_id": "V_JM_…", "status": "preparing" }`
 {
   "name": "December drivers",
   "language": "tamil",
-  "candidates": [{ "name": "Ravi", "phone_number": "9876543210" }]
+  "candidates": [{ "name": "Ravi", "phone_number": "9876543210", "candidate_id": "C-102" }]
 }
 ```
 
-This calls real people. Up to 20,000 candidates.
+This calls real people. Up to 20,000 candidates. `candidate_id` is your own id for the person (optional); results return it as `candidate_external_id`.
 
 ```json
 {
@@ -68,27 +80,54 @@ This calls real people. Up to 20,000 candidates.
 
 Rows that cannot be called are listed in `skipped` and the rest still go. `reason` is `missing_name`, `invalid_phone`, `duplicate_phone` or `asked_not_to_be_called`. If every row is skipped you get `400`, and `error.details` lists each number with its reason.
 
+## Call now
+
+`POST /call-now` (scope `voice_campaigns:write`)
+
+One request for a "Call Now" button: send the job fields and questions of [Create a call](#create-a-call), plus `language` and `candidates`. `job_id` is required here. `campaign_name` is optional.
+
+A `job_id` seen before updates that job with what you send (its details and questions) and adds a new campaign to it. Calling starts as soon as the questions are translated. The answer is the same as for Start a campaign.
+
+## Get your results
+
+Record does not push results to you; your system asks for them.
+
+1. Every few minutes call `GET /logs?updated_since=<time of your last read>&limit=100`, and read every page.
+2. A candidate with `is_final: true` will not be called again.
+3. When `has_report` is `true`, read `GET /candidates/{candidate_id}/report` for the answers.
+
+Use the time you started the previous read, so nothing that changed during it is missed.
+
 ## Campaign analytics
 
 `GET /campaigns/{campaign_id}/analytics`
 
-Returns `status` (`running`, `paused`, `done`) with `sent`, `connected`, `responded`, `not_interested`, `not_connected`, `will_retry`, `minutes`, `credits` and `average_call_seconds`.
+Returns `status` (`running`, `paused`, `done`) with `called`, `answered`, `completed`, `answered_all`, `not_interested`, `not_answered`, `call_again`, `calls_used`, `minutes`, `credits` and `average_call_seconds`.
 
 ## Logs
 
-`GET /logs?status=responded&page=1`
+`GET /logs?status=completed&page=1`
 
 | Query | Value |
 |---|---|
-| `status` | `all` (default), `connected`, `responded`, `not_interested`, `not_connected` |
+| `status` | `all` (default), `completed`, `answered`, `not_interested`, `no_answer` |
+| `updated_since` | only candidates that changed after this time (ISO 8601) |
 | `call_id`, `campaign_id` | only that call or campaign |
 | `search` | part of a name or phone number |
 | `page`, `limit` | 10 rows by default, 100 at most |
 
-Each row has `candidate_id`, `name`, `phone_number`, `status`, `calls_made`, `called_at`, `duration_seconds` and `has_report`. The rows are in `data.items`, beside `page`, `limit`, `total` and `total_pages`. A row's `status` is `responded`, `not_interested`, `connected`, `not_connected` or `waiting`.
+Each row has `candidate_id`, `candidate_external_id`, `call_id`, `job_id`, `campaign_id`, `name`, `phone_number`, `status`, `questions_answered`, `questions_total`, `calls_made`, `called_at`, `duration_seconds`, `minutes`, `has_report`, `is_final` and `updated_at`. The rows are in `data.items`, beside `page`, `limit`, `total` and `total_pages`. A row's `status` is `completed`, `answered`, `not_interested`, `no_answer` or `waiting`.
+
+<Note>
+  Reading a completed candidate here or in the report marks the result as sent to you. The dashboard shows it in the "Sent to" column.
+</Note>
 
 ## Candidate report
 
 `GET /candidates/{candidate_id}/report`
 
-Returns `status`, `not_interested_reason`, `summary`, `answers` (`question`, `type`, `answered`, `answer`, `original`) and `calls` (`called_at`, `connected`, `duration_seconds`, `minutes`, `credits`, `processing`, `recording_url`, `transcript`). `processing: true` means the recording is still being read, so read the report again later.
+Returns `status`, `not_interested_reason`, `summary`, `answers` (`question_id`, `question`, `preferred_answer`, `matches_preferred`, `answered`, `answer`, `original`) and the same fields as a log row. It also returns `calls` (`call_id`, the id of that one phone call, `called_at`, `connected`, `duration_seconds`, `minutes`, `credits`, `processing`, `recording_url`, `transcript`). `processing: true` means the recording is still being read, so read the report again later.
+
+## Test values
+
+Use a **TEST** key while you build. It places real calls, so only use numbers of people who expect them.
