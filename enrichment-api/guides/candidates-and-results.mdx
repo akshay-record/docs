@@ -54,6 +54,8 @@ Every candidate of an enrichment and where each stands, most recently finished f
         "phone_number": "+919876543210",
         "status": "completed",
         "language": "english",
+        "location": "Chennai, Tamil Nadu",
+        "pincode": "600001",
         "campaign_id": "EC_261121095438377TFUX07WN2XT42V",
         "is_completed": true,
         "completed_channel": "whatsapp",
@@ -70,6 +72,8 @@ Every candidate of an enrichment and where each stands, most recently finished f
   }
 }
 ```
+
+`location` ("City, State") and `pincode` are where the candidate opened the link, from the location they allowed in the browser. Both are `null` when they did not share it. `pincode` is also `null` when no postal code was found for the place, and for candidates who opened the link before it was captured. The same two fields are on the single-candidate response and on each row of the results.
 
 `answers` is the answer text per `question_id`. `completed_channel` is where they finished: `whatsapp`, `sms`, `voice` or `web`.
 
@@ -115,6 +119,8 @@ One row per candidate, newest first: the final result of each who finished or de
         "external_id": "cand-1001",
         "name": "Ravi Kumar",
         "phone_number": "+919876543210",
+        "location": "Chennai, Tamil Nadu",
+        "pincode": "600001",
         "campaign_id": "EC_261121095438377TFUX07WN2XT42V",
         "status": "completed",
         "completed_channel": "whatsapp",
