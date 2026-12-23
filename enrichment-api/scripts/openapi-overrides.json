@@ -78,7 +78,7 @@
       [
         402,
         "INSUFFICIENT_CREDITS",
-        "The organisation's credits do not cover every candidate in the batch (live wallet for a live key, test wallet for a TEST key). Nothing is created."
+        "The batch would take the organisation past its credit limit (live wallet for a live key, test wallet for a TEST key). Nothing is created."
       ],
       [
         403,
@@ -197,7 +197,7 @@
   },
   "getEnrichmentCredits": {
     "title": "Your available credits",
-    "description": "The credits your organisation can spend on enrichments, in the wallet of the key you signed with: a `VFN_TEST_` key sees the test wallet and a `VFN_LIVE_` key the live one. `candidates_affordable` is how many more candidates the balance covers. A campaign that costs more than the balance is refused with `402 INSUFFICIENT_CREDITS` and nothing is created. This call changes nothing. With no billing account or no test wallet you still get `200`, with `billing_configured` or `wallet_configured` false and `wallet` null."
+    "description": "The credits your organisation can spend on enrichments, in the wallet of the key you signed with: a `VFN_TEST_` key sees the test wallet and a `VFN_LIVE_` key the live one. Live credits may go below 0, down to `-credit_limit`; test credits stop at 0. `candidates_affordable` is how many more candidates `available` covers. A campaign that costs more than `available` is refused with `402 INSUFFICIENT_CREDITS` and nothing is created. This call changes nothing. With no billing account or no test wallet you still get `200`, with `billing_configured` or `wallet_configured` false and `wallet` null."
   },
   "listEnrichmentCreditUsage": {
     "title": "Where your enrichment credits were used",

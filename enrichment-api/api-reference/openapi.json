@@ -1691,7 +1691,7 @@
             }
           },
           "402": {
-            "description": "`INSUFFICIENT_CREDITS`: The organisation's credits do not cover every candidate in the batch (live wallet for a live key, test wallet for a TEST key). Nothing is created.",
+            "description": "`INSUFFICIENT_CREDITS`: The batch would take the organisation past its credit limit (live wallet for a live key, test wallet for a TEST key). Nothing is created.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3781,11 +3781,11 @@
           "Enrichment credits"
         ],
         "summary": "Your available credits",
-        "description": "The credits your organisation can spend on enrichments, in the wallet of the key you signed with: a `VFN_TEST_` key sees the test wallet and a `VFN_LIVE_` key the live one. `candidates_affordable` is how many more candidates the balance covers. A campaign that costs more than the balance is refused with `402 INSUFFICIENT_CREDITS` and nothing is created. This call changes nothing. With no billing account or no test wallet you still get `200`, with `billing_configured` or `wallet_configured` false and `wallet` null.\n\n**Scope:** `enrichment:credits`",
+        "description": "The credits your organisation can spend on enrichments, in the wallet of the key you signed with: a `VFN_TEST_` key sees the test wallet and a `VFN_LIVE_` key the live one. Live credits may go below 0, down to `-credit_limit`; test credits stop at 0. `candidates_affordable` is how many more candidates `available` covers. A campaign that costs more than `available` is refused with `402 INSUFFICIENT_CREDITS` and nothing is created. This call changes nothing. With no billing account or no test wallet you still get `200`, with `billing_configured` or `wallet_configured` false and `wallet` null.\n\n**Scope:** `enrichment:credits`",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "The wallet, the price of one candidate and what the balance covers",
+            "description": "The wallet and how many candidates the available credits cover",
             "content": {
               "application/json": {
                 "schema": {
@@ -3836,7 +3836,15 @@
                                 },
                                 "balance": {
                                   "type": "number",
-                                  "description": "Credits you can still spend"
+                                  "description": "Credits left. Below 0 when you have used more than was added (live wallet only)"
+                                },
+                                "credit_limit": {
+                                  "type": "number",
+                                  "description": "How far below 0 the balance may go. 0 for test credits"
+                                },
+                                "available": {
+                                  "type": "number",
+                                  "description": "What a campaign can spend now: balance plus credit_limit, never below 0"
                                 }
                               }
                             },
@@ -3855,7 +3863,7 @@
                               "type": "null"
                             }
                           ],
-                          "description": "How many more candidates the balance covers. null when it cannot be worked out"
+                          "description": "How many more candidates the available credits cover. null when it cannot be worked out"
                         }
                       }
                     }
@@ -3871,9 +3879,11 @@
                     "wallet": {
                       "granted": 1000,
                       "consumed": 500,
-                      "balance": 500
+                      "balance": 500,
+                      "credit_limit": 1000,
+                      "available": 1500
                     },
-                    "candidates_affordable": 62
+                    "candidates_affordable": 187
                   }
                 }
               }
