@@ -178,17 +178,6 @@ const GROUP_OF = {
   createEnrichment: "Enrichments",
   listEnrichments: "Enrichments",
   getEnrichment: "Enrichments",
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-  archiveEnrichment: "Enrichments",
->>>>>>> fa65717 (Add Enrichment API documentation and scripts)
-=======
-  archiveEnrichment: "Enrichments",
->>>>>>> 256a7fe (Add Enrichment API documentation and scripts)
-=======
->>>>>>> 59dffbc (Refactor Enrichment API documentation and remove webhook section)
   getEnrichmentOverview: "Enrichments",
   createEnrichmentCampaign: "Enrichment campaigns",
   listEnrichmentCampaigns: "Enrichment campaigns",
@@ -198,37 +187,8 @@ const GROUP_OF = {
   listEnrichmentCandidates: "Enrichment candidates",
   getEnrichmentCandidate: "Enrichment candidates",
   listEnrichmentResults: "Enrichment results",
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
   getEnrichmentCredits: "Enrichment credits",
   listEnrichmentCreditUsage: "Enrichment credits",
-<<<<<<< HEAD
-=======
-=======
-  getEnrichmentCredits: "Enrichment credits",
-  listEnrichmentCreditUsage: "Enrichment credits",
->>>>>>> 4560256 (feat: Add Enrichment Credits API documentation and endpoints)
-=======
->>>>>>> 256a7fe (Add Enrichment API documentation and scripts)
-  // The webhook and event calls are shared with the Blue Collar API; the tags keep their page URLs apart from that tab's.
-  createWebhookEndpoint: "Enrichment webhooks",
-  listWebhookEndpoints: "Enrichment webhooks",
-  getWebhookEndpoint: "Enrichment webhooks",
-  updateWebhookEndpoint: "Enrichment webhooks",
-  deleteWebhookEndpoint: "Enrichment webhooks",
-  testWebhookEndpoint: "Enrichment webhooks",
-  backfillWebhookEndpoint: "Enrichment webhooks",
-  listWebhookDeliveries: "Enrichment webhooks",
-  retryWebhookDelivery: "Enrichment webhooks",
-  pullEvents: "Enrichment events",
-  getEvent: "Enrichment events",
-<<<<<<< HEAD
->>>>>>> fa65717 (Add Enrichment API documentation and scripts)
-=======
->>>>>>> 256a7fe (Add Enrichment API documentation and scripts)
-=======
->>>>>>> 59dffbc (Refactor Enrichment API documentation and remove webhook section)
 };
 for (const methods of Object.values(spec.paths)) {
   for (const op of Object.values(methods)) op.tags = [GROUP_OF[op.operationId] ?? "Enrichments"];
