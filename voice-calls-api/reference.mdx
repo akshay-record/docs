@@ -31,10 +31,10 @@ All paths start with `/api/v1/partner/voice`. Every request is [signed](/voice-c
 }
 ```
 
-- **1 to 10 questions**, asked in this order. `preferred_answer` is optional.
+- **Only `job_title` and `questions` are required** (`job_id` too for [Call now](#call-now)). Send the other job fields when you have them: the call mentions only what you send. Without `company`, the call uses your organization's name.
+- **1 to 20 questions**, asked in this order. `preferred_answer` is optional.
 - `job_id` is your own id for the job. It is optional, must be unique, and comes back with results.
 - For a job abroad send `"location_type": "abroad"` and `"countries": ["SG"]` instead of `location`.
-- `positions_needed` is optional. `job_description` is required.
 
 Answer (`201`):
 
@@ -62,7 +62,6 @@ Same answer as [Create a call](#create-a-call). `status` is `preparing`, `ready`
 ```json
 {
   "name": "December drivers",
-  "language": "tamil",
   "candidates": [{ "name": "Ravi", "phone_number": "9876543210", "candidate_id": "C-102" }]
 }
 ```
@@ -84,7 +83,7 @@ Rows that cannot be called are listed in `skipped` and the rest still go. `reaso
 
 `POST /call-now` (scope `voice_campaigns:write`)
 
-One request for a "Call Now" button: send the job fields and questions of [Create a call](#create-a-call), plus `language` and `candidates`. `job_id` is required here. `campaign_name` is optional.
+One request for a "Call Now" button: send the job fields and questions of [Create a call](#create-a-call), plus `candidates`. `job_id` is required here. `campaign_name` is optional.
 
 A `job_id` seen before updates that job with what you send (its details and questions) and adds a new campaign to it. Calling starts as soon as the questions are translated. The answer is the same as for Start a campaign.
 
