@@ -14,7 +14,7 @@ Record calls your candidates, asks the questions you choose and gives you the an
 
 <Steps>
   <Step title="Create a call">
-    The job and 1 to 10 questions, each with an optional preferred answer. You get `call_id`. Wait until its `status` is `ready`: the questions are being translated.
+    The job and 1 to 20 questions, each with an optional preferred answer. You get `call_id`. Wait until its `status` is `ready`: the questions are being translated.
   </Step>
   <Step title="Start a campaign">
     Names and phone numbers. Record starts calling in the next calling window. You get `campaign_id`.
@@ -35,8 +35,8 @@ To do all of it in one request, use [Call now](/voice-calls-api/reference#call-n
 | Stops early when | the candidate answers at least one question, or says they are not interested |
 | Repeat calls | ask every question again from the first one |
 | "Call me later" | the 3 calls start again 4 hours later, up to 3 times. Answers given before that are not kept. |
-| Languages | `english`, `tamil`, `hindi`, `telugu`, `kannada`, `malayalam`, `bengali`, `marathi`. The call opens in English and asks the candidate which language they want. The campaign's `language` is used if they don't name one; it is `english` unless you send another. |
+| Languages | `english`, `tamil`, `hindi`, `telugu`, `kannada`, `malayalam`, `bengali`, `marathi`. The call opens in English and asks the candidate which language they want. If they don't name one, the call continues in English. |
 | Credits | charged for each started minute of a connected call. Unanswered calls are free. |
 | Not enough credits | a call already running finishes, then further calls wait |
 
-A candidate is **completed** when they answer every question or say they are not interested. Completed candidates also count as answered.
+A candidate is **completed** when they answer at least one question or say they are not interested. Completed candidates also count as answered.
