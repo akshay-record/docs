@@ -6827,7 +6827,7 @@
           "Campaigns"
         ],
         "summary": "Let a candidate take the assessment again",
-        "description": "Archives the candidate's current attempt (it stays on record) and emails a fresh invitation. Only once the candidate has started or finished the assessment; before that, 409.\n\n**Scope:** `wc_campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
+        "description": "Archives the candidate's current attempt (it stays on record) and emails a fresh invitation. Only once the candidate has started or finished the assessment; before that, 409. The new attempt is charged like a new invitation: 402 when credits fall short, and the current attempt is kept.\n\n**Scope:** `wc_campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
         "parameters": [
           {
             "name": "campaign_id",
@@ -6898,6 +6898,16 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "`INSUFFICIENT_CREDITS`: the organisation cannot pay for the new attempt; the current one is kept.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
