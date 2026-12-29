@@ -1,20 +1,15 @@
 ---
 title: "System Overview"
-description: "AI Assessment Portal — complete flow documentation."
+description: "How candidates take a WhiteCollar assessment."
 ---
 
-The AI Assessment Portal allows organisations to create AI-generated assessments tailored to a specific job role and skill set, review questions, and send assessments to candidates via email.
+Assessments are created and sent through the [White Collar API](/white-collar-api/index). These pages cover what happens after that: the candidate takes the test, and you receive the result.
 
-- Create AI-generated assessments tailored to job role and skill set
-- Configure question types and mark allocation (always totalling 100)
-- Review and edit AI-generated questions before sending
-- Send assessments to candidates via AWS SES email
-- Save and reuse configurations for future candidates
+- Candidate receives an email link and verifies with an OTP
 - Candidate takes the test with proctoring, recording, and code execution
+- The exam is scored and your webhook is notified
 
 | Application | Purpose | Repo |
 |---|---|---|
-| white-collar-assessment-portal-backend | Creator API (session, assessment, config) | white-collar-assessment-portal-backend |
-| white-collar-assessment-portal | Creator modal UI (Next.js, iframe) | white-collar-assessment-portal |
 | record-assessment-backend | Candidate test API (exam, proctoring, scoring) | record-assessment-backend |
 | record-assessment-frontend | Candidate test UI (Next.js) | record-assessment-frontend |

@@ -212,8 +212,13 @@
   },
   "reassignWcCampaignCandidate": {
     "title": "Let a candidate take the assessment again",
-    "description": "Archives the candidate's current attempt (it stays on record) and emails a fresh invitation. Only once the candidate has started or finished the assessment; before that, 409.",
+    "description": "Archives the candidate's current attempt (it stays on record) and emails a fresh invitation. Only once the candidate has started or finished the assessment; before that, 409. The new attempt is charged like a new invitation: 402 when credits fall short, and the current attempt is kept.",
     "errors": [
+      [
+        402,
+        "INSUFFICIENT_CREDITS",
+        "the organisation cannot pay for the new attempt; the current one is kept."
+      ],
       [
         404,
         "NOT_FOUND",
