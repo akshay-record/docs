@@ -67,7 +67,7 @@
     "fields": {
       "name": "Campaign name, 1–200 characters.",
       "language": "Optional invite language. Defaults to the enrichment's schedule language.",
-      "candidates": "Required. 1 to 1,000 of `{ name, phone_number, external_id? }`. `phone_number` is an Indian mobile: 10 digits, or with `+91`. A row with an invalid number, a number that opted out, or a number already earlier in the list is skipped and returned in `skipped`; it never fails the call. `external_id` comes back on every candidate and result."
+      "candidates": "Required. 1 to 20,000 of `{ name, phone_number, external_id? }`. `phone_number` is an Indian mobile: 10 digits, or with `+91`. A row with an invalid number, a number that opted out, or a number already earlier in the list is skipped and returned in `skipped`; it never fails the call. `external_id` comes back on every candidate and result."
     },
     "errors": [
       [

@@ -375,7 +375,7 @@
     "danger": true,
     "fields": {
       "mandate_id": "From the job mandate (or send your own `job_id` instead, never both).",
-      "candidates": "1–1,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`.",
+      "candidates": "1–20,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`.",
       "name, external_id, language": "Campaign name, your unique id for it, language `en` `hi` `ta` `te` `kn` `ml` (default `en`)."
     },
     "errors": [
