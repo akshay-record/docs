@@ -1,7 +1,7 @@
 {
   "createEnrichment": {
     "title": "Create an enrichment",
-    "description": "Create the questions you want candidates to answer and the window they are contacted in. It is created once and never edited: different questions mean a new enrichment. Returns `enrichment_id`. Record prepares translations and voice in the background: read the enrichment until `questions_status` is `ready`.",
+    "description": "Create the questions you want candidates to answer and the window they are contacted in. An enrichment created through the API is never edited: different questions mean a new enrichment. Returns `enrichment_id`. Record prepares translations and voice in the background: read the enrichment until `questions_status` is `ready`.",
     "fields": {
       "name": "Display name, 1–120 characters.",
       "external_id": "Your own id (A-Z a-z 0-9 . _ : -, up to 128). Unique per organisation and mode.",

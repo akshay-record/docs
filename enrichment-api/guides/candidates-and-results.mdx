@@ -25,6 +25,15 @@ Read them with [`GET /results`](#list-results). It has one row per candidate. A 
 | Changes | Yes, as the candidate moves through the [statuses](/enrichment-api/reference/statuses) | Until `is_final` is `true`. After that, never. |
 | Use it for | Following progress, who to chase | Pulling the final answers into your ATS |
 
+## Public link applicants
+
+An enrichment made in the playground can have a public link that people apply through. These applicants are in the candidate and results lists, but they belong to no campaign:
+
+- `campaign_id` is `null` on the candidate, and on a result that is not final yet. On a final result it is `PL_` followed by the `enrichment_id`. Treat both as no campaign: neither is an id you can send to another call.
+- The `counts` and overview numbers of an enrichment leave them out, so a list's `total` can be higher than those counts.
+
+An enrichment you create through the API cannot have a public link, so it has no applicants.
+
 ## Endpoints
 
 ### List candidates

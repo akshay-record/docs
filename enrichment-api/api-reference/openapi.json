@@ -36,7 +36,7 @@
           "Enrichments"
         ],
         "summary": "Create an enrichment",
-        "description": "Create the questions you want candidates to answer and the window they are contacted in. It is created once and never edited: different questions mean a new enrichment. Returns `enrichment_id`. Record prepares translations and voice in the background: read the enrichment until `questions_status` is `ready`.\n\n**Scope:** `enrichment:write` · **Idempotency-Key:** optional",
+        "description": "Create the questions you want candidates to answer and the window they are contacted in. An enrichment created through the API is never edited: different questions mean a new enrichment. Returns `enrichment_id`. Record prepares translations and voice in the background: read the enrichment until `questions_status` is `ready`.\n\n**Scope:** `enrichment:write` · **Idempotency-Key:** optional",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -225,7 +225,7 @@
                     },
                     "minItems": 1,
                     "maxItems": 15,
-                    "description": "1 to 15 questions. An enrichment is never edited: different questions mean a new enrichment"
+                    "description": "1 to 15 questions. An enrichment created through the API is never edited: different questions mean a new enrichment"
                   }
                 },
                 "required": [

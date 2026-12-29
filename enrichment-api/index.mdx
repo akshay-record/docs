@@ -37,7 +37,7 @@ Do the steps in this order. Each one returns an id that the next one needs.
 ## 4 rules to remember
 
 - You only need your **key id and secret**. Timestamp, signature and `Idempotency-Key` are made by the [helper](/blue-collar-api/authentication#signing-helper) (or by **Try it**).
-- An enrichment is **never edited**. Different questions mean a new enrichment.
+- An enrichment you create through the API is **never edited**. Different questions mean a new enrichment.
 - A campaign **starts as soon as you create it** and contacts real people. Use a **TEST key** first.
 - Every error is `{ "success": false, "error": { "code", … } }`; all codes are explained in [Errors](/blue-collar-api/reference/errors).
 
