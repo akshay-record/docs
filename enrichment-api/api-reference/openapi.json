@@ -36,7 +36,7 @@
           "Enrichments"
         ],
         "summary": "Create an enrichment",
-        "description": "Create the questions you want candidates to answer and the window they are contacted in. It is created once and never edited: different questions mean a new enrichment. Returns `enrichment_id`. Record prepares translations and voice in the background: read the enrichment until `questions_status` is `ready`.\n\n**Scope:** `enrichment:write` · **Idempotency-Key:** optional",
+        "description": "Create the questions you want candidates to answer and the window they are contacted in. An enrichment created through the API is never edited: different questions mean a new enrichment. Returns `enrichment_id`. Record prepares translations and voice in the background: read the enrichment until `questions_status` is `ready`.\n\n**Scope:** `enrichment:write` · **Idempotency-Key:** optional",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -225,7 +225,7 @@
                     },
                     "minItems": 1,
                     "maxItems": 15,
-                    "description": "1 to 15 questions. An enrichment is never edited: different questions mean a new enrichment"
+                    "description": "1 to 15 questions. An enrichment created through the API is never edited: different questions mean a new enrichment"
                   }
                 },
                 "required": [
@@ -574,7 +574,7 @@
           "Enrichments"
         ],
         "summary": "List enrichments",
-        "description": "List your organisation's enrichments, made here or on the Enrichment page of the playground (`is_external` says which), newest first.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
+        "description": "List your organisation's enrichments, made here or on the Enrichment page of the playground (`is_external` says which), newest first.\n\n`candidates`, `sent` and `completed` in `counts` leave out public link applicants.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
         "parameters": [
           {
             "name": "status",
@@ -914,7 +914,7 @@
           "Enrichments"
         ],
         "summary": "Get an enrichment",
-        "description": "One enrichment with its questions. Use it to wait for `questions_status` to reach `ready`.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
+        "description": "One enrichment with its questions. Use it to wait for `questions_status` to reach `ready`.\n\n`candidates`, `sent` and `completed` in `counts` leave out public link applicants. Questions of an enrichment made in the playground can be edited there, so they can change between reads.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
         "parameters": [
           {
             "name": "enrichment_id",
@@ -1212,7 +1212,7 @@
           "Enrichments"
         ],
         "summary": "Get the overview of an enrichment",
-        "description": "Funnel numbers across all campaigns: uploaded, rejected, sent, delivered, link opened, completed and opted out, and how many candidates stand in each status.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
+        "description": "Funnel numbers across all campaigns: uploaded, rejected, sent, delivered, link opened, completed and opted out, and how many candidates stand in each status.\n\nPublic link applicants are left out of these numbers.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
         "parameters": [
           {
             "name": "enrichment_id",
@@ -2635,7 +2635,7 @@
           "Enrichment candidates"
         ],
         "summary": "List candidates",
-        "description": "Every candidate of an enrichment and where each stands. Phone numbers are returned in full. Filter by campaign, status or a part of the name or number.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
+        "description": "Every candidate of an enrichment and where each stands. Phone numbers are returned in full. Filter by campaign, status or a part of the name or number.\n\nIncludes public link applicants of an enrichment made in the playground: they belong to no campaign, and their `campaign_id` is `null`. `total` counts them, so it can be higher than the enrichment's counts.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
         "parameters": [
           {
             "name": "enrichment_id",
@@ -2966,7 +2966,7 @@
           "Enrichment candidates"
         ],
         "summary": "Get a candidate",
-        "description": "One candidate in full: what was sent and when, every answer, and the result once they finish. The English transcript of a spoken answer is translated the first time it is read, so that read can be slower.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
+        "description": "One candidate in full: what was sent and when, every answer, and the result once they finish. The English transcript of a spoken answer is translated the first time it is read, so that read can be slower.\n\nA public link applicant belongs to no campaign: `campaign_id` is `null`.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
         "parameters": [
           {
             "name": "enrichment_id",
@@ -3429,7 +3429,7 @@
           "Enrichment results"
         ],
         "summary": "List results",
-        "description": "The final result of each candidate who finished or declined, newest first. A result is written once and never changes. Answers are self-reported and not verified.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
+        "description": "The final result of each candidate who finished or declined, newest first. A result is written once and never changes. Answers are self-reported and not verified.\n\nIncludes public link applicants, who belong to no campaign: their `campaign_id` is `null` until the result is final, then `PL_` followed by the `enrichment_id`.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
         "parameters": [
           {
             "name": "enrichment_id",
