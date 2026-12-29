@@ -13,7 +13,7 @@ The key's mode picks the wallet. A `VFN_TEST_` key sees the test wallet and a `V
 
 [`GET /enrichment-credits`](/api-reference/enrichment-credits/your-available-credits) returns the wallet and how many more candidates you can still add.
 
-Your live credits may go below zero, down to your **credit limit** (1,000 unless Record sets another for you). Test credits stop at zero. `available` is what you can still spend: `balance` plus `credit_limit`.
+Your live credits may go below zero, down to your **credit limit** (10,000 unless Record sets another for you). Test credits stop at zero. `available` is what you can still spend: `balance` plus `credit_limit`.
 
 ```json
 {
@@ -23,8 +23,8 @@ Your live credits may go below zero, down to your **credit limit** (1,000 unless
     "currency": "INR",
     "billing_configured": true,
     "wallet_configured": true,
-    "wallet": { "granted": 1000, "consumed": 500, "balance": 500, "credit_limit": 1000, "available": 1500 },
-    "candidates_affordable": 187
+    "wallet": { "granted": 1000, "consumed": 500, "balance": 500, "credit_limit": 10000, "available": 10500 },
+    "candidates_affordable": 1312
   }
 }
 ```

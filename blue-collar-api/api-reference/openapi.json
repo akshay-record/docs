@@ -17925,8 +17925,8 @@
                       "granted": 50000,
                       "consumed": 18250,
                       "balance": 31750,
-                      "credit_limit": 1000,
-                      "available": 32750
+                      "credit_limit": 10000,
+                      "available": 41750
                     }
                   }
                 }

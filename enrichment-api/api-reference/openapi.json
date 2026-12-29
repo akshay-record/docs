@@ -3880,10 +3880,10 @@
                       "granted": 1000,
                       "consumed": 500,
                       "balance": 500,
-                      "credit_limit": 1000,
-                      "available": 1500
+                      "credit_limit": 10000,
+                      "available": 10500
                     },
-                    "candidates_affordable": 187
+                    "candidates_affordable": 1312
                   }
                 }
               }
