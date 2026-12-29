@@ -21,6 +21,30 @@ A campaign sends your candidates (name + mobile number) to a mandate. Record con
 - A number that cannot be used does not fail the batch. It comes back in `rejected` with a reason: `invalid_phone`, `duplicate_in_request` or `already_in_campaign`.
 - Up to 1,000 candidates per call, 20,000 per campaign, and 2,000 different people per key per day (TEST keys: 200), reset at midnight IST.
 
+## Follow-ups
+
+A candidate who has not started answering is followed up automatically. The sequence is fixed: you do not set how many follow-ups go out.
+
+**Candidates WhatsApp can reach** get the invite, then:
+
+| Step | How many | When |
+|---|---|---|
+| WhatsApp follow-up 1 | 1 | 24 hours after the invite was read (or sent, if unread). 12 hours if that moment was between 10 PM and 8 AM IST. |
+| WhatsApp follow-up 2 | 1 | The same wait after follow-up 1, **only if both the invite and follow-up 1 were read**. |
+| Voice calls | Up to 5 | From the day after the last WhatsApp follow-up. |
+
+These candidates get no follow-up SMS.
+
+**Candidates WhatsApp cannot reach** get up to **5 voice calls** and up to **3 SMS** (one a day), side by side.
+
+**The 5 calls** are spread over 4 days: one on day 1, one on day 2, two on day 3 (at least 4 hours apart) and one on day 4. Follow-up calls are made between 09:00 and 21:00 IST on any day of the week, whatever the mandate's `call_schedule` says.
+
+Follow-ups stop as soon as the candidate starts answering, completes, says they are not interested or opts out. Nothing goes out while the campaign is paused.
+
+In a campaign of 100 or more candidates, 10% are invited first. The rest are invited about 2 hours later, once the WhatsApp number is confirmed healthy.
+
+Follow-ups are sent for **LIVE** campaigns only.
+
 ## Campaign status
 
 | Status | Meaning |

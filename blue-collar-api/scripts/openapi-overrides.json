@@ -371,7 +371,7 @@
   },
   "createCampaign": {
     "title": "Create a campaign",
-    "description": "Send your candidates (name + phone) for a mandate. The campaign goes out as soon as you create it. Returns `campaign_id`. For a few seconds after creation the status can read `waiting_for_questions`, even when the mandate is already `ready`, while Record prepares the send. Read the campaign again to see it move to `sending`.",
+    "description": "Send your candidates (name + phone) for a mandate. The campaign goes out as soon as you create it. Returns `campaign_id`. For a few seconds after creation the status can read `waiting_for_questions`, even when the mandate is already `ready`, while Record prepares the send. Read the campaign again to see it move to `sending`.\n\nCandidates who do not answer are [followed up automatically](/blue-collar-api/guides/campaigns#follow-ups): up to 2 WhatsApp follow-ups and 5 calls, or 5 calls and 3 SMS where WhatsApp cannot reach them.",
     "danger": true,
     "fields": {
       "mandate_id": "From the job mandate (or send your own `job_id` instead, never both).",
