@@ -4285,7 +4285,7 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 3,
-                        "description": "Follow-up calls, 1 to 3"
+                        "description": "1 to 3. Does not change the follow-up sequence"
                       },
                       "retry_after_hours": {
                         "type": "integer",
@@ -4294,7 +4294,7 @@
                           8,
                           12
                         ],
-                        "description": "Hours before a retry: 6, 8 or 12"
+                        "description": "6, 8 or 12. Does not change the follow-up sequence"
                       }
                     },
                     "required": [
@@ -5496,7 +5496,7 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 3,
-                        "description": "Follow-up calls, 1 to 3"
+                        "description": "1 to 3. Does not change the follow-up sequence"
                       },
                       "retry_after_hours": {
                         "type": "integer",
@@ -5505,7 +5505,7 @@
                           8,
                           12
                         ],
-                        "description": "Hours before a retry: 6, 8 or 12"
+                        "description": "6, 8 or 12. Does not change the follow-up sequence"
                       }
                     },
                     "required": [
@@ -6165,7 +6165,7 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 3,
-                        "description": "Follow-up calls, 1 to 3"
+                        "description": "1 to 3. Does not change the follow-up sequence"
                       },
                       "retry_after_hours": {
                         "type": "integer",
@@ -6174,7 +6174,7 @@
                           8,
                           12
                         ],
-                        "description": "Hours before a retry: 6, 8 or 12"
+                        "description": "6, 8 or 12. Does not change the follow-up sequence"
                       }
                     },
                     "required": [
@@ -10812,7 +10812,7 @@
           "Campaigns"
         ],
         "summary": "Create a campaign",
-        "description": "Send your candidates (name + phone) for a mandate. The campaign goes out as soon as you create it. Returns `campaign_id`. For a few seconds after creation the status can read `waiting_for_questions`, even when the mandate is already `ready`, while Record prepares the send. Read the campaign again to see it move to `sending`.\n\n**Scope:** `campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
+        "description": "Send your candidates (name + phone) for a mandate. The campaign goes out as soon as you create it. Returns `campaign_id`. For a few seconds after creation the status can read `waiting_for_questions`, even when the mandate is already `ready`, while Record prepares the send. Read the campaign again to see it move to `sending`.\n\nCandidates who do not answer are [followed up automatically](/blue-collar-api/guides/campaigns#follow-ups): up to 2 WhatsApp follow-ups and 5 calls, or 5 calls and 3 SMS where WhatsApp cannot reach them.\n\n**Scope:** `campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -10909,8 +10909,8 @@
                       "additionalProperties": false
                     },
                     "minItems": 1,
-                    "maxItems": 1000,
-                    "description": "1–1,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`."
+                    "maxItems": 20000,
+                    "description": "1–20,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`."
                   }
                 },
                 "required": [
@@ -11216,7 +11216,7 @@
             }
           },
           "429": {
-            "description": "`DAILY_CAP`: 2,000 different candidates already added today.",
+            "description": "`DAILY_CAP`: The call would take the key past 20,000 different candidates today (TEST: 2,000).",
             "content": {
               "application/json": {
                 "schema": {

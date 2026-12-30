@@ -371,11 +371,11 @@
   },
   "createCampaign": {
     "title": "Create a campaign",
-    "description": "Send your candidates (name + phone) for a mandate. The campaign goes out as soon as you create it. Returns `campaign_id`. For a few seconds after creation the status can read `waiting_for_questions`, even when the mandate is already `ready`, while Record prepares the send. Read the campaign again to see it move to `sending`.",
+    "description": "Send your candidates (name + phone) for a mandate. The campaign goes out as soon as you create it. Returns `campaign_id`. For a few seconds after creation the status can read `waiting_for_questions`, even when the mandate is already `ready`, while Record prepares the send. Read the campaign again to see it move to `sending`.\n\nCandidates who do not answer are [followed up automatically](/blue-collar-api/guides/campaigns#follow-ups): up to 2 WhatsApp follow-ups and 5 calls, or 5 calls and 3 SMS where WhatsApp cannot reach them.",
     "danger": true,
     "fields": {
       "mandate_id": "From the job mandate (or send your own `job_id` instead, never both).",
-      "candidates": "1–1,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`.",
+      "candidates": "1–20,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`.",
       "name, external_id, language": "Campaign name, your unique id for it, language `en` `hi` `ta` `te` `kn` `ml` (default `en`)."
     },
     "errors": [
@@ -407,7 +407,7 @@
       [
         429,
         "DAILY_CAP",
-        "2,000 different candidates already added today."
+        "The call would take the key past 20,000 different candidates today (TEST: 2,000)."
       ]
     ]
   },

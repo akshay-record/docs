@@ -63,11 +63,11 @@
   "createEnrichmentCampaign": {
     "title": "Create a campaign",
     "danger": true,
-    "description": "Add candidates (name and mobile number) to one of your enrichments. Record starts contacting them straight away: there is no separate start step. If the questions are still being prepared, the campaign waits and goes out by itself. Returns `campaign_id`, the candidates and every row that was skipped. Credits are charged per candidate added and checked for the whole batch first.",
+    "description": "Add candidates (name and mobile number) to one of your enrichments. Record starts contacting them straight away: there is no separate start step. If the questions are still being prepared, the campaign waits and goes out by itself. Returns `campaign_id`, the candidates and every row that was skipped. Credits are charged per candidate added and checked for the whole batch first.\n\nCandidates who do not answer are [followed up automatically](/enrichment-api/guides/campaigns#follow-ups): up to 2 WhatsApp follow-ups and 5 calls, or 5 calls and 3 SMS where WhatsApp cannot reach them.",
     "fields": {
       "name": "Campaign name, 1–200 characters.",
       "language": "Optional invite language. Defaults to the enrichment's schedule language.",
-      "candidates": "Required. 1 to 1,000 of `{ name, phone_number, external_id? }`. `phone_number` is an Indian mobile: 10 digits, or with `+91`. A row with an invalid number, a number that opted out, or a number already earlier in the list is skipped and returned in `skipped`; it never fails the call. `external_id` comes back on every candidate and result."
+      "candidates": "Required. 1 to 20,000 of `{ name, phone_number, external_id? }`. `phone_number` is an Indian mobile: 10 digits, or with `+91`. A row with an invalid number, a number that opted out, or a number already earlier in the list is skipped and returned in `skipped`; it never fails the call. `external_id` comes back on every candidate and result."
     },
     "errors": [
       [
@@ -93,7 +93,7 @@
       [
         429,
         "DAILY_CAP",
-        "The key has put its daily allowance of different people into campaigns (2,000, or 200 for a TEST key). Resets at midnight IST."
+        "The key has put its daily allowance of different people into campaigns (20,000, or 2,000 for a TEST key). Resets at midnight IST."
       ]
     ]
   },
@@ -154,7 +154,7 @@
   },
   "listEnrichmentCandidates": {
     "title": "List candidates",
-    "description": "Every candidate of an enrichment and where each stands. Phone numbers are returned in full. Filter by campaign, status or a part of the name or number.\n\nIncludes public link applicants of an enrichment made in the playground: they belong to no campaign, and their `campaign_id` is `null`. `total` counts them, so it can be higher than the enrichment's counts.",
+    "description": "Every candidate of an enrichment and where each stands. Phone numbers are returned in full. Filter by campaign, status or a part of the name or number.\n\nIncludes public link applicants of an enrichment made in the playground (`source` is `public_link`): they belong to no campaign, and their `campaign_id` is `null`. `total` counts them, so it can be higher than the enrichment's counts.",
     "errors": [
       [
         400,
@@ -170,7 +170,7 @@
   },
   "getEnrichmentCandidate": {
     "title": "Get a candidate",
-    "description": "One candidate in full: what was sent and when, every answer, and the result once they finish. The English transcript of a spoken answer is translated the first time it is read, so that read can be slower.\n\nA public link applicant belongs to no campaign: `campaign_id` is `null`.",
+    "description": "One candidate in full: what was sent and when, every answer, and the result once they finish. The English transcript of a spoken answer is translated the first time it is read, so that read can be slower.\n\nA public link applicant (`source` is `public_link`) belongs to no campaign: `campaign_id` is `null`.",
     "errors": [
       [
         404,
@@ -181,7 +181,7 @@
   },
   "listEnrichmentResults": {
     "title": "List results",
-    "description": "The final result of each candidate who finished or declined, newest first. A result is written once and never changes. Answers are self-reported and not verified.\n\nIncludes public link applicants, who belong to no campaign: their `campaign_id` is `null` until the result is final, then `PL_` followed by the `enrichment_id`.",
+    "description": "The final result of each candidate who finished or declined, newest first. A result is written once and never changes. Answers are self-reported and not verified.\n\nIncludes public link applicants (`source` is `public_link`), who belong to no campaign: their `campaign_id` is `null`.",
     "errors": [
       [
         400,

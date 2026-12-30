@@ -21,15 +21,15 @@ Before you create one, pick its [skills](/blue-collar-api/guides/skills) and, if
 
 ## Call schedule
 
-`call_schedule` says when candidates may be contacted. It is required to create a mandate, and left out of a change it stays as it is.
+`call_schedule` is the mandate's contact window; [follow-ups](/blue-collar-api/guides/campaigns#follow-ups) keep their own hours. It is required to create a mandate, and left out of a change it stays as it is.
 
 | Field | Format |
 |---|---|
 | `start_time`, `end_time` | `HH:MM`, **24-hour**: `09:30`, `18:00`. Not `6:00 PM`. |
 | `days` | 1–7 of `mon` `tue` `wed` `thu` `fri` `sat` `sun`, each once. |
 | `timezone` | An IANA time zone, such as `Asia/Kolkata`. |
-| `max_retries` | Follow-up calls, 1 to 3. |
-| `retry_after_hours` | Hours before a retry: 6, 8 or 12. |
+| `max_retries` | 1 to 3. It is accepted and returned, but does not change the [follow-up sequence](/blue-collar-api/guides/campaigns#follow-ups). |
+| `retry_after_hours` | 6, 8 or 12. It is accepted and returned, but does not change the [follow-up sequence](/blue-collar-api/guides/campaigns#follow-ups). |
 
 Times always go in and come back as 24-hour. The playground shows the same times as 12-hour, so `18:00` appears there as `6:00 PM`, and a schedule set in the playground reads back through the API as `18:00`. Sending the same schedule again changes nothing.
 

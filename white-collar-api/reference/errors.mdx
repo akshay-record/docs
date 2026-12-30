@@ -29,7 +29,7 @@ Quote `request_id` (also the `x-request-id` header) to Record support.
 | 404 | `NOT_FOUND` | No such object for this key's organisation, project and mode. |
 | 409 | `CONFLICT` | The object is in the wrong state: a closed job, questions not `ready`, a paused campaign, an `external_id` already used. Read it and retry. |
 | 409 | `IDEMPOTENCY_IN_PROGRESS` | Wait for `Retry-After`, then retry with the same key. |
-| 413 | `PAYLOAD_TOO_LARGE` | Bodies are limited to 256 KB. |
+| 413 | `PAYLOAD_TOO_LARGE` | Bodies are limited to 512 KB. |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Send `application/json`. |
 | 422 | `LIMIT_EXCEEDED` | A business limit, such as 2000 candidates in a campaign. |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | That key was used for a different request. Use a new one. |

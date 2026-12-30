@@ -656,7 +656,6 @@
       },
       {
         "tab": "Meta Config",
-        "hidden": true,
         "pages": [
           "meta-business-portfolio",
           "meta-x-record"
