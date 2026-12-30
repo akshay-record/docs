@@ -7,8 +7,8 @@ Limits are a token bucket per key and endpoint class, plus a whole-key bucket (a
 
 | Endpoint class | Used by | Per second (burst) | Per minute | Per day (IST) |
 |---|---|---|---|---|
-| `mandateWrites` | Job mandate, group and question writes | 10 (20) | 300 | 20,000 |
-| `campaignWrites` | Campaign writes | 2 (5) | 30 | 500 |
+| `mandateWrites` | Job mandate, group and question writes | 10 (20) | 300 | none |
+| `campaignWrites` | Campaign writes | 2 (5) | 30 | none |
 | `reads` | Every read | 20 (40) | 1200 | none |
 | `skillsSearch` | Skill search and browse | 100 (200) | 4000 | none |
 | `skillsLookup` | One skill, re-check | 20 (40) | 600 | none |
