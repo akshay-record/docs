@@ -3572,7 +3572,7 @@
                     },
                     "minItems": 1,
                     "maxItems": 3,
-                    "description": "Any non-empty mix; candidates always go enrichment → skills → interest. Omit to keep the current ones; a new mandate gets skill_verification, plus data_enrichment when questions are sent.",
+                    "description": "Any non-empty mix; candidates always go enrichment → skills → interest. Omit to keep the current ones; a new mandate gets all three.",
                     "uniqueItems": true
                   },
                   "skills": {
@@ -3627,7 +3627,7 @@
                         "key": {
                           "type": "string",
                           "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                          "description": "Your id for the question; answers come back under it"
+                          "description": "Optional. Your id for the question; answers come back under it. Record fills one in when you leave it out"
                         },
                         "type": {
                           "type": "string",
@@ -3657,7 +3657,6 @@
                         }
                       },
                       "required": [
-                        "key",
                         "type",
                         "text"
                       ],
@@ -4665,7 +4664,7 @@
                     },
                     "minItems": 1,
                     "maxItems": 3,
-                    "description": "Any non-empty mix; candidates always go enrichment → skills → interest. Omit to keep the current ones; a new mandate gets skill_verification, plus data_enrichment when questions are sent.",
+                    "description": "Any non-empty mix; candidates always go enrichment → skills → interest. Omit to keep the current ones; a new mandate gets all three.",
                     "uniqueItems": true
                   },
                   "skills": {
@@ -4720,7 +4719,7 @@
                         "key": {
                           "type": "string",
                           "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                          "description": "Your id for the question; answers come back under it"
+                          "description": "Optional. Your id for the question; answers come back under it. Record fills one in when you leave it out"
                         },
                         "type": {
                           "type": "string",
@@ -4750,7 +4749,6 @@
                         }
                       },
                       "required": [
-                        "key",
                         "type",
                         "text"
                       ],

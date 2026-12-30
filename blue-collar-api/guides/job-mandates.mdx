@@ -68,7 +68,7 @@ Create the job Record verifies candidates against. Returns `mandate_id`; questio
 |---|---|
 | `title, company_name` | **Required.** Plain text, up to 200 characters. |
 | `skills` | **Required.** Exactly 3 items: `{ skill_id }`, or `{ name, pending: true }` for a skill you requested. |
-| `enrichment_questions` | **Required.** 1–5 items (up to 10 when `data_enrichment` is the only method) `{ key, type: yes_no \| voice, text, knockout: yes \| no, required }`. `knockout` is the answer that marks a candidate not qualified; in the playground it is the opposite of the preferred answer. Leave it out on a `yes_no` question and `yes` is the wanted answer. |
+| `enrichment_questions` | **Required.** 1–5 items (up to 10 when `data_enrichment` is the only method) `{ key?, type: yes_no \| voice, text, knockout: yes \| no, required }`. `knockout` is the answer that marks a candidate not qualified; in the playground it is the opposite of the preferred answer. Leave it out on a `yes_no` question and `yes` is the wanted answer. `key` is your own id for a question; leave it out and Record fills one in. |
 | `location` | **Required** for an India job: `{ city, state?, pincode? }` (find it with `GET /locations`). Not allowed when `location_type` is `abroad`. |
 | `countries` | **Required** when `location_type` is `abroad`: 1–10 different ISO 3166-1 alpha-2 codes such as `SG` (list them with `GET /countries`; lower case is accepted and stored upper case). India (`IN`) cannot be picked. Not allowed for an India job. |
 | `location_type` | `india` (default) or `abroad`. Same as the playground’s Abroad option. |
@@ -76,7 +76,7 @@ Create the job Record verifies candidates against. Returns `mandate_id`; questio
 | `employment_type, shift` | **Required.** One of the values from `GET /employment-types` (Full-time, Part-time, Contract, …) and `GET /shifts` (Day shift, Night shift, Rotational, General). Any other text is refused. |
 | `salary, description` | **Required.** `salary` is `{ min, max, currency, period }`. `description` up to 5,000 characters. |
 | `openings` | Optional. Number of openings. |
-| `methods` | Which checks run. Leave out to get `skill_verification`, plus `data_enrichment` when you send questions. |
+| `methods` | Which checks run. Leave out to turn all three on: `data_enrichment`, `skill_verification` and `interest_collection`. |
 | `verification_methods` | Optional. How skills are checked: `scenario-questions`, `ai-phone-call`. Default: both. |
 | `languages` | Languages candidates can answer in: `en` `hi` `ta` `te` `kn` `ml` `bn` `mr`. |
 | `job_id` | Your own job id. If you send it, it must not be in use. |
