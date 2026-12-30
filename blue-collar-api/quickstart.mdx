@@ -29,20 +29,12 @@ description: "From an API key to your first candidate result in a few calls."
   </Step>
 
   <Step title="Create a job mandate">
-    The mandate is the job: its call schedule, exactly 3 skills and your screening questions. Find skill ids with [`GET /skills/search`](/blue-collar-api/guides/skills#search-skills).
+    The mandate is the job: exactly 3 skills and your screening questions. Find skill ids with [`GET /skills/search`](/blue-collar-api/guides/skills#search-skills).
 
     <CodeGroup>
 
     ```javascript JavaScript
     const res = await call("POST", "/api/v1/partner/mandates", {
-      call_schedule: {
-        start_time: "09:00",
-        end_time: "19:00",
-        days: ["mon", "tue", "wed", "thu", "fri", "sat"],
-        timezone: "Asia/Kolkata",
-        max_retries: 3,
-        retry_after_hours: 6,
-      },
       title: "Warehouse Associate (Forklift)",
       company_name: "Acme Logistics Pvt Ltd",
       location: { city: "Chennai", state: "Tamil Nadu" },
@@ -60,14 +52,6 @@ description: "From an API key to your first candidate result in a few calls."
 
     ```python Python
     res = call("POST", "/api/v1/partner/mandates", {
-        "call_schedule": {
-            "start_time": "09:00",
-            "end_time": "19:00",
-            "days": ["mon", "tue", "wed", "thu", "fri", "sat"],
-            "timezone": "Asia/Kolkata",
-            "max_retries": 3,
-            "retry_after_hours": 6,
-        },
         "title": "Warehouse Associate (Forklift)",
         "company_name": "Acme Logistics Pvt Ltd",
         "location": {"city": "Chennai", "state": "Tamil Nadu"},
@@ -89,7 +73,7 @@ description: "From an API key to your first candidate result in a few calls."
   </Step>
 
   <Step title="Create a campaign">
-    Send the candidates. The campaign goes out as soon as you create it; there is nothing to start. With a TEST key, use only the phone numbers Record listed for your key.
+    Send the candidates. The campaign goes out as soon as you create it; there is nothing to start. A TEST key sends real messages and calls to any number you give it, so use numbers you own.
 
     <CodeGroup>
 
@@ -119,7 +103,7 @@ const campaign_id = campaign.campaign_id;
   </Step>
 
   <Step title="Read the results">
-    Poll the results. Pass `updated_since` (the newest `updated_at` you have seen) to get only what changed. A row with `is_final: true` will not change again.
+    Poll the results. Pass `updated_since` (the time your previous poll started, minus a minute) to get only what changed, and read every page. See [Poll for results](/blue-collar-api/guides/results#poll-for-results). A row with `is_final: true` will not change again.
 
     <CodeGroup>
 

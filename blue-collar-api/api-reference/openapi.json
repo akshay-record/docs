@@ -293,7 +293,7 @@
           "Skills"
         ],
         "summary": "List skill domains",
-        "description": "The top of the skill tree: all primary domains, for a browse menu.\n\n**Scope:** `skills:read`",
+        "description": "The top of the skill tree: all primary domains, to filter a search.\n\n**Scope:** `skills:read`",
         "parameters": [],
         "responses": {
           "200": {
@@ -578,764 +578,6 @@
         }
       }
     },
-    "/skills/sub-domains/{sub_domain_id}/skills": {
-      "get": {
-        "operationId": "browseSubDomainSkills",
-        "tags": [
-          "Skills"
-        ],
-        "summary": "List skills in a sub-domain",
-        "description": "The skills inside one sub-domain, 50 per page (700 at most).\n\n**Scope:** `skills:read`",
-        "parameters": [
-          {
-            "name": "sub_domain_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[a-z0-9_]{3,200}$"
-            },
-            "example": "sub_logistics_and_mobility_management__inventory_and_warehousing"
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "1 to 50, default 50",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 50,
-              "default": 50
-            },
-            "example": 50
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "description": "The next_cursor of the previous page",
-            "schema": {
-              "type": "string",
-              "maxLength": 512
-            }
-          },
-          {
-            "name": "collar",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "blue",
-                "grey",
-                "white"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "One page of skills",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "items": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "skill_id": {
-                                "type": "string",
-                                "description": "Stable taxonomy id, e.g. sk_27338"
-                              },
-                              "name": {
-                                "type": "string"
-                              },
-                              "sub_domain": {
-                                "type": "object",
-                                "properties": {
-                                  "id": {
-                                    "type": "string"
-                                  },
-                                  "name": {
-                                    "type": "string"
-                                  }
-                                }
-                              },
-                              "domain": {
-                                "type": "object",
-                                "properties": {
-                                  "id": {
-                                    "type": "string"
-                                  },
-                                  "name": {
-                                    "type": "string"
-                                  }
-                                }
-                              },
-                              "collar": {
-                                "type": "string",
-                                "enum": [
-                                  "blue",
-                                  "grey",
-                                  "white"
-                                ]
-                              },
-                              "verifiable": {
-                                "type": "boolean",
-                                "description": "Whether Record can generate skill-verification questions for it"
-                              }
-                            }
-                          }
-                        },
-                        "count": {
-                          "type": "integer",
-                          "description": "How many items this page holds"
-                        },
-                        "total": {
-                          "anyOf": [
-                            {
-                              "type": "integer"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "How many items match your filters across all pages. null when that cannot be counted cheaply: a filter worked out per item (status, progress) on a list that is large"
-                        },
-                        "next_cursor": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "Pass as `cursor` for the next page; null on the last page"
-                        },
-                        "has_more": {
-                          "type": "boolean",
-                          "description": "true while there is a next page (with a status or progress filter that page can still come back empty)"
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "data": {
-                    "items": [
-                      {
-                        "skill_id": "sk_2298",
-                        "name": "American Production And Inventory Control Society (APICS) Certification",
-                        "sub_domain": {
-                          "id": "sub_logistics_and_mobility_management__inventory_and_warehousing",
-                          "name": "Inventory and Warehousing"
-                        },
-                        "domain": {
-                          "id": "dom_logistics_and_mobility_management",
-                          "name": "Logistics & Mobility Management"
-                        },
-                        "collar": "white",
-                        "verifiable": true
-                      },
-                      {
-                        "skill_id": "sk_2299",
-                        "name": "Assortment Optimization",
-                        "sub_domain": {
-                          "id": "sub_logistics_and_mobility_management__inventory_and_warehousing",
-                          "name": "Inventory and Warehousing"
-                        },
-                        "domain": {
-                          "id": "dom_logistics_and_mobility_management",
-                          "name": "Logistics & Mobility Management"
-                        },
-                        "collar": "white",
-                        "verifiable": true
-                      }
-                    ],
-                    "count": 2,
-                    "total": 316,
-                    "next_cursor": "eyJvIjo1MH0",
-                    "has_more": true
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`NOT_FOUND`: Unknown `sub_domain_id`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "`COOLDOWN`: More than 200 browse pages in an hour. `DAILY_CAP`: 15,000 different skills already seen today.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall GET \"/api/v1/partner/skills/sub-domains/sub_logistics_and_mobility_management__inventory_and_warehousing/skills?limit=50\""
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"GET\", \"/api/v1/partner/skills/sub-domains/sub_logistics_and_mobility_management__inventory_and_warehousing/skills?limit=50\");\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"GET\", \"/api/v1/partner/skills/sub-domains/sub_logistics_and_mobility_management__inventory_and_warehousing/skills?limit=50\")\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      }
-    },
-    "/skills/lookup": {
-      "post": {
-        "operationId": "lookupSkills",
-        "tags": [
-          "Skills"
-        ],
-        "summary": "Look up skills",
-        "description": "Check up to 50 skill ids you stored: still `active`, or `not_found` (removed)?\n\n**Scope:** `skills:read` · **Idempotency-Key:** optional",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 255
-            },
-            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "skill_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "pattern": "^sk_\\d{1,9}$"
-                    },
-                    "minItems": 1,
-                    "maxItems": 50
-                  }
-                },
-                "required": [
-                  "skill_ids"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "skill_ids": [
-                  "sk_38824",
-                  "sk_36440",
-                  "sk_99999999"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "One item per id, in the order sent",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "items": {
-                          "type": "array",
-                          "items": {
-                            "anyOf": [
-                              {
-                                "type": "object",
-                                "properties": {
-                                  "skill_id": {
-                                    "type": "string",
-                                    "description": "Stable taxonomy id, e.g. sk_27338"
-                                  },
-                                  "name": {
-                                    "type": "string"
-                                  },
-                                  "sub_domain": {
-                                    "type": "object",
-                                    "properties": {
-                                      "id": {
-                                        "type": "string"
-                                      },
-                                      "name": {
-                                        "type": "string"
-                                      }
-                                    }
-                                  },
-                                  "domain": {
-                                    "type": "object",
-                                    "properties": {
-                                      "id": {
-                                        "type": "string"
-                                      },
-                                      "name": {
-                                        "type": "string"
-                                      }
-                                    }
-                                  },
-                                  "collar": {
-                                    "type": "string",
-                                    "enum": [
-                                      "blue",
-                                      "grey",
-                                      "white"
-                                    ]
-                                  },
-                                  "verifiable": {
-                                    "type": "boolean",
-                                    "description": "Whether Record can generate skill-verification questions for it"
-                                  },
-                                  "status": {
-                                    "const": "active",
-                                    "type": "string"
-                                  }
-                                }
-                              },
-                              {
-                                "type": "object",
-                                "properties": {
-                                  "skill_id": {
-                                    "type": "string"
-                                  },
-                                  "status": {
-                                    "const": "not_found",
-                                    "type": "string"
-                                  }
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "data": {
-                    "items": [
-                      {
-                        "skill_id": "sk_38824",
-                        "name": "Packing Station Setup",
-                        "sub_domain": {
-                          "id": "sub_logistics_and_mobility_management__inventory_and_warehousing",
-                          "name": "Inventory and Warehousing"
-                        },
-                        "domain": {
-                          "id": "dom_logistics_and_mobility_management",
-                          "name": "Logistics & Mobility Management"
-                        },
-                        "collar": "blue",
-                        "verifiable": true,
-                        "status": "active"
-                      },
-                      {
-                        "skill_id": "sk_36440",
-                        "name": "Forklift Basic Operation",
-                        "sub_domain": {
-                          "id": "sub_architecture_and_construction__heavy_equipment_operation",
-                          "name": "Heavy Equipment Operation"
-                        },
-                        "domain": {
-                          "id": "dom_architecture_and_construction",
-                          "name": "Architecture and Construction"
-                        },
-                        "collar": "blue",
-                        "verifiable": true,
-                        "status": "active"
-                      },
-                      {
-                        "skill_id": "sk_99999999",
-                        "status": "not_found"
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`VALIDATION_FAILED`: More than 50 ids, repeated ids, or a bad id format.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall POST \"/api/v1/partner/skills/lookup\" '{\n  \"skill_ids\": [\n    \"sk_38824\",\n    \"sk_36440\",\n    \"sk_99999999\"\n  ]\n}'"
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"POST\", \"/api/v1/partner/skills/lookup\", {\n  \"skill_ids\": [\n    \"sk_38824\",\n    \"sk_36440\",\n    \"sk_99999999\"\n  ]\n});\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"POST\", \"/api/v1/partner/skills/lookup\", {\n    \"skill_ids\": [\n        \"sk_38824\",\n        \"sk_36440\",\n        \"sk_99999999\"\n    ]\n})\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      }
-    },
-    "/skills/match": {
-      "post": {
-        "operationId": "matchSkills",
-        "tags": [
-          "Skills"
-        ],
-        "summary": "Match text to skills",
-        "description": "Turn free text into official skills; `suggestion` is `auto` (use it), `confirm` (ask the recruiter) or `none`.\n\n**Scope:** `skills:read` · **Idempotency-Key:** optional",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 255
-            },
-            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "texts": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 200
-                    },
-                    "minItems": 1,
-                    "maxItems": 20
-                  },
-                  "collar": {
-                    "type": "string",
-                    "enum": [
-                      "blue",
-                      "grey",
-                      "white"
-                    ]
-                  },
-                  "top_k": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 3,
-                    "default": 3
-                  }
-                },
-                "required": [
-                  "texts"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "texts": [
-                  "Forklift Basic Operation",
-                  "warehouse picking",
-                  "reach truck driver"
-                ],
-                "top_k": 2
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "One result per text, in the order sent",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "items": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "text": {
-                                "type": "string"
-                              },
-                              "suggestion": {
-                                "type": "string",
-                                "enum": [
-                                  "auto",
-                                  "confirm",
-                                  "none"
-                                ]
-                              },
-                              "matches": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "skill": {
-                                      "type": "object",
-                                      "properties": {
-                                        "skill_id": {
-                                          "type": "string",
-                                          "description": "Stable taxonomy id, e.g. sk_27338"
-                                        },
-                                        "name": {
-                                          "type": "string"
-                                        },
-                                        "sub_domain": {
-                                          "type": "object",
-                                          "properties": {
-                                            "id": {
-                                              "type": "string"
-                                            },
-                                            "name": {
-                                              "type": "string"
-                                            }
-                                          }
-                                        },
-                                        "domain": {
-                                          "type": "object",
-                                          "properties": {
-                                            "id": {
-                                              "type": "string"
-                                            },
-                                            "name": {
-                                              "type": "string"
-                                            }
-                                          }
-                                        },
-                                        "collar": {
-                                          "type": "string",
-                                          "enum": [
-                                            "blue",
-                                            "grey",
-                                            "white"
-                                          ]
-                                        },
-                                        "verifiable": {
-                                          "type": "boolean",
-                                          "description": "Whether Record can generate skill-verification questions for it"
-                                        }
-                                      }
-                                    },
-                                    "confidence": {
-                                      "type": "number",
-                                      "minimum": 0,
-                                      "maximum": 1
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "data": {
-                    "items": [
-                      {
-                        "text": "Forklift Basic Operation",
-                        "suggestion": "auto",
-                        "matches": [
-                          {
-                            "skill": {
-                              "skill_id": "sk_36440",
-                              "name": "Forklift Basic Operation",
-                              "sub_domain": {
-                                "id": "sub_architecture_and_construction__heavy_equipment_operation",
-                                "name": "Heavy Equipment Operation"
-                              },
-                              "domain": {
-                                "id": "dom_architecture_and_construction",
-                                "name": "Architecture and Construction"
-                              },
-                              "collar": "blue",
-                              "verifiable": true
-                            },
-                            "confidence": 1
-                          }
-                        ]
-                      },
-                      {
-                        "text": "warehouse picking",
-                        "suggestion": "confirm",
-                        "matches": [
-                          {
-                            "skill": {
-                              "skill_id": "sk_2381",
-                              "name": "Warehousing",
-                              "sub_domain": {
-                                "id": "sub_logistics_and_mobility_management__inventory_and_warehousing",
-                                "name": "Inventory and Warehousing"
-                              },
-                              "domain": {
-                                "id": "dom_logistics_and_mobility_management",
-                                "name": "Logistics & Mobility Management"
-                              },
-                              "collar": "white",
-                              "verifiable": true
-                            },
-                            "confidence": 0.72
-                          }
-                        ]
-                      },
-                      {
-                        "text": "reach truck driver",
-                        "suggestion": "none",
-                        "matches": []
-                      }
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`VALIDATION_FAILED`: Send 1–20 texts; `top_k` 1–3.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "`DAILY_CAP`: 50,000 matches already used today.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall POST \"/api/v1/partner/skills/match\" '{\n  \"texts\": [\n    \"Forklift Basic Operation\",\n    \"warehouse picking\",\n    \"reach truck driver\"\n  ],\n  \"top_k\": 2\n}'"
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"POST\", \"/api/v1/partner/skills/match\", {\n  \"texts\": [\n    \"Forklift Basic Operation\",\n    \"warehouse picking\",\n    \"reach truck driver\"\n  ],\n  \"top_k\": 2\n});\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"POST\", \"/api/v1/partner/skills/match\", {\n    \"texts\": [\n        \"Forklift Basic Operation\",\n        \"warehouse picking\",\n        \"reach truck driver\"\n    ],\n    \"top_k\": 2\n})\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      }
-    },
     "/skills/suggest": {
       "post": {
         "operationId": "suggestSkills",
@@ -1343,7 +585,7 @@
           "Skills"
         ],
         "summary": "Suggest skills for a job",
-        "description": "Send a job title or description and get skills to choose from.\n\n**Scope:** `skills:read` · **Idempotency-Key:** optional",
+        "description": "Send a job title and description, and get skills to choose from.\n\n**Scope:** `skills:read` · **Idempotency-Key:** optional",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1371,27 +613,45 @@
                   },
                   "description": {
                     "type": "string",
+                    "minLength": 20,
                     "maxLength": 5000,
-                    "default": "",
-                    "description": "The job description; optional, but it improves the suggestions"
+                    "description": "The job description, at least 20 characters"
                   },
-                  "collar": {
-                    "type": "string",
-                    "enum": [
-                      "blue",
-                      "grey",
-                      "white"
-                    ]
+                  "experience": {
+                    "type": "object",
+                    "properties": {
+                      "min_years": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 50
+                      },
+                      "max_years": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 50
+                      }
+                    },
+                    "required": [
+                      "min_years",
+                      "max_years"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Whole years, 0 to 50; improves the suggestions"
                   }
                 },
                 "required": [
-                  "title"
+                  "title",
+                  "description"
                 ],
                 "additionalProperties": false
               },
               "example": {
                 "title": "Forklift Truck Operator",
-                "description": "Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks."
+                "description": "Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks.",
+                "experience": {
+                  "min_years": 1,
+                  "max_years": 3
+                }
               }
             }
           }
@@ -1554,7 +814,7 @@
             }
           },
           "400": {
-            "description": "`VALIDATION_FAILED`: Neither a title nor a description.",
+            "description": "`VALIDATION_FAILED`: Missing title, a description under 20 characters, or an unknown field.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1574,166 +834,17 @@
           {
             "lang": "bash",
             "label": "cURL",
-            "source": "pcall POST \"/api/v1/partner/skills/suggest\" '{\n  \"title\": \"Forklift Truck Operator\",\n  \"description\": \"Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks.\"\n}'"
+            "source": "pcall POST \"/api/v1/partner/skills/suggest\" '{\n  \"title\": \"Forklift Truck Operator\",\n  \"description\": \"Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks.\",\n  \"experience\": { \"min_years\": 1, \"max_years\": 3 }\n}'"
           },
           {
             "lang": "javascript",
             "label": "JavaScript",
-            "source": "const res = await call(\"POST\", \"/api/v1/partner/skills/suggest\", {\n  \"title\": \"Forklift Truck Operator\",\n  \"description\": \"Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks.\"\n});\nconst { data } = await res.json();"
+            "source": "const res = await call(\"POST\", \"/api/v1/partner/skills/suggest\", {\n  \"title\": \"Forklift Truck Operator\",\n  \"description\": \"Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks.\",\n  \"experience\": { \"min_years\": 1, \"max_years\": 3 }\n});\nconst { data } = await res.json();"
           },
           {
             "lang": "python",
             "label": "Python",
-            "source": "res = call(\"POST\", \"/api/v1/partner/skills/suggest\", {\n    \"title\": \"Forklift Truck Operator\",\n    \"description\": \"Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks.\"\n})\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      }
-    },
-    "/skills/{skill_id}": {
-      "get": {
-        "operationId": "getSkill",
-        "tags": [
-          "Skills"
-        ],
-        "summary": "Get a skill",
-        "description": "Fetch one skill by its `skill_id`.\n\n**Scope:** `skills:read`",
-        "parameters": [
-          {
-            "name": "skill_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^sk_\\d{1,9}$"
-            },
-            "example": "sk_38824"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The skill",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "skill_id": {
-                          "type": "string",
-                          "description": "Stable taxonomy id, e.g. sk_27338"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "sub_domain": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string"
-                            },
-                            "name": {
-                              "type": "string"
-                            }
-                          }
-                        },
-                        "domain": {
-                          "type": "object",
-                          "properties": {
-                            "id": {
-                              "type": "string"
-                            },
-                            "name": {
-                              "type": "string"
-                            }
-                          }
-                        },
-                        "collar": {
-                          "type": "string",
-                          "enum": [
-                            "blue",
-                            "grey",
-                            "white"
-                          ]
-                        },
-                        "verifiable": {
-                          "type": "boolean",
-                          "description": "Whether Record can generate skill-verification questions for it"
-                        },
-                        "status": {
-                          "const": "active",
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "data": {
-                    "skill_id": "sk_38824",
-                    "name": "Packing Station Setup",
-                    "sub_domain": {
-                      "id": "sub_logistics_and_mobility_management__inventory_and_warehousing",
-                      "name": "Inventory and Warehousing"
-                    },
-                    "domain": {
-                      "id": "dom_logistics_and_mobility_management",
-                      "name": "Logistics & Mobility Management"
-                    },
-                    "collar": "blue",
-                    "verifiable": true,
-                    "status": "active"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`NOT_FOUND`: Unknown `skill_id`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall GET \"/api/v1/partner/skills/sk_38824\""
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"GET\", \"/api/v1/partner/skills/sk_38824\");\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"GET\", \"/api/v1/partner/skills/sk_38824\")\ndata = res.json()[\"data\"]"
+            "source": "res = call(\"POST\", \"/api/v1/partner/skills/suggest\", {\n    \"title\": \"Forklift Truck Operator\",\n    \"description\": \"Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks.\",\n  \"experience\": { \"min_years\": 1, \"max_years\": 3 }\n})\ndata = res.json()[\"data\"]"
           }
         ],
         "x-mint": {
@@ -2772,7 +1883,7 @@
           "Lookups"
         ],
         "summary": "List employment types",
-        "description": "The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. Other text is still accepted and kept as sent.\n\n**Scope:** `mandates:read` or `mandates:write`",
+        "description": "The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. Only these choices are accepted on a mandate.\n\n**Scope:** `mandates:read` or `mandates:write`",
         "parameters": [],
         "responses": {
           "200": {
@@ -2920,7 +2031,7 @@
           "Lookups"
         ],
         "summary": "List shifts",
-        "description": "The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. Other text is still accepted and kept as sent.\n\n**Scope:** `mandates:read` or `mandates:write`",
+        "description": "The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. Only these choices are accepted on a mandate.\n\n**Scope:** `mandates:read` or `mandates:write`",
         "parameters": [],
         "responses": {
           "200": {
@@ -4137,14 +3248,15 @@
                         ],
                         "call_schedule": {
                           "start_time": "09:00",
-                          "end_time": "19:00",
+                          "end_time": "21:00",
                           "days": [
                             "mon",
                             "tue",
                             "wed",
                             "thu",
                             "fri",
-                            "sat"
+                            "sat",
+                            "sun"
                           ],
                           "timezone": "Asia/Kolkata",
                           "max_retries": 3,
@@ -4254,76 +3366,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "call_schedule": {
-                    "type": "object",
-                    "properties": {
-                      "start_time": {
-                        "type": "string",
-                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-                        "description": "Send window start, HH:MM (24-hour)"
-                      },
-                      "end_time": {
-                        "type": "string",
-                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-                        "description": "Send window end, HH:MM (24-hour)"
-                      },
-                      "days": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "description": "mon, tue, wed, thu, fri, sat or sun (any casing; full names such as Monday also work)"
-                        },
-                        "minItems": 1,
-                        "maxItems": 7,
-                        "description": "Days messages may go out, each listed once"
-                      },
-                      "timezone": {
-                        "type": "string",
-                        "maxLength": 64
-                      },
-                      "max_retries": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 3,
-                        "description": "1 to 3. Does not change the follow-up sequence"
-                      },
-                      "retry_after_hours": {
-                        "type": "integer",
-                        "enum": [
-                          6,
-                          8,
-                          12
-                        ],
-                        "description": "6, 8 or 12. Does not change the follow-up sequence"
-                      }
-                    },
-                    "required": [
-                      "start_time",
-                      "end_time",
-                      "days",
-                      "timezone",
-                      "max_retries",
-                      "retry_after_hours"
-                    ],
-                    "additionalProperties": false,
-                    "description": "When candidates may be contacted. Required to create a mandate; leave it out of a change to keep it. If you send it, send the whole object: it replaces the old one"
-                  },
-                  "channels": {
-                    "type": "object",
-                    "properties": {
-                      "whatsapp": {
-                        "type": "boolean"
-                      },
-                      "voice_call": {
-                        "type": "boolean"
-                      },
-                      "sms_backup": {
-                        "type": "boolean"
-                      }
-                    },
-                    "additionalProperties": false,
-                    "description": "Channels used to reach candidates. All on for a new mandate"
-                  },
                   "languages": {
                     "type": "array",
                     "items": {
@@ -4543,7 +3585,7 @@
                             "skill_id": {
                               "type": "string",
                               "pattern": "^sk_\\d{1,9}$",
-                              "description": "Get it from the skills API: GET /skills/search, POST /skills/suggest or POST /skills/match"
+                              "description": "Get it from the skills API: GET /skills/search or POST /skills/suggest"
                             }
                           },
                           "required": [
@@ -4657,26 +3699,6 @@
                 "additionalProperties": false
               },
               "example": {
-                "call_schedule": {
-                  "start_time": "09:00",
-                  "end_time": "19:00",
-                  "days": [
-                    "mon",
-                    "tue",
-                    "wed",
-                    "thu",
-                    "fri",
-                    "sat"
-                  ],
-                  "timezone": "Asia/Kolkata",
-                  "max_retries": 3,
-                  "retry_after_hours": 6
-                },
-                "channels": {
-                  "whatsapp": true,
-                  "voice_call": true,
-                  "sms_backup": true
-                },
                 "languages": [
                   "en",
                   "ta"
@@ -4867,17 +3889,17 @@
           {
             "lang": "bash",
             "label": "cURL",
-            "source": "pcall POST \"/api/v1/partner/mandates\" '{\n  \"call_schedule\": {\n    \"start_time\": \"09:00\",\n    \"end_time\": \"19:00\",\n    \"days\": [\n      \"mon\",\n      \"tue\",\n      \"wed\",\n      \"thu\",\n      \"fri\",\n      \"sat\"\n    ],\n    \"timezone\": \"Asia/Kolkata\",\n    \"max_retries\": 3,\n    \"retry_after_hours\": 6\n  },\n  \"channels\": {\n    \"whatsapp\": true,\n    \"voice_call\": true,\n    \"sms_backup\": true\n  },\n  \"languages\": [\n    \"en\",\n    \"ta\"\n  ],\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n}'"
+            "source": "pcall POST \"/api/v1/partner/mandates\" '{\n  \"languages\": [\n    \"en\",\n    \"ta\"\n  ],\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n}'"
           },
           {
             "lang": "javascript",
             "label": "JavaScript",
-            "source": "const res = await call(\"POST\", \"/api/v1/partner/mandates\", {\n  \"call_schedule\": {\n    \"start_time\": \"09:00\",\n    \"end_time\": \"19:00\",\n    \"days\": [\n      \"mon\",\n      \"tue\",\n      \"wed\",\n      \"thu\",\n      \"fri\",\n      \"sat\"\n    ],\n    \"timezone\": \"Asia/Kolkata\",\n    \"max_retries\": 3,\n    \"retry_after_hours\": 6\n  },\n  \"channels\": {\n    \"whatsapp\": true,\n    \"voice_call\": true,\n    \"sms_backup\": true\n  },\n  \"languages\": [\n    \"en\",\n    \"ta\"\n  ],\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n});\nconst { data } = await res.json();"
+            "source": "const res = await call(\"POST\", \"/api/v1/partner/mandates\", {\n  \"languages\": [\n    \"en\",\n    \"ta\"\n  ],\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n});\nconst { data } = await res.json();"
           },
           {
             "lang": "python",
             "label": "Python",
-            "source": "res = call(\"POST\", \"/api/v1/partner/mandates\", {\n    \"call_schedule\": {\n        \"start_time\": \"09:00\",\n        \"end_time\": \"19:00\",\n        \"days\": [\n            \"mon\",\n            \"tue\",\n            \"wed\",\n            \"thu\",\n            \"fri\",\n            \"sat\"\n        ],\n        \"timezone\": \"Asia/Kolkata\",\n        \"max_retries\": 3,\n        \"retry_after_hours\": 6\n    },\n    \"channels\": {\n        \"whatsapp\": True,\n        \"voice_call\": True,\n        \"sms_backup\": True\n    },\n    \"languages\": [\n        \"en\",\n        \"ta\"\n    ],\n    \"title\": \"Warehouse Associate (Forklift)\",\n    \"company_name\": \"Acme Logistics Pvt Ltd\",\n    \"location_type\": \"india\",\n    \"location\": {\n        \"city\": \"Chennai\",\n        \"state\": \"Tamil Nadu\",\n        \"pincode\": \"600001\"\n    },\n    \"experience\": {\n        \"min_years\": 1,\n        \"max_years\": 5\n    },\n    \"openings\": 12,\n    \"salary\": {\n        \"min\": 18000,\n        \"max\": 24000,\n        \"currency\": \"INR\",\n        \"period\": \"month\"\n    },\n    \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n    \"shift\": \"Day shift\",\n    \"employment_type\": \"Full-time\",\n    \"methods\": [\n        \"data_enrichment\",\n        \"skill_verification\",\n        \"interest_collection\"\n    ],\n    \"skills\": [\n        {\n            \"skill_id\": \"sk_36440\"\n        },\n        {\n            \"skill_id\": \"sk_38973\"\n        },\n        {\n            \"skill_id\": \"sk_38824\"\n        }\n    ],\n    \"enrichment_questions\": [\n        {\n            \"key\": \"has_licence\",\n            \"type\": \"yes_no\",\n            \"text\": \"Do you hold a valid forklift licence?\",\n            \"knockout\": \"no\",\n            \"required\": True\n        },\n        {\n            \"key\": \"why_this_job\",\n            \"type\": \"voice\",\n            \"text\": \"Tell us in your own words why you want this job.\",\n            \"required\": False\n        }\n    ]\n})\ndata = res.json()[\"data\"]"
+            "source": "res = call(\"POST\", \"/api/v1/partner/mandates\", {\n    \"languages\": [\n        \"en\",\n        \"ta\"\n    ],\n    \"title\": \"Warehouse Associate (Forklift)\",\n    \"company_name\": \"Acme Logistics Pvt Ltd\",\n    \"location_type\": \"india\",\n    \"location\": {\n        \"city\": \"Chennai\",\n        \"state\": \"Tamil Nadu\",\n        \"pincode\": \"600001\"\n    },\n    \"experience\": {\n        \"min_years\": 1,\n        \"max_years\": 5\n    },\n    \"openings\": 12,\n    \"salary\": {\n        \"min\": 18000,\n        \"max\": 24000,\n        \"currency\": \"INR\",\n        \"period\": \"month\"\n    },\n    \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n    \"shift\": \"Day shift\",\n    \"employment_type\": \"Full-time\",\n    \"methods\": [\n        \"data_enrichment\",\n        \"skill_verification\",\n        \"interest_collection\"\n    ],\n    \"skills\": [\n        {\n            \"skill_id\": \"sk_36440\"\n        },\n        {\n            \"skill_id\": \"sk_38973\"\n        },\n        {\n            \"skill_id\": \"sk_38824\"\n        }\n    ],\n    \"enrichment_questions\": [\n        {\n            \"key\": \"has_licence\",\n            \"type\": \"yes_no\",\n            \"text\": \"Do you hold a valid forklift licence?\",\n            \"knockout\": \"no\",\n            \"required\": True\n        },\n        {\n            \"key\": \"why_this_job\",\n            \"type\": \"voice\",\n            \"text\": \"Tell us in your own words why you want this job.\",\n            \"required\": False\n        }\n    ]\n})\ndata = res.json()[\"data\"]"
           }
         ],
         "x-mint": {
@@ -5343,14 +4365,15 @@
                     ],
                     "call_schedule": {
                       "start_time": "09:00",
-                      "end_time": "19:00",
+                      "end_time": "21:00",
                       "days": [
                         "mon",
                         "tue",
                         "wed",
                         "thu",
                         "fri",
-                        "sat"
+                        "sat",
+                        "sun"
                       ],
                       "timezone": "Asia/Kolkata",
                       "max_retries": 3,
@@ -5428,682 +4451,13 @@
           }
         }
       },
-      "put": {
-        "operationId": "updateMandateById",
-        "tags": [
-          "Job mandates"
-        ],
-        "summary": "Replace a job mandate",
-        "description": "Replace the whole mandate (send the full body again). An identical resend changes nothing.\n\n**Scope:** `mandates:write` · **Idempotency-Key:** optional",
-        "parameters": [
-          {
-            "name": "mandate_id",
-            "in": "path",
-            "required": true,
-            "description": "Record's mandate id (B_JM_..., or JM_... on older mandates): the mandate_id returned when you create the mandate",
-            "schema": {
-              "type": "string",
-              "pattern": "^(?:B_)?JM_[A-Z0-9]{10,40}$"
-            },
-            "example": "JM_261009101612456H3N8W2L5C9V1Z4"
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 255
-            },
-            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "call_schedule": {
-                    "type": "object",
-                    "properties": {
-                      "start_time": {
-                        "type": "string",
-                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-                        "description": "Send window start, HH:MM (24-hour)"
-                      },
-                      "end_time": {
-                        "type": "string",
-                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-                        "description": "Send window end, HH:MM (24-hour)"
-                      },
-                      "days": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "description": "mon, tue, wed, thu, fri, sat or sun (any casing; full names such as Monday also work)"
-                        },
-                        "minItems": 1,
-                        "maxItems": 7,
-                        "description": "Days messages may go out, each listed once"
-                      },
-                      "timezone": {
-                        "type": "string",
-                        "maxLength": 64
-                      },
-                      "max_retries": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 3,
-                        "description": "1 to 3. Does not change the follow-up sequence"
-                      },
-                      "retry_after_hours": {
-                        "type": "integer",
-                        "enum": [
-                          6,
-                          8,
-                          12
-                        ],
-                        "description": "6, 8 or 12. Does not change the follow-up sequence"
-                      }
-                    },
-                    "required": [
-                      "start_time",
-                      "end_time",
-                      "days",
-                      "timezone",
-                      "max_retries",
-                      "retry_after_hours"
-                    ],
-                    "additionalProperties": false,
-                    "description": "When candidates may be contacted. Required to create a mandate; leave it out of a change to keep it. If you send it, send the whole object: it replaces the old one"
-                  },
-                  "channels": {
-                    "type": "object",
-                    "properties": {
-                      "whatsapp": {
-                        "type": "boolean"
-                      },
-                      "voice_call": {
-                        "type": "boolean"
-                      },
-                      "sms_backup": {
-                        "type": "boolean"
-                      }
-                    },
-                    "additionalProperties": false,
-                    "description": "Channels used to reach candidates. All on for a new mandate"
-                  },
-                  "languages": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "en",
-                        "hi",
-                        "ta",
-                        "te",
-                        "kn",
-                        "ml",
-                        "bn",
-                        "mr"
-                      ]
-                    },
-                    "minItems": 1,
-                    "maxItems": 8,
-                    "description": "Used when the mandate is created; ignored on a change. Record may later add the other supported languages to the mandate, and a campaign in any supported language is accepted",
-                    "uniqueItems": true
-                  },
-                  "verification_methods": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "enum": [
-                            "scenario-questions",
-                            "ai-phone-call"
-                          ]
-                        },
-                        "enabled": {
-                          "type": "boolean"
-                        }
-                      },
-                      "required": [
-                        "type"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "minItems": 1,
-                    "maxItems": 2,
-                    "description": "Default: both, as in the playground"
-                  },
-                  "group_id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64,
-                    "description": "Deprecated: use `group_ids`. One blue-collar group (GET /groups). On a change it makes this the mandate's only group"
-                  },
-                  "title": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200
-                  },
-                  "company_name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200
-                  },
-                  "location_type": {
-                    "type": "string",
-                    "enum": [
-                      "india",
-                      "abroad"
-                    ],
-                    "description": "Where the job is: \"india\" (default; give `location`) or \"abroad\" (give `countries`). Same as the playground's Abroad option"
-                  },
-                  "location": {
-                    "type": "object",
-                    "properties": {
-                      "city": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 100,
-                        "description": "Find it with the locations API: GET /locations"
-                      },
-                      "state": {
-                        "type": "string",
-                        "maxLength": 100
-                      },
-                      "pincode": {
-                        "type": "string",
-                        "pattern": "^\\d{6}$"
-                      }
-                    },
-                    "required": [
-                      "city"
-                    ],
-                    "additionalProperties": false,
-                    "description": "Required for an India job: a place in India (find it with GET /locations). Leave it out for an abroad job, which takes `countries` instead"
-                  },
-                  "countries": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "pattern": "^[A-Za-z]{2}$"
-                    },
-                    "maxItems": 20,
-                    "description": "Only with location_type \"abroad\": 1 to 10 ISO 3166-1 alpha-2 codes such as SG (list them with GET /countries). India is not selectable"
-                  },
-                  "experience": {
-                    "type": "object",
-                    "properties": {
-                      "min_years": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 50
-                      },
-                      "max_years": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 50
-                      }
-                    },
-                    "required": [
-                      "min_years",
-                      "max_years"
-                    ],
-                    "additionalProperties": false,
-                    "description": "Required. Whole years, 0 to 50"
-                  },
-                  "openings": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 100000
-                  },
-                  "salary": {
-                    "type": "object",
-                    "properties": {
-                      "min": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100000000
-                      },
-                      "max": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100000000
-                      },
-                      "currency": {
-                        "const": "INR",
-                        "type": "string",
-                        "default": "INR"
-                      },
-                      "period": {
-                        "const": "month",
-                        "type": "string",
-                        "default": "month"
-                      }
-                    },
-                    "required": [
-                      "min",
-                      "max"
-                    ],
-                    "additionalProperties": false,
-                    "description": "Required: the monthly salary range in INR"
-                  },
-                  "description": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 5000,
-                    "description": "Required. Up to 5,000 characters"
-                  },
-                  "shift": {
-                    "type": "string",
-                    "enum": [
-                      "Day shift",
-                      "Night shift",
-                      "Rotational",
-                      "General"
-                    ],
-                    "description": "Required. One of the playground's Shift choices (the same list as GET /shifts)"
-                  },
-                  "employment_type": {
-                    "type": "string",
-                    "enum": [
-                      "Full-time",
-                      "Part-time",
-                      "Contract",
-                      "Temporary",
-                      "Internship",
-                      "Apprenticeship",
-                      "Freelance",
-                      "Trainee",
-                      "Seasonal",
-                      "Gig / On-demand"
-                    ],
-                    "description": "Required. One of the playground's Employment type choices (the same list as GET /employment-types)"
-                  },
-                  "methods": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "data_enrichment",
-                        "skill_verification",
-                        "interest_collection"
-                      ]
-                    },
-                    "minItems": 1,
-                    "maxItems": 3,
-                    "description": "Any non-empty mix; candidates always go enrichment → skills → interest. Omit to keep the current ones; a new mandate gets skill_verification, plus data_enrichment when questions are sent.",
-                    "uniqueItems": true
-                  },
-                  "skills": {
-                    "type": "array",
-                    "items": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "skill_id": {
-                              "type": "string",
-                              "pattern": "^sk_\\d{1,9}$",
-                              "description": "Get it from the skills API: GET /skills/search, POST /skills/suggest or POST /skills/match"
-                            }
-                          },
-                          "required": [
-                            "skill_id"
-                          ],
-                          "additionalProperties": false
-                        },
-                        {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string",
-                              "minLength": 2,
-                              "maxLength": 120
-                            },
-                            "pending": {
-                              "const": true,
-                              "type": "boolean",
-                              "description": "A skill you asked Record to add (POST /skill-requests); cannot be verified"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "pending"
-                          ],
-                          "additionalProperties": false
-                        }
-                      ]
-                    },
-                    "minItems": 1,
-                    "maxItems": 50,
-                    "description": "Exactly 3 skills: the playground keeps three. Find their `skill_id`s with GET /skills/search or POST /skills/suggest"
-                  },
-                  "enrichment_questions": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "key": {
-                          "type": "string",
-                          "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                          "description": "Your id for the question; answers come back under it"
-                        },
-                        "type": {
-                          "type": "string",
-                          "enum": [
-                            "yes_no",
-                            "voice"
-                          ],
-                          "description": "yes_no = a Yes / No question; voice = the candidate answers in their own words"
-                        },
-                        "text": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 200,
-                          "description": "English"
-                        },
-                        "knockout": {
-                          "type": "string",
-                          "enum": [
-                            "yes",
-                            "no"
-                          ],
-                          "description": "yes_no only: the answer (\"yes\" or \"no\") that marks the candidate not qualified"
-                        },
-                        "required": {
-                          "type": "boolean",
-                          "description": "Default true"
-                        }
-                      },
-                      "required": [
-                        "key",
-                        "type",
-                        "text"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "minItems": 1,
-                    "maxItems": 50,
-                    "description": "1 to 5 enrichment questions (up to 10 when data_enrichment is the only method)"
-                  }
-                },
-                "required": [
-                  "title",
-                  "company_name",
-                  "experience",
-                  "salary",
-                  "description",
-                  "shift",
-                  "employment_type",
-                  "skills",
-                  "enrichment_questions"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "call_schedule": {
-                  "start_time": "09:00",
-                  "end_time": "19:00",
-                  "days": [
-                    "mon",
-                    "tue",
-                    "wed",
-                    "thu",
-                    "fri",
-                    "sat"
-                  ],
-                  "timezone": "Asia/Kolkata",
-                  "max_retries": 3,
-                  "retry_after_hours": 6
-                },
-                "channels": {
-                  "whatsapp": true,
-                  "voice_call": true,
-                  "sms_backup": true
-                },
-                "languages": [
-                  "en",
-                  "ta"
-                ],
-                "title": "Warehouse Associate (Forklift)",
-                "company_name": "Acme Logistics Pvt Ltd",
-                "location_type": "india",
-                "location": {
-                  "city": "Chennai",
-                  "state": "Tamil Nadu",
-                  "pincode": "600001"
-                },
-                "experience": {
-                  "min_years": 1,
-                  "max_years": 5
-                },
-                "openings": 12,
-                "salary": {
-                  "min": 18000,
-                  "max": 24000,
-                  "currency": "INR",
-                  "period": "month"
-                },
-                "description": "Pick, pack and load orders in a busy warehouse. Forklift licence preferred.",
-                "shift": "Day shift",
-                "employment_type": "Full-time",
-                "methods": [
-                  "data_enrichment",
-                  "skill_verification",
-                  "interest_collection"
-                ],
-                "skills": [
-                  {
-                    "skill_id": "sk_36440"
-                  },
-                  {
-                    "skill_id": "sk_38973"
-                  },
-                  {
-                    "skill_id": "sk_38824"
-                  }
-                ],
-                "enrichment_questions": [
-                  {
-                    "key": "has_licence",
-                    "type": "yes_no",
-                    "text": "Do you hold a valid forklift licence?",
-                    "knockout": "no",
-                    "required": true
-                  },
-                  {
-                    "key": "why_this_job",
-                    "type": "voice",
-                    "text": "Tell us in your own words why you want this job.",
-                    "required": false
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted (200 when nothing changed)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "mandate_id": {
-                          "type": "string"
-                        },
-                        "job_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "Your job id; null for a mandate created without one (it is known by its mandate_id)"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "preparing",
-                            "ready",
-                            "failed",
-                            "closed"
-                          ]
-                        },
-                        "flow_version": {
-                          "type": "integer"
-                        },
-                        "methods": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "enum": [
-                              "data_enrichment",
-                              "skill_verification",
-                              "interest_collection"
-                            ]
-                          }
-                        },
-                        "changed": {
-                          "type": "boolean",
-                          "description": "false when the same mandate was sent again"
-                        },
-                        "warnings": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "data": {
-                    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-                    "job_id": "job-10452",
-                    "status": "preparing",
-                    "flow_version": 1,
-                    "methods": [
-                      "data_enrichment",
-                      "skill_verification",
-                      "interest_collection"
-                    ],
-                    "changed": true,
-                    "warnings": []
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`VALIDATION_FAILED`: Same field rules as create. Fewer than 3 skills.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`FORBIDDEN`: Mandate was made in the playground.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`NOT_FOUND`: No such mandate.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`CONFLICT`: Closed; still `preparing` (wait Retry-After); or over 10 changes this hour.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "`LIMIT_EXCEEDED`: More than 3 skills, or more than 5 questions (10 when `data_enrichment` is the only method).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall PUT \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4\" '{\n  \"call_schedule\": {\n    \"start_time\": \"09:00\",\n    \"end_time\": \"19:00\",\n    \"days\": [\n      \"mon\",\n      \"tue\",\n      \"wed\",\n      \"thu\",\n      \"fri\",\n      \"sat\"\n    ],\n    \"timezone\": \"Asia/Kolkata\",\n    \"max_retries\": 3,\n    \"retry_after_hours\": 6\n  },\n  \"channels\": {\n    \"whatsapp\": true,\n    \"voice_call\": true,\n    \"sms_backup\": true\n  },\n  \"languages\": [\n    \"en\",\n    \"ta\"\n  ],\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n}'"
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4\", {\n  \"call_schedule\": {\n    \"start_time\": \"09:00\",\n    \"end_time\": \"19:00\",\n    \"days\": [\n      \"mon\",\n      \"tue\",\n      \"wed\",\n      \"thu\",\n      \"fri\",\n      \"sat\"\n    ],\n    \"timezone\": \"Asia/Kolkata\",\n    \"max_retries\": 3,\n    \"retry_after_hours\": 6\n  },\n  \"channels\": {\n    \"whatsapp\": true,\n    \"voice_call\": true,\n    \"sms_backup\": true\n  },\n  \"languages\": [\n    \"en\",\n    \"ta\"\n  ],\n  \"title\": \"Warehouse Associate (Forklift)\",\n  \"company_name\": \"Acme Logistics Pvt Ltd\",\n  \"location_type\": \"india\",\n  \"location\": {\n    \"city\": \"Chennai\",\n    \"state\": \"Tamil Nadu\",\n    \"pincode\": \"600001\"\n  },\n  \"experience\": {\n    \"min_years\": 1,\n    \"max_years\": 5\n  },\n  \"openings\": 12,\n  \"salary\": {\n    \"min\": 18000,\n    \"max\": 24000,\n    \"currency\": \"INR\",\n    \"period\": \"month\"\n  },\n  \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n  \"shift\": \"Day shift\",\n  \"employment_type\": \"Full-time\",\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ],\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ],\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n});\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4\", {\n    \"call_schedule\": {\n        \"start_time\": \"09:00\",\n        \"end_time\": \"19:00\",\n        \"days\": [\n            \"mon\",\n            \"tue\",\n            \"wed\",\n            \"thu\",\n            \"fri\",\n            \"sat\"\n        ],\n        \"timezone\": \"Asia/Kolkata\",\n        \"max_retries\": 3,\n        \"retry_after_hours\": 6\n    },\n    \"channels\": {\n        \"whatsapp\": True,\n        \"voice_call\": True,\n        \"sms_backup\": True\n    },\n    \"languages\": [\n        \"en\",\n        \"ta\"\n    ],\n    \"title\": \"Warehouse Associate (Forklift)\",\n    \"company_name\": \"Acme Logistics Pvt Ltd\",\n    \"location_type\": \"india\",\n    \"location\": {\n        \"city\": \"Chennai\",\n        \"state\": \"Tamil Nadu\",\n        \"pincode\": \"600001\"\n    },\n    \"experience\": {\n        \"min_years\": 1,\n        \"max_years\": 5\n    },\n    \"openings\": 12,\n    \"salary\": {\n        \"min\": 18000,\n        \"max\": 24000,\n        \"currency\": \"INR\",\n        \"period\": \"month\"\n    },\n    \"description\": \"Pick, pack and load orders in a busy warehouse. Forklift licence preferred.\",\n    \"shift\": \"Day shift\",\n    \"employment_type\": \"Full-time\",\n    \"methods\": [\n        \"data_enrichment\",\n        \"skill_verification\",\n        \"interest_collection\"\n    ],\n    \"skills\": [\n        {\n            \"skill_id\": \"sk_36440\"\n        },\n        {\n            \"skill_id\": \"sk_38973\"\n        },\n        {\n            \"skill_id\": \"sk_38824\"\n        }\n    ],\n    \"enrichment_questions\": [\n        {\n            \"key\": \"has_licence\",\n            \"type\": \"yes_no\",\n            \"text\": \"Do you hold a valid forklift licence?\",\n            \"knockout\": \"no\",\n            \"required\": True\n        },\n        {\n            \"key\": \"why_this_job\",\n            \"type\": \"voice\",\n            \"text\": \"Tell us in your own words why you want this job.\",\n            \"required\": False\n        }\n    ]\n})\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      },
       "patch": {
         "operationId": "patchMandateById",
         "tags": [
           "Job mandates"
         ],
-        "summary": "Change some fields of a job mandate",
-        "description": "Send only the fields you want to change; every field you leave out stays as it is. A list or object you do send (`skills`, `enrichment_questions`, `call_schedule`, `location`, `salary` and so on) replaces the old one in full, so send all of it. For example, to change only the end time, send the whole `call_schedule`.\n\n**Scope:** `mandates:write` · **Idempotency-Key:** optional",
+        "summary": "Update a job mandate",
+        "description": "Send only the fields you want to change; every field you leave out stays as it is. A list or object you do send (`skills`, `enrichment_questions`, `location`, `salary` and so on) replaces the old one in full, so send all of it.\n\n**Scope:** `mandates:write` · **Idempotency-Key:** optional",
         "parameters": [
           {
             "name": "mandate_id",
@@ -6134,76 +4488,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "call_schedule": {
-                    "type": "object",
-                    "properties": {
-                      "start_time": {
-                        "type": "string",
-                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-                        "description": "Send window start, HH:MM (24-hour)"
-                      },
-                      "end_time": {
-                        "type": "string",
-                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
-                        "description": "Send window end, HH:MM (24-hour)"
-                      },
-                      "days": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "description": "mon, tue, wed, thu, fri, sat or sun (any casing; full names such as Monday also work)"
-                        },
-                        "minItems": 1,
-                        "maxItems": 7,
-                        "description": "Days messages may go out, each listed once"
-                      },
-                      "timezone": {
-                        "type": "string",
-                        "maxLength": 64
-                      },
-                      "max_retries": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 3,
-                        "description": "1 to 3. Does not change the follow-up sequence"
-                      },
-                      "retry_after_hours": {
-                        "type": "integer",
-                        "enum": [
-                          6,
-                          8,
-                          12
-                        ],
-                        "description": "6, 8 or 12. Does not change the follow-up sequence"
-                      }
-                    },
-                    "required": [
-                      "start_time",
-                      "end_time",
-                      "days",
-                      "timezone",
-                      "max_retries",
-                      "retry_after_hours"
-                    ],
-                    "additionalProperties": false,
-                    "description": "When candidates may be contacted. Required to create a mandate; leave it out of a change to keep it. If you send it, send the whole object: it replaces the old one"
-                  },
-                  "channels": {
-                    "type": "object",
-                    "properties": {
-                      "whatsapp": {
-                        "type": "boolean"
-                      },
-                      "voice_call": {
-                        "type": "boolean"
-                      },
-                      "sms_backup": {
-                        "type": "boolean"
-                      }
-                    },
-                    "additionalProperties": false,
-                    "description": "Channels used to reach candidates. All on for a new mandate"
-                  },
                   "verification_methods": {
                     "type": "array",
                     "items": {
@@ -6394,7 +4678,7 @@
                             "skill_id": {
                               "type": "string",
                               "pattern": "^sk_\\d{1,9}$",
-                              "description": "Get it from the skills API: GET /skills/search, POST /skills/suggest or POST /skills/match"
+                              "description": "Get it from the skills API: GET /skills/search or POST /skills/suggest"
                             }
                           },
                           "required": [
@@ -6650,788 +4934,6 @@
         }
       }
     },
-    "/mandates/{mandate_id}/methods": {
-      "put": {
-        "operationId": "setMandateMethodsById",
-        "tags": [
-          "Job mandates"
-        ],
-        "summary": "Update mandate checks",
-        "description": "Change only which checks run on the mandate.\n\n**Scope:** `mandates:write` · **Idempotency-Key:** optional",
-        "parameters": [
-          {
-            "name": "mandate_id",
-            "in": "path",
-            "required": true,
-            "description": "Record's mandate id (B_JM_..., or JM_... on older mandates): the mandate_id returned when you create the mandate",
-            "schema": {
-              "type": "string",
-              "pattern": "^(?:B_)?JM_[A-Z0-9]{10,40}$"
-            },
-            "example": "JM_261009101612456H3N8W2L5C9V1Z4"
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 255
-            },
-            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "methods": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "data_enrichment",
-                        "skill_verification",
-                        "interest_collection"
-                      ]
-                    },
-                    "minItems": 1,
-                    "maxItems": 3,
-                    "description": "Any non-empty mix; candidates always go enrichment → skills → interest. Omit to keep the current ones; a new mandate gets skill_verification, plus data_enrichment when questions are sent.",
-                    "uniqueItems": true
-                  }
-                },
-                "required": [
-                  "methods"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "methods": [
-                  "data_enrichment",
-                  "skill_verification",
-                  "interest_collection"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted (200 when nothing changed)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "mandate_id": {
-                          "type": "string"
-                        },
-                        "job_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "Your job id; null for a mandate created without one (it is known by its mandate_id)"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "preparing",
-                            "ready",
-                            "failed",
-                            "closed"
-                          ]
-                        },
-                        "flow_version": {
-                          "type": "integer"
-                        },
-                        "methods": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "enum": [
-                              "data_enrichment",
-                              "skill_verification",
-                              "interest_collection"
-                            ]
-                          }
-                        },
-                        "changed": {
-                          "type": "boolean",
-                          "description": "false when the same mandate was sent again"
-                        },
-                        "warnings": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "data": {
-                    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-                    "job_id": "job-10452",
-                    "status": "preparing",
-                    "flow_version": 2,
-                    "methods": [
-                      "data_enrichment",
-                      "skill_verification",
-                      "interest_collection"
-                    ],
-                    "changed": true,
-                    "warnings": []
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`VALIDATION_FAILED`: Empty / repeated methods, or a check without its data.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`FORBIDDEN`: Mandate was made in the playground.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`NOT_FOUND`: No such mandate.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`CONFLICT`: Closed, still `preparing`, or too many changes this hour.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall PUT \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/methods\" '{\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ]\n}'"
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/methods\", {\n  \"methods\": [\n    \"data_enrichment\",\n    \"skill_verification\",\n    \"interest_collection\"\n  ]\n});\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/methods\", {\n    \"methods\": [\n        \"data_enrichment\",\n        \"skill_verification\",\n        \"interest_collection\"\n    ]\n})\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      }
-    },
-    "/mandates/{mandate_id}/skills": {
-      "put": {
-        "operationId": "setMandateSkillsById",
-        "tags": [
-          "Job mandates"
-        ],
-        "summary": "Replace mandate skills",
-        "description": "Replace only the skill list. Changing the verified skills regenerates the skill questions.\n\n**Scope:** `mandates:write` · **Idempotency-Key:** optional",
-        "parameters": [
-          {
-            "name": "mandate_id",
-            "in": "path",
-            "required": true,
-            "description": "Record's mandate id (B_JM_..., or JM_... on older mandates): the mandate_id returned when you create the mandate",
-            "schema": {
-              "type": "string",
-              "pattern": "^(?:B_)?JM_[A-Z0-9]{10,40}$"
-            },
-            "example": "JM_261009101612456H3N8W2L5C9V1Z4"
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 255
-            },
-            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "skills": {
-                    "type": "array",
-                    "items": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "skill_id": {
-                              "type": "string",
-                              "pattern": "^sk_\\d{1,9}$",
-                              "description": "Get it from the skills API: GET /skills/search, POST /skills/suggest or POST /skills/match"
-                            }
-                          },
-                          "required": [
-                            "skill_id"
-                          ],
-                          "additionalProperties": false
-                        },
-                        {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string",
-                              "minLength": 2,
-                              "maxLength": 120
-                            },
-                            "pending": {
-                              "const": true,
-                              "type": "boolean",
-                              "description": "A skill you asked Record to add (POST /skill-requests); cannot be verified"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "pending"
-                          ],
-                          "additionalProperties": false
-                        }
-                      ]
-                    },
-                    "minItems": 1,
-                    "maxItems": 50,
-                    "description": "Exactly 3 skills: the playground keeps three. Find their `skill_id`s with GET /skills/search or POST /skills/suggest"
-                  }
-                },
-                "required": [
-                  "skills"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "skills": [
-                  {
-                    "skill_id": "sk_36440"
-                  },
-                  {
-                    "skill_id": "sk_38973"
-                  },
-                  {
-                    "skill_id": "sk_38824"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted (200 when nothing changed)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "mandate_id": {
-                          "type": "string"
-                        },
-                        "job_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "Your job id; null for a mandate created without one (it is known by its mandate_id)"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "preparing",
-                            "ready",
-                            "failed",
-                            "closed"
-                          ]
-                        },
-                        "flow_version": {
-                          "type": "integer"
-                        },
-                        "methods": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "enum": [
-                              "data_enrichment",
-                              "skill_verification",
-                              "interest_collection"
-                            ]
-                          }
-                        },
-                        "changed": {
-                          "type": "boolean",
-                          "description": "false when the same mandate was sent again"
-                        },
-                        "warnings": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "data": {
-                    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-                    "job_id": "job-10452",
-                    "status": "preparing",
-                    "flow_version": 2,
-                    "methods": [
-                      "data_enrichment",
-                      "skill_verification",
-                      "interest_collection"
-                    ],
-                    "changed": true,
-                    "warnings": []
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`VALIDATION_FAILED`: Unknown or repeated skill. Fewer than 3 skills.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`FORBIDDEN`: Mandate was made in the playground.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`NOT_FOUND`: No such mandate.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`CONFLICT`: Closed, still `preparing`, or too many changes this hour.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "`LIMIT_EXCEEDED`: More than 3 skills.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall PUT \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills\" '{\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ]\n}'"
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills\", {\n  \"skills\": [\n    {\n      \"skill_id\": \"sk_36440\"\n    },\n    {\n      \"skill_id\": \"sk_38973\"\n    },\n    {\n      \"skill_id\": \"sk_38824\"\n    }\n  ]\n});\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills\", {\n    \"skills\": [\n        {\n            \"skill_id\": \"sk_36440\"\n        },\n        {\n            \"skill_id\": \"sk_38973\"\n        },\n        {\n            \"skill_id\": \"sk_38824\"\n        }\n    ]\n})\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      }
-    },
-    "/mandates/{mandate_id}/enrichment-questions": {
-      "put": {
-        "operationId": "setMandateEnrichmentQuestionsById",
-        "tags": [
-          "Job mandates"
-        ],
-        "summary": "Replace screening questions",
-        "description": "Replace only the screening questions (1 to 5, or 10 with enrichment only).\n\n**Scope:** `mandates:write` · **Idempotency-Key:** optional",
-        "parameters": [
-          {
-            "name": "mandate_id",
-            "in": "path",
-            "required": true,
-            "description": "Record's mandate id (B_JM_..., or JM_... on older mandates): the mandate_id returned when you create the mandate",
-            "schema": {
-              "type": "string",
-              "pattern": "^(?:B_)?JM_[A-Z0-9]{10,40}$"
-            },
-            "example": "JM_261009101612456H3N8W2L5C9V1Z4"
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 255
-            },
-            "description": "Optional. A retry with the same key returns the first answer (kept 24 h). Leave empty in Try it: a new one is made for every call."
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "enrichment_questions": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "key": {
-                          "type": "string",
-                          "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                          "description": "Your id for the question; answers come back under it"
-                        },
-                        "type": {
-                          "type": "string",
-                          "enum": [
-                            "yes_no",
-                            "voice"
-                          ],
-                          "description": "yes_no = a Yes / No question; voice = the candidate answers in their own words"
-                        },
-                        "text": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 200,
-                          "description": "English"
-                        },
-                        "knockout": {
-                          "type": "string",
-                          "enum": [
-                            "yes",
-                            "no"
-                          ],
-                          "description": "yes_no only: the answer (\"yes\" or \"no\") that marks the candidate not qualified"
-                        },
-                        "required": {
-                          "type": "boolean",
-                          "description": "Default true"
-                        }
-                      },
-                      "required": [
-                        "key",
-                        "type",
-                        "text"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "minItems": 1,
-                    "maxItems": 50,
-                    "description": "1 to 5 enrichment questions (up to 10 when data_enrichment is the only method)"
-                  }
-                },
-                "required": [
-                  "enrichment_questions"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "enrichment_questions": [
-                  {
-                    "key": "has_licence",
-                    "type": "yes_no",
-                    "text": "Do you hold a valid forklift licence?",
-                    "knockout": "no",
-                    "required": true
-                  },
-                  {
-                    "key": "why_this_job",
-                    "type": "voice",
-                    "text": "Tell us in your own words why you want this job.",
-                    "required": false
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted (200 when nothing changed)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "const": true,
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "mandate_id": {
-                          "type": "string"
-                        },
-                        "job_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "Your job id; null for a mandate created without one (it is known by its mandate_id)"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "preparing",
-                            "ready",
-                            "failed",
-                            "closed"
-                          ]
-                        },
-                        "flow_version": {
-                          "type": "integer"
-                        },
-                        "methods": {
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "enum": [
-                              "data_enrichment",
-                              "skill_verification",
-                              "interest_collection"
-                            ]
-                          }
-                        },
-                        "changed": {
-                          "type": "boolean",
-                          "description": "false when the same mandate was sent again"
-                        },
-                        "warnings": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "success": true,
-                  "data": {
-                    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-                    "job_id": "job-10452",
-                    "status": "preparing",
-                    "flow_version": 2,
-                    "methods": [
-                      "data_enrichment",
-                      "skill_verification",
-                      "interest_collection"
-                    ],
-                    "changed": true,
-                    "warnings": []
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "`VALIDATION_FAILED`: A `type` other than `yes_no` / `voice`, an `options` field, or a repeated `key`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "`FORBIDDEN`: Mandate was made in the playground.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "`NOT_FOUND`: No such mandate.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "`CONFLICT`: Closed, still `preparing`, or too many changes this hour.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "`LIMIT_EXCEEDED`: More than 5 questions (10 when `data_enrichment` is the only method).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [],
-            "SecretKey": []
-          }
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "pcall PUT \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/enrichment-questions\" '{\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n}'"
-          },
-          {
-            "lang": "javascript",
-            "label": "JavaScript",
-            "source": "const res = await call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/enrichment-questions\", {\n  \"enrichment_questions\": [\n    {\n      \"key\": \"has_licence\",\n      \"type\": \"yes_no\",\n      \"text\": \"Do you hold a valid forklift licence?\",\n      \"knockout\": \"no\",\n      \"required\": true\n    },\n    {\n      \"key\": \"why_this_job\",\n      \"type\": \"voice\",\n      \"text\": \"Tell us in your own words why you want this job.\",\n      \"required\": false\n    }\n  ]\n});\nconst { data } = await res.json();"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "res = call(\"PUT\", \"/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/enrichment-questions\", {\n    \"enrichment_questions\": [\n        {\n            \"key\": \"has_licence\",\n            \"type\": \"yes_no\",\n            \"text\": \"Do you hold a valid forklift licence?\",\n            \"knockout\": \"no\",\n            \"required\": True\n        },\n        {\n            \"key\": \"why_this_job\",\n            \"type\": \"voice\",\n            \"text\": \"Tell us in your own words why you want this job.\",\n            \"required\": False\n        }\n    ]\n})\ndata = res.json()[\"data\"]"
-          }
-        ],
-        "x-mint": {
-          "metadata": {
-            "playground": "interactive"
-          }
-        }
-      }
-    },
     "/mandates/{mandate_id}/questions": {
       "get": {
         "operationId": "getMandateQuestionsById",
@@ -7439,7 +4941,7 @@
           "Job mandates"
         ],
         "summary": "Get mandate questions",
-        "description": "See what a candidate will be asked, in `en` `ta` `hi` `kn` `te` or `ml` (English where a translation is not ready). Read-only: change them with `PUT …/questions`.\n\n**Scope:** `mandates:read` or `mandates:write`",
+        "description": "See what a candidate will be asked, in `en` `ta` `hi` `kn` `te` `ml` `bn` or `mr` (English where a translation is not ready). Read-only: change screening questions with `PATCH` on the mandate, and regenerate skill questions with `PUT …/questions`.\n\n**Scope:** `mandates:read` or `mandates:write`",
         "parameters": [
           {
             "name": "mandate_id",
@@ -7697,8 +5199,8 @@
         "tags": [
           "Job mandates"
         ],
-        "summary": "Update mandate questions",
-        "description": "The write side of `GET …/questions`: replace the screening questions, or ask Record to write new skill questions. One part per call.\n\n**Scope:** `mandates:write` · **Idempotency-Key:** optional",
+        "summary": "Regenerate mandate skill verification questions",
+        "description": "Ask Record to write new skill verification questions for a mandate: all 3, or the ones you choose. You cannot write or edit the text.\n\n**Scope:** `mandates:write` · **Idempotency-Key:** optional",
         "parameters": [
           {
             "name": "mandate_id",
@@ -7729,54 +5231,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "enrichment_questions": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "key": {
-                          "type": "string",
-                          "pattern": "^[A-Za-z0-9_.-]{1,64}$",
-                          "description": "Your id for the question; answers come back under it"
-                        },
-                        "type": {
-                          "type": "string",
-                          "enum": [
-                            "yes_no",
-                            "voice"
-                          ],
-                          "description": "yes_no = a Yes / No question; voice = the candidate answers in their own words"
-                        },
-                        "text": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 200,
-                          "description": "English"
-                        },
-                        "knockout": {
-                          "type": "string",
-                          "enum": [
-                            "yes",
-                            "no"
-                          ],
-                          "description": "yes_no only: the answer (\"yes\" or \"no\") that marks the candidate not qualified"
-                        },
-                        "required": {
-                          "type": "boolean",
-                          "description": "Default true"
-                        }
-                      },
-                      "required": [
-                        "key",
-                        "type",
-                        "text"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "minItems": 1,
-                    "maxItems": 50,
-                    "description": "Replaces the screening questions (1 to 5, or 10 when data_enrichment is the only method), exactly like PUT .../enrichment-questions"
-                  },
                   "skill_questions": {
                     "type": "object",
                     "properties": {
@@ -7804,10 +5258,13 @@
                       "regenerate"
                     ],
                     "additionalProperties": false,
-                    "description": "Asks Record to write new skill questions. The text cannot be supplied or edited, only regenerated"
+                    "description": "Required. Asks Record to write new skill questions. The text cannot be supplied or edited, only regenerated"
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "required": [
+                  "skill_questions"
+                ]
               },
               "example": {
                 "skill_questions": {
@@ -7906,7 +5363,7 @@
             }
           },
           "400": {
-            "description": "`VALIDATION_FAILED`: Both parts or neither, repeated or out-of-range slots, extra fields (such as your own question text), or `skill_verification` is not on this mandate.",
+            "description": "`VALIDATION_FAILED`: Missing `skill_questions`, repeated or out-of-range slots, extra fields (such as your own question text), or `skill_verification` is not on this mandate.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7937,16 +5394,6 @@
           },
           "409": {
             "description": "`CONFLICT`: Closed, still `preparing` (wait Retry-After), or over 10 changes this hour.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "`LIMIT_EXCEEDED`: More than 5 screening questions.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8452,14 +5899,15 @@
                     ],
                     "call_schedule": {
                       "start_time": "09:00",
-                      "end_time": "19:00",
+                      "end_time": "21:00",
                       "days": [
                         "mon",
                         "tue",
                         "wed",
                         "thu",
                         "fri",
-                        "sat"
+                        "sat",
+                        "sun"
                       ],
                       "timezone": "Asia/Kolkata",
                       "max_retries": 3,
@@ -9024,14 +6472,15 @@
                     ],
                     "call_schedule": {
                       "start_time": "09:00",
-                      "end_time": "19:00",
+                      "end_time": "21:00",
                       "days": [
                         "mon",
                         "tue",
                         "wed",
                         "thu",
                         "fri",
-                        "sat"
+                        "sat",
+                        "sun"
                       ],
                       "timezone": "Asia/Kolkata",
                       "max_retries": 3,
@@ -10303,14 +7752,15 @@
                         ],
                         "call_schedule": {
                           "start_time": "09:00",
-                          "end_time": "19:00",
+                          "end_time": "21:00",
                           "days": [
                             "mon",
                             "tue",
                             "wed",
                             "thu",
                             "fri",
-                            "sat"
+                            "sat",
+                            "sun"
                           ],
                           "timezone": "Asia/Kolkata",
                           "max_retries": 3,
@@ -10881,7 +8331,7 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 30,
-                          "description": "A 10-digit Indian mobile number, digits only (9876543210). Record adds +91. Never returned by this API"
+                          "description": "An Indian mobile number: 10 digits, or with +91. Record stores it with +91. Never returned by this API"
                         },
                         "metadata": {
                           "type": "object",
@@ -11186,7 +8636,7 @@
             }
           },
           "403": {
-            "description": "`FORBIDDEN`: TEST key with a number not on its list, or the mandate was made in the playground.",
+            "description": "`FORBIDDEN`: The mandate was made in the playground.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11307,12 +8757,12 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "1 to 100, default 50",
+            "description": "1 to 100, default 100",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 50
+              "default": 100
             },
             "example": 50
           },
@@ -13539,12 +10989,12 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "1 to 100, default 50",
+            "description": "1 to 100, default 100",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 50
+              "default": 100
             },
             "example": 50
           },

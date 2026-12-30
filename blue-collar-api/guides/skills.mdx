@@ -8,10 +8,7 @@ Every mandate needs skills from Record's skill taxonomy. Store the `skill_id` va
 | Need | Endpoint |
 |---|---|
 | Type-ahead search | `GET /skills/search` |
-| Browse the tree | `GET /skills/domains` → `GET /skills/domains/{domain_id}/sub-domains` → `GET /skills/sub-domains/{sub_domain_id}/skills` |
-| One skill | `GET /skills/{skill_id}` |
-| Re-check stored ids | `POST /skills/lookup` (up to 50) |
-| Map free text to skills | `POST /skills/match`. `suggestion` is `auto` (use it), `confirm` (ask the recruiter) or `none`. |
+| Domains and sub-domains, to filter a search | `GET /skills/domains` → `GET /skills/domains/{domain_id}/sub-domains` |
 | Suggest from a job description | `POST /skills/suggest` |
 | Ask for a missing skill | `POST /skill-requests` |
 
@@ -21,7 +18,7 @@ If search cannot find a skill, ask Record to add it with `POST /skill-requests` 
 
 ## Usage limits
 
-Search and browse return at most 15,000 different skills per key per day, and more than 200 browse pages in an hour puts the key in cooldown. There is no bulk export: store only the skills your recruiters pick. See [Limits](/blue-collar-api/reference/limits).
+Search returns at most 15,000 different skills per key per day. There is no bulk export: store only the skills your recruiters pick. See [Limits](/blue-collar-api/reference/limits).
 
 ## Endpoints
 
@@ -112,7 +109,7 @@ Can also return the [common errors](/blue-collar-api/reference/errors). [Full sc
 
 `GET /skills/domains`
 
-The top of the skill tree: all primary domains, for a browse menu.
+The top of the skill tree: all primary domains, to filter a search.
 
 **Scope:** `skills:read`
 
@@ -222,346 +219,17 @@ Can also return the [common errors](/blue-collar-api/reference/errors). [Full sc
 
 ---
 
-### List skills in a sub-domain
-
-`GET /skills/sub-domains/{sub_domain_id}/skills`
-
-The skills inside one sub-domain, 50 per page (700 at most).
-
-**Scope:** `skills:read`
-
-| Query | Type | Description |
-|---|---|---|
-| `limit` | `integer` | 1 to 50, default 50. |
-| `cursor` | `string` | The next_cursor of the previous page. |
-| `collar` | `string` | One of `blue`, `grey`, `white`. |
-
-<CodeGroup>
-
-```javascript JavaScript
-const res = await call("GET", "/api/v1/partner/skills/sub-domains/sub_logistics_and_mobility_management__inventory_and_warehousing/skills?limit=50");
-const { data } = await res.json();
-```
-
-```python Python
-res = call("GET", "/api/v1/partner/skills/sub-domains/sub_logistics_and_mobility_management__inventory_and_warehousing/skills?limit=50")
-data = res.json()["data"]
-```
-
-```bash cURL
-pcall GET "/api/v1/partner/skills/sub-domains/sub_logistics_and_mobility_management__inventory_and_warehousing/skills?limit=50"
-```
-
-```json 200 Response
-{
-  "success": true,
-  "data": {
-    "items": [
-      {
-        "skill_id": "sk_2298",
-        "name": "American Production And Inventory Control Society (APICS) Certification",
-        "sub_domain": {
-          "id": "sub_logistics_and_mobility_management__inventory_and_warehousing",
-          "name": "Inventory and Warehousing"
-        },
-        "domain": {
-          "id": "dom_logistics_and_mobility_management",
-          "name": "Logistics & Mobility Management"
-        },
-        "collar": "white",
-        "verifiable": true
-      },
-      {
-        "skill_id": "sk_2299",
-        "name": "Assortment Optimization",
-        "sub_domain": {
-          "id": "sub_logistics_and_mobility_management__inventory_and_warehousing",
-          "name": "Inventory and Warehousing"
-        },
-        "domain": {
-          "id": "dom_logistics_and_mobility_management",
-          "name": "Logistics & Mobility Management"
-        },
-        "collar": "white",
-        "verifiable": true
-      }
-    ],
-    "count": 2,
-    "total": 316,
-    "next_cursor": "eyJvIjo1MH0",
-    "has_more": true
-  }
-}
-```
-
-</CodeGroup>
-
-| Error | When |
-|---|---|
-| 404 `NOT_FOUND` | Unknown `sub_domain_id`. |
-| 429 `COOLDOWN` | More than 200 browse pages in an hour. |
-| 429 `DAILY_CAP` | 15,000 different skills already seen today. |
-
-Can also return the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/skills/list-skills-in-a-sub-domain)
-
----
-
-### Get a skill
-
-`GET /skills/{skill_id}`
-
-Fetch one skill by its `skill_id`.
-
-**Scope:** `skills:read`
-
-<CodeGroup>
-
-```javascript JavaScript
-const res = await call("GET", "/api/v1/partner/skills/sk_38824");
-const { data } = await res.json();
-```
-
-```python Python
-res = call("GET", "/api/v1/partner/skills/sk_38824")
-data = res.json()["data"]
-```
-
-```bash cURL
-pcall GET "/api/v1/partner/skills/sk_38824"
-```
-
-```json 200 Response
-{
-  "success": true,
-  "data": {
-    "skill_id": "sk_38824",
-    "name": "Packing Station Setup",
-    "sub_domain": {
-      "id": "sub_logistics_and_mobility_management__inventory_and_warehousing",
-      "name": "Inventory and Warehousing"
-    },
-    "domain": {
-      "id": "dom_logistics_and_mobility_management",
-      "name": "Logistics & Mobility Management"
-    },
-    "collar": "blue",
-    "verifiable": true,
-    "status": "active"
-  }
-}
-```
-
-</CodeGroup>
-
-| Error | When |
-|---|---|
-| 404 `NOT_FOUND` | Unknown `skill_id`. |
-
-Can also return the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/skills/get-a-skill)
-
----
-
-### Look up skills
-
-`POST /skills/lookup`
-
-Check up to 50 skill ids you stored: still `active`, or `not_found` (removed)?
-
-**Scope:** `skills:read` · **Idempotency-Key:** optional
-
-| Field | Type | Description |
-|---|---|---|
-| `skill_ids` | `array<string>` | **Required.** 1 to 50 items. |
-
-<CodeGroup>
-
-```javascript JavaScript
-const res = await call("POST", "/api/v1/partner/skills/lookup", {
-  "skill_ids": ["sk_38824", "sk_36440", "sk_99999999"]
-});
-const { data } = await res.json();
-```
-
-```python Python
-res = call("POST", "/api/v1/partner/skills/lookup", {
-    "skill_ids": ["sk_38824", "sk_36440", "sk_99999999"]
-})
-data = res.json()["data"]
-```
-
-```bash cURL
-pcall POST "/api/v1/partner/skills/lookup" '{
-  "skill_ids": ["sk_38824", "sk_36440", "sk_99999999"]
-}'
-```
-
-```json 200 Response
-{
-  "success": true,
-  "data": {
-    "items": [
-      {
-        "skill_id": "sk_38824",
-        "name": "Packing Station Setup",
-        "sub_domain": {
-          "id": "sub_logistics_and_mobility_management__inventory_and_warehousing",
-          "name": "Inventory and Warehousing"
-        },
-        "domain": {
-          "id": "dom_logistics_and_mobility_management",
-          "name": "Logistics & Mobility Management"
-        },
-        "collar": "blue",
-        "verifiable": true,
-        "status": "active"
-      },
-      {
-        "skill_id": "sk_36440",
-        "name": "Forklift Basic Operation",
-        "sub_domain": {
-          "id": "sub_architecture_and_construction__heavy_equipment_operation",
-          "name": "Heavy Equipment Operation"
-        },
-        "domain": {
-          "id": "dom_architecture_and_construction",
-          "name": "Architecture and Construction"
-        },
-        "collar": "blue",
-        "verifiable": true,
-        "status": "active"
-      },
-      { "skill_id": "sk_99999999", "status": "not_found" }
-    ]
-  }
-}
-```
-
-</CodeGroup>
-
-| Error | When |
-|---|---|
-| 400 `VALIDATION_FAILED` | More than 50 ids, repeated ids, or a bad id format. |
-
-Can also return idempotency errors (`IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_REUSED`) and the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/skills/look-up-skills)
-
----
-
-### Match text to skills
-
-`POST /skills/match`
-
-Turn free text into official skills; `suggestion` is `auto` (use it), `confirm` (ask the recruiter) or `none`.
-
-**Scope:** `skills:read` · **Idempotency-Key:** optional
-
-| Field | Type | Description |
-|---|---|---|
-| `texts` | `array<string>` | **Required.** 1 to 20 items. |
-| `collar` | `string` | One of `blue`, `grey`, `white`. |
-| `top_k` | `integer` | 1 to 3. Default `3`. |
-
-<CodeGroup>
-
-```javascript JavaScript
-const res = await call("POST", "/api/v1/partner/skills/match", {
-  "texts": ["Forklift Basic Operation", "warehouse picking", "reach truck driver"],
-  "top_k": 2
-});
-const { data } = await res.json();
-```
-
-```python Python
-res = call("POST", "/api/v1/partner/skills/match", {
-    "texts": ["Forklift Basic Operation", "warehouse picking", "reach truck driver"],
-    "top_k": 2
-})
-data = res.json()["data"]
-```
-
-```bash cURL
-pcall POST "/api/v1/partner/skills/match" '{
-  "texts": ["Forklift Basic Operation", "warehouse picking", "reach truck driver"],
-  "top_k": 2
-}'
-```
-
-```json 200 Response
-{
-  "success": true,
-  "data": {
-    "items": [
-      {
-        "text": "Forklift Basic Operation",
-        "suggestion": "auto",
-        "matches": [
-          {
-            "skill": {
-              "skill_id": "sk_36440",
-              "name": "Forklift Basic Operation",
-              "sub_domain": {
-                "id": "sub_architecture_and_construction__heavy_equipment_operation",
-                "name": "Heavy Equipment Operation"
-              },
-              "domain": {
-                "id": "dom_architecture_and_construction",
-                "name": "Architecture and Construction"
-              },
-              "collar": "blue",
-              "verifiable": true
-            },
-            "confidence": 1
-          }
-        ]
-      },
-      {
-        "text": "warehouse picking",
-        "suggestion": "confirm",
-        "matches": [
-          {
-            "skill": {
-              "skill_id": "sk_2381",
-              "name": "Warehousing",
-              "sub_domain": {
-                "id": "sub_logistics_and_mobility_management__inventory_and_warehousing",
-                "name": "Inventory and Warehousing"
-              },
-              "domain": {
-                "id": "dom_logistics_and_mobility_management",
-                "name": "Logistics & Mobility Management"
-              },
-              "collar": "white",
-              "verifiable": true
-            },
-            "confidence": 0.72
-          }
-        ]
-      },
-      {
-        "text": "reach truck driver",
-        "suggestion": "none",
-        "matches": []
-      }
-    ]
-  }
-}
-```
-
-</CodeGroup>
-
-| Error | When |
-|---|---|
-| 400 `VALIDATION_FAILED` | Send 1–20 texts; `top_k` 1–3. |
-| 429 `DAILY_CAP` | 50,000 matches already used today. |
-
-Can also return idempotency errors (`IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_REUSED`) and the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/skills/match-text-to-skills)
-
----
-
 ### Suggest skills for a job
 
 `POST /skills/suggest`
 
-Send a job title or description and get skills to choose from.
+Send a job title and description, and get skills to choose from.
+
+| Field | Type | Description |
+|---|---|---|
+| `title` | `string` | **Required.** The job title, 1 to 200 characters. |
+| `description` | `string` | **Required.** The job description, 20 to 5,000 characters. |
+| `experience` | `object` | Optional. `{ min_years, max_years }`, whole years from 0 to 50. |
 
 **Scope:** `skills:read` · **Idempotency-Key:** optional
 
@@ -570,7 +238,8 @@ Send a job title or description and get skills to choose from.
 ```javascript JavaScript
 const res = await call("POST", "/api/v1/partner/skills/suggest", {
   "title": "Forklift Truck Operator",
-  "description": "Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks."
+  "description": "Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks.",
+  "experience": { "min_years": 1, "max_years": 3 }
 });
 const { data } = await res.json();
 ```
@@ -578,7 +247,8 @@ const { data } = await res.json();
 ```python Python
 res = call("POST", "/api/v1/partner/skills/suggest", {
     "title": "Forklift Truck Operator",
-    "description": "Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks."
+    "description": "Must hold Forklift Certification. Order Picking and Loading And Unloading of trucks.",
+    "experience": { "min_years": 1, "max_years": 3 }
 })
 data = res.json()["data"]
 ```
@@ -654,7 +324,7 @@ data = res.json()["data"]
 
 | Error | When |
 |---|---|
-| 400 `VALIDATION_FAILED` | Neither a title nor a description. |
+| 400 `VALIDATION_FAILED` | Missing title, a description under 20 characters, or an unknown field. |
 
 Can also return the [common errors](/blue-collar-api/reference/errors).
 

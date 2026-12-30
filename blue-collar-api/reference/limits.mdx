@@ -27,9 +27,7 @@ Every key has a bucket for the whole key and one per endpoint class. With `x-on-
 |---|---|---|---|---|
 | Whole key | All | 150 (300) | 6,000 | |
 | `reads` | Reads | 20 (40) | 1,200 | |
-| `skillsSearch` | Skill search and browse | 100 (200) | 4,000 | |
-| `skillsLookup` | `GET /skills/{skill_id}`, `POST /skills/lookup` | 20 (40) | 600 | |
-| `skillsMatch` | `POST /skills/match` | 10 (20) | 300 | 50,000 |
+| `skillsSearch` | Skill search | 100 (200) | 4,000 | |
 | `skillsSuggest` | `POST /skills/suggest` (an AI call each) | 2 (5) | 60 | 2,000 |
 | `skillRequests` | `POST /skill-requests` | 2 (5) | 60 | 2,000 |
 | `mandateWrites` | Mandate writes | 10 (20) | 300 | none |
@@ -58,4 +56,4 @@ An IP address may make 30 failed sign-ins (`401`) a minute, counted across the B
 
 ### Skill taxonomy
 
-Skill search and browse return at most 15,000 different skills per key per day (`429 DAILY_CAP`). More than 200 browse pages in an hour puts the key in cooldown. There is no bulk export: store only the skills your recruiters pick.
+Skill search returns at most 15,000 different skills per key per day (`429 DAILY_CAP`). There is no bulk export: store only the skills your recruiters pick.

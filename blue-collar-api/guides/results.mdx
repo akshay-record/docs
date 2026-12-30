@@ -3,7 +3,7 @@ title: "Results"
 description: "Step 3. What Record collected from each candidate, and how to get it."
 ---
 
-A result is what Record **collected** from the candidate: the answers to your screening questions, the skill-verification verdict and score, and other roles they are open to. It comes as one record per candidate. Poll for it: ask for `updated_since` your last read to get only what changed, and treat a row with `is_final: true` as done, because it will not change again.
+A result is what Record **collected** from the candidate: the answers to your screening questions, the skill-verification verdict and score, and other roles they are open to. It comes as one record per candidate. [Poll for it](#poll-for-results): ask for what changed since your last poll, and treat a row with `is_final: true` as done, because it will not change again.
 
 | Needs | You get | Scope |
 |---|---|---|
@@ -16,7 +16,18 @@ A result is what Record **collected** from the candidate: the answers to your sc
 | `pending` | Invited or answering; not finished. `is_final` is `false` until it finishes. |
 | `completed` | Finished. `output` holds what Record collected. |
 | `declined` | The candidate said they are not interested. |
-| `failed` | No result could be got. `reason` is `undeliverable` (the invite could not be delivered) or `no_response` (every attempt went unanswered). |
+| `failed` | No result could be got. `reason` is `no_response` (every attempt went unanswered). |
+
+## Poll for results
+
+Call [List campaign results](#list-campaign-results) on a schedule, every minute or two.
+
+1. Note the time when a poll starts.
+2. Pass the start time of your **previous** poll, minus a minute, as `updated_since`. Leave it out the first time.
+3. Read every page: pass `next_cursor` back as `cursor` until `has_more` is `false`.
+4. Keep the record with the latest `updated_at` for each `candidate_id`.
+
+Do not use the newest `updated_at` you have seen as the next `updated_since`. A candidate on a page you have already read can change while you are reading later pages, and would then be skipped. With the overlap a row can arrive twice, which does no harm. Record does not send webhooks.
 
 ## The record
 
@@ -112,7 +123,7 @@ List the campaigns that were sent for one job.
 
 | Query | Type | Description |
 |---|---|---|
-| `limit` | `integer` | 1 to 100, default 50. |
+| `limit` | `integer` | 1 to 100, default 100. |
 | `cursor` | `string` | The next_cursor of the previous page. |
 
 <CodeGroup>

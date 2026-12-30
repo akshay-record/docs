@@ -70,7 +70,7 @@ Returns `campaign_id`, the candidates and the skipped rows.
 | Field | Type | Description |
 |---|---|---|
 | `name` | `string` | **Required.** 1–200 characters. |
-| `candidates` | `array<object>` | **Required.** 1–20,000 of `{ name, phone_number, external_id? }`. |
+| `candidates` | `array<object>` | **Required.** 1–20,000 of `{ name, phone_number, external_id? }`. `external_id` is optional. |
 | `language` | `string` | Invite language. Defaults to the enrichment's schedule language. |
 
 <CodeGroup>

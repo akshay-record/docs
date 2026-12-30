@@ -16,9 +16,7 @@ You hold **two values**. Your code (or the **Try it** button) makes the rest on 
 |---|---|
 | `x-timestamp` | The current time in milliseconds. |
 | `x-signature` | A signature of the request, made with your secret. |
-| `Idempotency-Key` | A new UUID on each write (`POST`, `PUT`, `PATCH`, `DELETE`). |
-
-You do not calculate these by hand. Copy the [signing helper](#signing-helper) once, then call `call("GET", "/api/v1/partner/white-collar/…")`.
+| `Idempotency-Key` | A new UUID on each write. **Required** when you create a job mandate or campaign, or have questions written; recommended on every other write, so a retry never does the work twice. |
 
 <Info>
   The White Collar API is a **separate API** from the Blue Collar API. It has its own base path, `/api/v1/partner/white-collar`, its own scopes (all start with `wc_`) and its own objects. Signing works the same way, and the same key pair signs both.
@@ -84,7 +82,7 @@ The helper below does this for you. This is what it does, in case you write your
 
 <Steps>
   <Step title="Take the time">
-    `timestamp` is the current time in **milliseconds** since the epoch.
+    `timestamp` is the current time in **milliseconds**, for example `Date.now()` in JavaScript.
   </Step>
   <Step title="Build the string to sign">
     ```text
@@ -104,7 +102,7 @@ The helper below does this for you. This is what it does, in case you write your
     | `x-timestamp` | The timestamp from step 1. |
     | `x-signature` | The hex signature from step 3. |
     | `Content-Type` | `application/json`, on requests with a body. |
-    | `Idempotency-Key` | A new UUID on each write. |
+    | `Idempotency-Key` | A new UUID on each write. **Required** when you create a job mandate or campaign, or have questions written; recommended on every other write, so a retry never does the work twice. |
     | `x-on-behalf-of` | Optional, see above. |
   </Step>
 </Steps>
