@@ -90,7 +90,7 @@ A result is what Record **collected** from the candidate: the answers to your sc
 }
 ```
 
-- **Result page.** `report_url` opens the candidate's result page, with the name masked. Anyone with the link can open it, so treat it as private. It is `null` until something has been sent to the candidate.
+- **Result page.** `report_url` opens the candidate's result page, showing the candidate's name and phone number. Anyone with the link can open it, so treat it as private. It is `null` until something has been sent to the candidate.
 - **Your own fields.** Send up to 10 fields of your own as `metadata` (with `external_id`) when you add a candidate: they come back unchanged on every result.
 - **Sections.** A section of `output` appears only once its data exists and only if that check ran for the job.
 - **Screening answers** are keyed by the question text. `qualified` is `true` when every yes/no answer is the wanted one (the opposite of its `knockout`, or `yes` when no knockout is set), and `null` when there is no yes/no answer to judge. `answers_native` holds the original-language text of voice answers.
