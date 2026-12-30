@@ -623,12 +623,12 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "1 to 100, default 25",
+            "description": "1 to 100, default 100",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 25
+              "default": 100
             },
             "example": 25
           },
@@ -1782,12 +1782,12 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "1 to 100, default 25",
+            "description": "1 to 100, default 100",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 25
+              "default": 100
             },
             "example": 25
           },
@@ -2687,12 +2687,12 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "1 to 100, default 25",
+            "description": "1 to 100, default 100",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 25
+              "default": 100
             },
             "example": 25
           },
@@ -3489,12 +3489,12 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "1 to 100, default 25",
+            "description": "1 to 100, default 100",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 25
+              "default": 100
             },
             "example": 25
           },
@@ -4038,12 +4038,12 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "1 to 100, default 25",
+            "description": "1 to 100, default 100",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 100,
-              "default": 25
+              "default": 100
             },
             "example": 25
           },

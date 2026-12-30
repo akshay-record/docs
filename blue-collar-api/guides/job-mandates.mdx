@@ -1,6 +1,6 @@
 ---
 title: "Job mandates"
-description: "Step 1. The job Record verifies candidates against: call schedule, skills, screening questions and checks."
+description: "Step 1. The job Record verifies candidates against: skills, screening questions and checks."
 ---
 
 A mandate is the job Record checks candidates against: its skills, screening questions and checks. Record writes the questions in the background.
@@ -21,17 +21,11 @@ Before you create one, pick its [skills](/blue-collar-api/guides/skills) and, if
 
 ## Call schedule
 
-`call_schedule` is the mandate's contact window; [follow-ups](/blue-collar-api/guides/campaigns#follow-ups) keep their own hours. It is required to create a mandate, and left out of a change it stays as it is.
+Candidates are contacted every day from 09:00 to 21:00 India time (`Asia/Kolkata`). This is the same for every job mandate and cannot be changed, so there is nothing to send: a `call_schedule` in a request is refused. Responses show it as `call_schedule`, with `max_retries` 3 and `retry_after_hours` 6.
 
-| Field | Format |
-|---|---|
-| `start_time`, `end_time` | `HH:MM`, **24-hour**: `09:30`, `18:00`. Not `6:00 PM`. |
-| `days` | 1–7 of `mon` `tue` `wed` `thu` `fri` `sat` `sun`, each once. |
-| `timezone` | An IANA time zone, such as `Asia/Kolkata`. |
-| `max_retries` | 1 to 3. It is accepted and returned, but does not change the [follow-up sequence](/blue-collar-api/guides/campaigns#follow-ups). |
-| `retry_after_hours` | 6, 8 or 12. It is accepted and returned, but does not change the [follow-up sequence](/blue-collar-api/guides/campaigns#follow-ups). |
+## Channels
 
-Times always go in and come back as 24-hour. The playground shows the same times as 12-hour, so `18:00` appears there as `6:00 PM`, and a schedule set in the playground reads back through the API as `18:00`. Sending the same schedule again changes nothing.
+Candidates are reached on WhatsApp, voice call and SMS backup. All three are on for every job mandate and cannot be changed for now, so a `channels` field in a request is refused. Responses show them as `channels`.
 
 ## Preparing and ready
 
@@ -41,17 +35,16 @@ A new mandate answers `202 Accepted` with `status: "preparing"` while Record wri
 preparing  →  ready      (or failed)
 ```
 
-Repeat `GET /mandates/{mandate_id}` until `status` is `ready`. A campaign created while the mandate is still preparing waits and goes out by itself once it is ready. Each change makes a new `flow_version`.
+Repeat `GET /mandates/{mandate_id}` until `status` is `ready`. A campaign created while the mandate is still preparing waits and goes out by itself once it is ready. `flow_version` counts changes to what candidates are asked. You don't need to send or check it; use `status` to see whether a mandate is ready.
 
 ## After it is created: what can you change?
 
 | Part of the mandate | Replace it? | How |
 |---|---|---|
-| Some fields (title, description, salary, shift, location, call schedule, channels…) | Yes | `PATCH /mandates/{mandate_id}`: send only what changes. |
-| Whole mandate | Yes | `PUT /mandates/{mandate_id}` with the full body. |
-| Skills | Yes | `PUT …/skills` |
-| Screening questions | Yes | `PUT …/questions` or `PUT …/enrichment-questions` (1–5, or 10 with enrichment only; your own text) |
-| Which checks run | Yes | `PUT …/methods` |
+| Some fields (title, description, salary, shift, location…) | Yes | `PATCH /mandates/{mandate_id}`: send only what changes. |
+| Skills | Yes | `PATCH` with `skills` (exactly 3) |
+| Screening questions | Yes | `PATCH` with `enrichment_questions` (1–5, or 10 with enrichment only; your own text) |
+| Which checks run | Yes | `PATCH` with `methods` |
 | Skill questions (the 3 Record writes) | Regenerate only | `PUT …/questions` with `skill_questions.regenerate`: all 3 or chosen slots. Record writes the new text; you cannot supply or edit it. Changing the skills also regenerates them. Read them with `GET …/questions`. |
 | Interest questions | No | A fixed prompt per language ("Apart from the job, what other work have you done?"). You can only switch it on or off by adding or removing `interest_collection` in `methods`. |
 
@@ -73,46 +66,26 @@ Create the job Record verifies candidates against. Returns `mandate_id`; questio
 
 | Field | Description |
 |---|---|
-| `call_schedule` | **Required.** When candidates may be contacted: `{ start_time, end_time, days, timezone, max_retries, retry_after_hours }`. Times are 24-hour `HH:MM`. |
-| `title, company_name` | Plain text, up to 200 characters. |
-| `skills` | Exactly 3 items: `{ skill_id }`, or `{ name, pending: true }` for a skill you requested. |
-| `methods` | Which checks run. Leave out to get `skill_verification`, plus `data_enrichment` when you send questions. |
-| `enrichment_questions` | 1–5 items (up to 10 when `data_enrichment` is the only method) `{ key, type: yes_no \| voice, text, knockout: yes \| no, required }`. Needed when `data_enrichment` is on. |
-| `job_id` | Your own job id. If you send it, it must not be in use. |
+| `title, company_name` | **Required.** Plain text, up to 200 characters. |
+| `skills` | **Required.** Exactly 3 items: `{ skill_id }`, or `{ name, pending: true }` for a skill you requested. |
+| `enrichment_questions` | **Required.** 1–5 items (up to 10 when `data_enrichment` is the only method) `{ key, type: yes_no \| voice, text, knockout: yes \| no, required }`. `knockout` is the answer that marks a candidate not qualified; in the playground it is the opposite of the preferred answer. Leave it out on a `yes_no` question and `yes` is the wanted answer. |
+| `location` | **Required** for an India job: `{ city, state?, pincode? }` (find it with `GET /locations`). Not allowed when `location_type` is `abroad`. |
+| `countries` | **Required** when `location_type` is `abroad`: 1–10 different ISO 3166-1 alpha-2 codes such as `SG` (list them with `GET /countries`; lower case is accepted and stored upper case). India (`IN`) cannot be picked. Not allowed for an India job. |
 | `location_type` | `india` (default) or `abroad`. Same as the playground’s Abroad option. |
-| `location` | A place in India: `{ city, state?, pincode? }` (find it with `GET /locations`). Not allowed when `location_type` is `abroad`. |
-| `countries` | Needed when `location_type` is `abroad`: 1–10 different ISO 3166-1 alpha-2 codes such as `SG` (list them with `GET /countries`; lower case is accepted and stored upper case). India (`IN`) cannot be picked. Not allowed for an India job. |
-| `experience` | `{ min_years, max_years }`, whole years 0–50, `max_years` at least `min_years`. Send both. Leave it out to clear it on a replace. |
-| `employment_type, shift` | Pick from `GET /employment-types` (Full-time, Part-time, Contract, …) and `GET /shifts` (Day shift, Night shift, Rotational, General). Other text up to 100 characters is kept as sent. |
-| `openings, salary, description` | Job details. `description` up to 5,000 characters. |
-| `channels` | `{ whatsapp, voice_call, sms_backup }`, each true or false. |
-| `languages` | Languages candidates can answer in, such as `en`, `ta`. |
-| `group_id` | Put the job in one of your groups (see `GET /groups`). |
+| `experience` | **Required.** `{ min_years, max_years }`, whole years 0–50, `max_years` at least `min_years`. |
+| `employment_type, shift` | **Required.** One of the values from `GET /employment-types` (Full-time, Part-time, Contract, …) and `GET /shifts` (Day shift, Night shift, Rotational, General). Any other text is refused. |
+| `salary, description` | **Required.** `salary` is `{ min, max, currency, period }`. `description` up to 5,000 characters. |
+| `openings` | Optional. Number of openings. |
+| `methods` | Which checks run. Leave out to get `skill_verification`, plus `data_enrichment` when you send questions. |
+| `verification_methods` | Optional. How skills are checked: `scenario-questions`, `ai-phone-call`. Default: both. |
+| `languages` | Languages candidates can answer in: `en` `hi` `ta` `te` `kn` `ml` `bn` `mr`. |
+| `job_id` | Your own job id. If you send it, it must not be in use. |
+| `group_ids` | Optional. 1 to 20 of your groups (see `GET /groups`). |
 
 <CodeGroup>
 
 ```javascript JavaScript
 const res = await call("POST", "/api/v1/partner/mandates", {
-  "call_schedule": {
-    "start_time": "09:00",
-    "end_time": "19:00",
-    "days": [
-      "mon",
-      "tue",
-      "wed",
-      "thu",
-      "fri",
-      "sat"
-    ],
-    "timezone": "Asia/Kolkata",
-    "max_retries": 3,
-    "retry_after_hours": 6
-  },
-  "channels": {
-    "whatsapp": true,
-    "voice_call": true,
-    "sms_backup": true
-  },
   "languages": [
     "en",
     "ta"
@@ -176,26 +149,6 @@ const { data } = await res.json();
 
 ```python Python
 res = call("POST", "/api/v1/partner/mandates", {
-    "call_schedule": {
-        "start_time": "09:00",
-        "end_time": "19:00",
-        "days": [
-            "mon",
-            "tue",
-            "wed",
-            "thu",
-            "fri",
-            "sat"
-        ],
-        "timezone": "Asia/Kolkata",
-        "max_retries": 3,
-        "retry_after_hours": 6
-    },
-    "channels": {
-        "whatsapp": True,
-        "voice_call": True,
-        "sms_backup": True
-    },
     "languages": [
         "en",
         "ta"
@@ -388,14 +341,15 @@ data = res.json()["data"]
     ],
     "call_schedule": {
       "start_time": "09:00",
-      "end_time": "19:00",
+      "end_time": "21:00",
       "days": [
         "mon",
         "tue",
         "wed",
         "thu",
         "fri",
-        "sat"
+        "sat",
+        "sun"
       ],
       "timezone": "Asia/Kolkata",
       "max_retries": 3,
@@ -540,14 +494,15 @@ data = res.json()["data"]
         ],
         "call_schedule": {
           "start_time": "09:00",
-          "end_time": "19:00",
+          "end_time": "21:00",
           "days": [
             "mon",
             "tue",
             "wed",
             "thu",
             "fri",
-            "sat"
+            "sat",
+            "sun"
           ],
           "timezone": "Asia/Kolkata",
           "max_retries": 3,
@@ -598,11 +553,18 @@ Can also return the [common errors](/blue-collar-api/reference/errors).
 
 ---
 
-### Change some fields of a job mandate
+### Update a job mandate
 
 `PATCH /mandates/{mandate_id}`
 
-Change some fields without resending the rest. Fields you leave out stay as they are; a list or object you send replaces that one in full. So to change only the end time, send the whole `call_schedule`.
+Change some fields without resending the rest. Fields you leave out stay as they are; a list or object you send replaces that one in full.
+
+| To change | Send |
+|---|---|
+| Skills | `skills`: exactly 3. The skill questions are written again. |
+| Screening questions | `enrichment_questions`: the whole list. |
+| Which checks run | `methods`. |
+| Anything else (title, salary, shift, location…) | Only those fields. |
 
 **Scope:** `mandates:write` · **Idempotency-Key:** optional
 
@@ -663,449 +625,7 @@ data = res.json()["data"]
 | 403 `FORBIDDEN` | Mandate was made in the playground. |
 | 404 `NOT_FOUND` | No such mandate. |
 | 409 `CONFLICT` | Closed, still `preparing` (wait Retry-After), or over 10 changes this hour. |
-
-Can also return the [common errors](/blue-collar-api/reference/errors).
-
----
-
-### Replace a job mandate
-
-`PUT /mandates/{mandate_id}`
-
-Replace the whole mandate (send the full body again). An identical resend changes nothing.
-
-**Scope:** `mandates:write` · **Idempotency-Key:** optional
-
-<CodeGroup>
-
-```javascript JavaScript
-const res = await call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4", {
-  "call_schedule": {
-    "start_time": "09:00",
-    "end_time": "19:00",
-    "days": [
-      "mon",
-      "tue",
-      "wed",
-      "thu",
-      "fri",
-      "sat"
-    ],
-    "timezone": "Asia/Kolkata",
-    "max_retries": 3,
-    "retry_after_hours": 6
-  },
-  "channels": {
-    "whatsapp": true,
-    "voice_call": true,
-    "sms_backup": true
-  },
-  "languages": [
-    "en",
-    "ta"
-  ],
-  "title": "Warehouse Associate (Forklift)",
-  "company_name": "Acme Logistics Pvt Ltd",
-  "location_type": "india",
-  "location": {
-    "city": "Chennai",
-    "state": "Tamil Nadu",
-    "pincode": "600001"
-  },
-  "experience": {
-    "min_years": 1,
-    "max_years": 5
-  },
-  "openings": 12,
-  "salary": {
-    "min": 18000,
-    "max": 24000,
-    "currency": "INR",
-    "period": "month"
-  },
-  "description": "Pick, pack and load orders in a busy warehouse. Forklift licence preferred.",
-  "shift": "Day shift",
-  "employment_type": "Full-time",
-  "methods": [
-    "data_enrichment",
-    "skill_verification",
-    "interest_collection"
-  ],
-  "skills": [
-    {
-      "skill_id": "sk_36440"
-    },
-    {
-      "skill_id": "sk_38973"
-    },
-    {
-      "skill_id": "sk_38824"
-    }
-  ],
-  "enrichment_questions": [
-    {
-      "key": "has_licence",
-      "type": "yes_no",
-      "text": "Do you hold a valid forklift licence?",
-      "knockout": "no",
-      "required": true
-    },
-    {
-      "key": "why_this_job",
-      "type": "voice",
-      "text": "Tell us in your own words why you want this job.",
-      "required": false
-    }
-  ]
-});
-const { data } = await res.json();
-```
-
-```python Python
-res = call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4", {
-    "call_schedule": {
-        "start_time": "09:00",
-        "end_time": "19:00",
-        "days": [
-            "mon",
-            "tue",
-            "wed",
-            "thu",
-            "fri",
-            "sat"
-        ],
-        "timezone": "Asia/Kolkata",
-        "max_retries": 3,
-        "retry_after_hours": 6
-    },
-    "channels": {
-        "whatsapp": True,
-        "voice_call": True,
-        "sms_backup": True
-    },
-    "languages": [
-        "en",
-        "ta"
-    ],
-    "title": "Warehouse Associate (Forklift)",
-    "company_name": "Acme Logistics Pvt Ltd",
-    "location_type": "india",
-    "location": {
-        "city": "Chennai",
-        "state": "Tamil Nadu",
-        "pincode": "600001"
-    },
-    "experience": {
-        "min_years": 1,
-        "max_years": 5
-    },
-    "openings": 12,
-    "salary": {
-        "min": 18000,
-        "max": 24000,
-        "currency": "INR",
-        "period": "month"
-    },
-    "description": "Pick, pack and load orders in a busy warehouse. Forklift licence preferred.",
-    "shift": "Day shift",
-    "employment_type": "Full-time",
-    "methods": [
-        "data_enrichment",
-        "skill_verification",
-        "interest_collection"
-    ],
-    "skills": [
-        {
-            "skill_id": "sk_36440"
-        },
-        {
-            "skill_id": "sk_38973"
-        },
-        {
-            "skill_id": "sk_38824"
-        }
-    ],
-    "enrichment_questions": [
-        {
-            "key": "has_licence",
-            "type": "yes_no",
-            "text": "Do you hold a valid forklift licence?",
-            "knockout": "no",
-            "required": True
-        },
-        {
-            "key": "why_this_job",
-            "type": "voice",
-            "text": "Tell us in your own words why you want this job.",
-            "required": False
-        }
-    ]
-})
-data = res.json()["data"]
-```
-
-</CodeGroup>
-
-**Response `202`**
-
-```json
-{
-  "success": true,
-  "data": {
-    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-    "job_id": "job-10452",
-    "status": "preparing",
-    "flow_version": 1,
-    "methods": [
-      "data_enrichment",
-      "skill_verification",
-      "interest_collection"
-    ],
-    "changed": true,
-    "warnings": []
-  }
-}
-```
-
-| Error | When |
-|---|---|
-| 400 `VALIDATION_FAILED` | Same field rules as create. Fewer than 3 skills. |
-| 403 `FORBIDDEN` | Mandate was made in the playground. |
-| 404 `NOT_FOUND` | No such mandate. |
-| 409 `CONFLICT` | Closed; still `preparing` (wait Retry-After); or over 10 changes this hour. |
-| 422 `LIMIT_EXCEEDED` | More than 3 skills, or more than 5 questions (10 when `data_enrichment` is the only method). |
-
-Can also return the [common errors](/blue-collar-api/reference/errors).
-
----
-
-### Update mandate checks
-
-`PUT /mandates/{mandate_id}/methods`
-
-Change only which checks run on the mandate.
-
-**Scope:** `mandates:write` · **Idempotency-Key:** optional
-
-<CodeGroup>
-
-```javascript JavaScript
-const res = await call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/methods", {
-  "methods": [
-    "data_enrichment",
-    "skill_verification",
-    "interest_collection"
-  ]
-});
-const { data } = await res.json();
-```
-
-```python Python
-res = call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/methods", {
-    "methods": [
-        "data_enrichment",
-        "skill_verification",
-        "interest_collection"
-    ]
-})
-data = res.json()["data"]
-```
-
-</CodeGroup>
-
-**Response `202`**
-
-```json
-{
-  "success": true,
-  "data": {
-    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-    "job_id": "job-10452",
-    "status": "preparing",
-    "flow_version": 2,
-    "methods": [
-      "data_enrichment",
-      "skill_verification",
-      "interest_collection"
-    ],
-    "changed": true,
-    "warnings": []
-  }
-}
-```
-
-| Error | When |
-|---|---|
-| 400 `VALIDATION_FAILED` | Empty / repeated methods, or a check without its data. |
-| 403 `FORBIDDEN` | Mandate was made in the playground. |
-| 404 `NOT_FOUND` | No such mandate. |
-| 409 `CONFLICT` | Closed, still `preparing`, or too many changes this hour. |
-
-Can also return the [common errors](/blue-collar-api/reference/errors).
-
----
-
-### Replace mandate skills
-
-`PUT /mandates/{mandate_id}/skills`
-
-Replace only the skill list. Changing the verified skills regenerates the skill questions.
-
-**Scope:** `mandates:write` · **Idempotency-Key:** optional
-
-<CodeGroup>
-
-```javascript JavaScript
-const res = await call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills", {
-  "skills": [
-    {
-      "skill_id": "sk_36440"
-    },
-    {
-      "skill_id": "sk_38973"
-    },
-    {
-      "skill_id": "sk_38824"
-    }
-  ]
-});
-const { data } = await res.json();
-```
-
-```python Python
-res = call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/skills", {
-    "skills": [
-        {
-            "skill_id": "sk_36440"
-        },
-        {
-            "skill_id": "sk_38973"
-        },
-        {
-            "skill_id": "sk_38824"
-        }
-    ]
-})
-data = res.json()["data"]
-```
-
-</CodeGroup>
-
-**Response `202`**
-
-```json
-{
-  "success": true,
-  "data": {
-    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-    "job_id": "job-10452",
-    "status": "preparing",
-    "flow_version": 2,
-    "methods": [
-      "data_enrichment",
-      "skill_verification",
-      "interest_collection"
-    ],
-    "changed": true,
-    "warnings": []
-  }
-}
-```
-
-| Error | When |
-|---|---|
-| 400 `VALIDATION_FAILED` | Unknown or repeated skill. Fewer than 3 skills. |
-| 403 `FORBIDDEN` | Mandate was made in the playground. |
-| 404 `NOT_FOUND` | No such mandate. |
-| 409 `CONFLICT` | Closed, still `preparing`, or too many changes this hour. |
-| 422 `LIMIT_EXCEEDED` | More than 3 skills. |
-
-Can also return the [common errors](/blue-collar-api/reference/errors).
-
----
-
-### Replace screening questions
-
-`PUT /mandates/{mandate_id}/enrichment-questions`
-
-Replace only the screening questions (1 to 5, or 10 with enrichment only).
-
-**Scope:** `mandates:write` · **Idempotency-Key:** optional
-
-<CodeGroup>
-
-```javascript JavaScript
-const res = await call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/enrichment-questions", {
-  "enrichment_questions": [
-    {
-      "key": "has_licence",
-      "type": "yes_no",
-      "text": "Do you hold a valid forklift licence?",
-      "knockout": "no",
-      "required": true
-    },
-    {
-      "key": "why_this_job",
-      "type": "voice",
-      "text": "Tell us in your own words why you want this job.",
-      "required": false
-    }
-  ]
-});
-const { data } = await res.json();
-```
-
-```python Python
-res = call("PUT", "/api/v1/partner/mandates/JM_261009101612456H3N8W2L5C9V1Z4/enrichment-questions", {
-    "enrichment_questions": [
-        {
-            "key": "has_licence",
-            "type": "yes_no",
-            "text": "Do you hold a valid forklift licence?",
-            "knockout": "no",
-            "required": True
-        },
-        {
-            "key": "why_this_job",
-            "type": "voice",
-            "text": "Tell us in your own words why you want this job.",
-            "required": False
-        }
-    ]
-})
-data = res.json()["data"]
-```
-
-</CodeGroup>
-
-**Response `202`**
-
-```json
-{
-  "success": true,
-  "data": {
-    "mandate_id": "JM_261009101612456H3N8W2L5C9V1Z4",
-    "job_id": "job-10452",
-    "status": "preparing",
-    "flow_version": 2,
-    "methods": [
-      "data_enrichment",
-      "skill_verification",
-      "interest_collection"
-    ],
-    "changed": true,
-    "warnings": []
-  }
-}
-```
-
-| Error | When |
-|---|---|
-| 400 `VALIDATION_FAILED` | A `type` other than `yes_no` / `voice`, an `options` field, or a repeated `key`. |
-| 403 `FORBIDDEN` | Mandate was made in the playground. |
-| 404 `NOT_FOUND` | No such mandate. |
-| 409 `CONFLICT` | Closed, still `preparing`, or too many changes this hour. |
-| 422 `LIMIT_EXCEEDED` | More than 5 questions (10 when `data_enrichment` is the only method). |
+| 422 `LIMIT_EXCEEDED` | More than 5 screening questions. |
 
 Can also return the [common errors](/blue-collar-api/reference/errors).
 
@@ -1115,7 +635,7 @@ Can also return the [common errors](/blue-collar-api/reference/errors).
 
 `GET /mandates/{mandate_id}/questions`
 
-See what a candidate will be asked, in `en` `ta` `hi` `kn` `te` or `ml` (English where a translation is not ready). Read-only: change them with `PUT …/questions`.
+See what a candidate will be asked, in `en` `ta` `hi` `kn` `te` `ml` `bn` or `mr` (English where a translation is not ready). Read-only: change screening questions with `PATCH` on the mandate, and regenerate skill questions with `PUT …/questions`.
 
 **Scope:** `mandates:read` or `mandates:write`
 
@@ -1194,19 +714,19 @@ Can also return the [common errors](/blue-collar-api/reference/errors).
 
 ---
 
-### Update mandate questions
+### Regenerate mandate skill verification questions
 
 `PUT /mandates/{mandate_id}/questions`
 
-The write side of `GET …/questions`: replace the screening questions, or ask Record to write new skill questions. One part per call.
+Ask Record to write new skill verification questions for a mandate: all 3, or the ones you choose. You cannot write or edit the text.
 
 **Scope:** `mandates:write` · **Idempotency-Key:** optional
 
 | Field | Description |
 |---|---|
-| `enrichment_questions` | Replaces the screening questions (1–5, or 10 with enrichment only), exactly like `PUT …/enrichment-questions`. Send this part alone. |
-| `skill_questions.regenerate` | `"all"` or the slots to write again, e.g. `[0, 2]` (the `index` in `GET …/questions`). Record writes the new text; you cannot supply or edit it. Send this part alone. |
-| `interest questions` | A fixed prompt per language. Switch it on or off with `methods`. |
+| `skill_questions.regenerate` | **Required.** `"all"` or the slots to write again, e.g. `[0, 2]` (the `index` in `GET …/questions`). |
+
+To change the screening questions, send `enrichment_questions` to `PATCH /mandates/{mandate_id}`.
 
 <CodeGroup>
 
@@ -1253,11 +773,10 @@ data = res.json()["data"]
 
 | Error | When |
 |---|---|
-| 400 `VALIDATION_FAILED` | Both parts or neither, repeated or out-of-range slots, extra fields (such as your own question text), or `skill_verification` is not on this mandate. |
+| 400 `VALIDATION_FAILED` | Missing `skill_questions`, repeated or out-of-range slots, extra fields (such as your own question text), or `skill_verification` is not on this mandate. |
 | 403 `FORBIDDEN` | Mandate was made in the playground. |
 | 404 `NOT_FOUND` | No such mandate. |
 | 409 `CONFLICT` | Closed, still `preparing` (wait Retry-After), or over 10 changes this hour. |
-| 422 `LIMIT_EXCEEDED` | More than 5 screening questions. |
 
 Can also return the [common errors](/blue-collar-api/reference/errors).
 
@@ -1361,14 +880,15 @@ data = res.json()["data"]
     ],
     "call_schedule": {
       "start_time": "09:00",
-      "end_time": "19:00",
+      "end_time": "21:00",
       "days": [
         "mon",
         "tue",
         "wed",
         "thu",
         "fri",
-        "sat"
+        "sat",
+        "sun"
       ],
       "timezone": "Asia/Kolkata",
       "max_retries": 3,
@@ -1513,14 +1033,15 @@ data = res.json()["data"]
     ],
     "call_schedule": {
       "start_time": "09:00",
-      "end_time": "19:00",
+      "end_time": "21:00",
       "days": [
         "mon",
         "tue",
         "wed",
         "thu",
         "fri",
-        "sat"
+        "sat",
+        "sun"
       ],
       "timezone": "Asia/Kolkata",
       "max_retries": 3,

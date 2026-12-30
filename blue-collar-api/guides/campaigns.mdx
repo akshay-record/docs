@@ -10,7 +10,7 @@ A campaign sends your candidates (name + mobile number) to a mandate. Record con
 | `mandate_id` from [step 2](/blue-collar-api/guides/job-mandates) | `campaign_id` | `campaigns:write` (reads also allow `results:read`) |
 
 <Warning>
-  **This contacts real people and spends credits** (1 per candidate when skill verification is on). The phone numbers in the samples are placeholders, so replace them with your own test numbers. A TEST key may only reach numbers Record listed for it (otherwise `403 FORBIDDEN`). If the mandate is still `preparing`, the campaign waits and goes out by itself when it is `ready`.
+  **This contacts real people and spends credits** (1 per candidate when skill verification is on). The phone numbers in the samples are placeholders, so replace them with your own test numbers. If the mandate is still `preparing`, the campaign waits and goes out by itself when it is `ready`.
 </Warning>
 
 ## Candidates
@@ -37,7 +37,7 @@ These candidates get no follow-up SMS.
 
 **Candidates WhatsApp cannot reach** get up to **5 voice calls** and up to **3 SMS** (one a day), side by side.
 
-**The 5 calls** are spread over 4 days: one on day 1, one on day 2, two on day 3 (at least 4 hours apart) and one on day 4. Follow-up calls are made between 09:00 and 21:00 IST on any day of the week, whatever the mandate's `call_schedule` says.
+**The 5 calls** are spread over 4 days: one on day 1, one on day 2, two on day 3 (at least 4 hours apart) and one on day 4. Follow-up calls are made between 09:00 and 21:00 IST on any day of the week.
 
 Follow-ups stop as soon as the candidate starts answering, completes, says they are not interested or opts out. Nothing goes out while the campaign is paused.
 
@@ -72,8 +72,8 @@ Send your candidates (name + phone) for a mandate. Record contacts and verifies 
 | Field | Type | Description |
 |---|---|---|
 | `mandate_id` | `string` | **Required.** From step 2 (or send your own `job_id` instead, never both). |
-| `candidates` | `array<object>` | **Required.** 1–20,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`. Each candidate can also carry `metadata`: up to 10 fields of your own (needs `external_id`), returned unchanged on every result and event. |
-| `name`, `external_id`, `language` | `string` | Campaign name, your unique id for it, language `en` `hi` `ta` `te` `kn` `ml` (default `en`). |
+| `candidates` | `array<object>` | **Required.** 1–20,000 of `{ name, phone, external_id? }`. `external_id` is optional. Phone: 10 digits or with country code. Bad numbers come back in `rejected`. Each candidate can also carry `metadata`: up to 10 fields of your own (needs `external_id`), returned unchanged on every result and event. |
+| `name`, `external_id`, `language` | `string` | **All optional.** Campaign name (defaults to the job title and date), your unique id for it, language `en` `hi` `ta` `te` `kn` `ml` `bn` `mr` (default `en`). |
 | `job_id` | `string` | Your own job id, if the mandate was created with one. Send this or mandate_id, not both. |
 
 <CodeGroup>
@@ -192,7 +192,7 @@ Save `data.campaign.campaign_id` for the next step.
 |---|---|
 | 400 `VALIDATION_FAILED` | Both or neither of `mandate_id` / `job_id`, or no usable phone number. |
 | 402 `INSUFFICIENT_CREDITS` | The campaign would take you past your [credit limit](/blue-collar-api/guides/credits) (1 credit charge per candidate when skill verification is on). |
-| 403 `FORBIDDEN` | TEST key with a number not on its list, or the mandate was made in the playground. |
+| 403 `FORBIDDEN` | The mandate was made in the playground. |
 | 404 `NOT_FOUND` | No such mandate. |
 | 409 `CONFLICT` | Mandate is closed, or campaign `external_id` is taken. |
 | 429 `DAILY_CAP` | The call would take the key past 20,000 different candidates today (TEST: 2,000). |
@@ -286,7 +286,7 @@ List your organisation’s campaigns; filter by `mandate_id` to see one job’s.
 | `mandate_id` | `string` | Record's mandate id (JM_...): the mandate_id returned when you create the mandate. |
 | `job_id` | `string` | Your own id (1 to 128 of A-Z a-z 0-9 . _ : -). |
 | `status` | `string` | One of `draft`, `waiting_for_questions`, `blocked`, `sending`, `sent`, `paused`, `completed`, `cancelled`. |
-| `limit` | `integer` | 1 to 100, default 50. |
+| `limit` | `integer` | 1 to 100, default 100. |
 | `cursor` | `string` | The next_cursor of the previous page. |
 
 <CodeGroup>

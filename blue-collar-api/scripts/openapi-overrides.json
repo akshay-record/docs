@@ -17,7 +17,7 @@
   },
   "listSkillDomains": {
     "title": "List skill domains",
-    "description": "The top of the skill tree: all primary domains, for a browse menu."
+    "description": "The top of the skill tree: all primary domains, to filter a search."
   },
   "listSkillSubDomains": {
     "title": "List sub-domains",
@@ -27,65 +27,6 @@
         404,
         "NOT_FOUND",
         "Unknown `domain_id`."
-      ]
-    ]
-  },
-  "browseSubDomainSkills": {
-    "title": "List skills in a sub-domain",
-    "description": "The skills inside one sub-domain, 50 per page (700 at most).",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "Unknown `sub_domain_id`."
-      ],
-      [
-        429,
-        "COOLDOWN",
-        "More than 200 browse pages in an hour."
-      ],
-      [
-        429,
-        "DAILY_CAP",
-        "15,000 different skills already seen today."
-      ]
-    ]
-  },
-  "getSkill": {
-    "title": "Get a skill",
-    "description": "Fetch one skill by its `skill_id`.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "Unknown `skill_id`."
-      ]
-    ]
-  },
-  "lookupSkills": {
-    "title": "Look up skills",
-    "description": "Check up to 50 skill ids you stored: still `active`, or `not_found` (removed)?",
-    "errors": [
-      [
-        400,
-        "VALIDATION_FAILED",
-        "More than 50 ids, repeated ids, or a bad id format."
-      ]
-    ]
-  },
-  "matchSkills": {
-    "title": "Match text to skills",
-    "description": "Turn free text into official skills; `suggestion` is `auto` (use it), `confirm` (ask the recruiter) or `none`.",
-    "errors": [
-      [
-        400,
-        "VALIDATION_FAILED",
-        "Send 1–20 texts; `top_k` 1–3."
-      ],
-      [
-        429,
-        "DAILY_CAP",
-        "50,000 matches already used today."
       ]
     ]
   },
@@ -132,31 +73,31 @@
   },
   "listEmploymentTypes": {
     "title": "List employment types",
-    "description": "The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. Other text is still accepted and kept as sent."
+    "description": "The choices of the playground’s Employment type dropdown. Send one as `employment_type` of a mandate so it shows as a choice there. Only these choices are accepted on a mandate."
   },
   "listShifts": {
     "title": "List shifts",
-    "description": "The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. Other text is still accepted and kept as sent."
+    "description": "The choices of the playground’s Shift dropdown. Send one as `shift` of a mandate. Only these choices are accepted on a mandate."
   },
   "createMandate": {
     "title": "Create a job mandate",
     "description": "Create the job Record verifies candidates against. Returns `mandate_id`; questions are prepared in the background.",
     "fields": {
-      "call_schedule": "**Required.** When candidates may be contacted: `{ start_time, end_time, days, timezone, max_retries, retry_after_hours }`. Times are 24-hour `HH:MM`.",
-      "title, company_name": "Plain text, up to 200 characters.",
-      "skills": "Exactly 3 items: `{ skill_id }`, or `{ name, pending: true }` for a skill you requested.",
-      "methods": "Which checks run. Leave out to get `skill_verification`, plus `data_enrichment` when you send questions.",
-      "enrichment_questions": "1–5 items (up to 10 when `data_enrichment` is the only method) `{ key, type: yes_no | voice, text, knockout: yes | no, required }`. Needed when `data_enrichment` is on.",
-      "job_id": "Your own job id. If you send it, it must not be in use.",
+      "title, company_name": "**Required.** Plain text, up to 200 characters.",
+      "skills": "**Required.** Exactly 3 items: `{ skill_id }`, or `{ name, pending: true }` for a skill you requested.",
+      "enrichment_questions": "**Required.** 1–5 items (up to 10 when `data_enrichment` is the only method) `{ key, type: yes_no | voice, text, knockout: yes | no, required }`.",
+      "location": "**Required** for an India job: `{ city, state?, pincode? }` (find it with `GET /locations`). Not allowed when `location_type` is `abroad`.",
+      "countries": "**Required** when `location_type` is `abroad`: 1–10 different ISO 3166-1 alpha-2 codes such as `SG` (list them with `GET /countries`; lower case is accepted and stored upper case). India (`IN`) cannot be picked. Not allowed for an India job.",
       "location_type": "`india` (default) or `abroad`. Same as the playground’s Abroad option.",
-      "location": "A place in India: `{ city, state?, pincode? }` (find it with `GET /locations`). Not allowed when `location_type` is `abroad`.",
-      "countries": "Needed when `location_type` is `abroad`: 1–10 different ISO 3166-1 alpha-2 codes such as `SG` (list them with `GET /countries`; lower case is accepted and stored upper case). India (`IN`) cannot be picked. Not allowed for an India job.",
-      "experience": "`{ min_years, max_years }`, whole years 0–50, `max_years` at least `min_years`. Send both. Leave it out to clear it on a replace.",
-      "employment_type, shift": "Pick from `GET /employment-types` (Full-time, Part-time, Contract, …) and `GET /shifts` (Day shift, Night shift, Rotational, General). Other text up to 100 characters is kept as sent.",
-      "openings, salary, description": "Job details. `description` up to 5,000 characters.",
-      "channels": "`{ whatsapp, voice_call, sms_backup }`, each true or false.",
-      "languages": "Languages candidates can answer in, such as `en`, `ta`.",
-      "group_id": "Put the job in one of your groups (see `GET /groups`)."
+      "experience": "**Required.** `{ min_years, max_years }`, whole years 0–50, `max_years` at least `min_years`.",
+      "employment_type, shift": "**Required.** One of the values from `GET /employment-types` (Full-time, Part-time, Contract, …) and `GET /shifts` (Day shift, Night shift, Rotational, General). Any other text is refused.",
+      "salary, description": "**Required.** `salary` is `{ min, max, currency, period }`. `description` up to 5,000 characters.",
+      "openings": "Optional. Number of openings.",
+      "methods": "Which checks run. Leave out to get `skill_verification`, plus `data_enrichment` when you send questions.",
+      "verification_methods": "Optional. How skills are checked: `scenario-questions`, `ai-phone-call`. Default: both.",
+      "languages": "Languages candidates can answer in: `en` `hi` `ta` `te` `kn` `ml` `bn` `mr`.",
+      "job_id": "Your own job id. If you send it, it must not be in use.",
+      "group_ids": "Optional. 1 to 20 of your groups (see `GET /groups`)."
     },
     "errors": [
       [
@@ -200,7 +141,7 @@
   },
   "getMandateQuestionsById": {
     "title": "Get mandate questions",
-    "description": "See what a candidate will be asked, in `en` `ta` `hi` `kn` `te` or `ml` (English where a translation is not ready). Read-only: change them with `PUT …/questions`.",
+    "description": "See what a candidate will be asked, in `en` `ta` `hi` `kn` `te` `ml` `bn` or `mr` (English where a translation is not ready). Read-only: change screening questions with `PATCH` on the mandate, and regenerate skill questions with `PUT …/questions`.",
     "errors": [
       [
         404,
@@ -215,23 +156,16 @@
     ]
   },
   "setMandateQuestionsById": {
-    "title": "Update mandate questions",
-    "description": "The write side of `GET …/questions`: replace the screening questions, or ask Record to write new skill questions. One part per call.",
+    "title": "Regenerate mandate skill verification questions",
+    "description": "Ask Record to write new skill verification questions for a mandate: all 3, or the ones you choose. You cannot write or edit the text.",
     "fields": {
-      "enrichment_questions": "Replaces the screening questions (1–5, or 10 with enrichment only), exactly like `PUT …/enrichment-questions`. Send this part alone.",
-      "skill_questions.regenerate": "`\"all\"` or the slots to write again, e.g. `[0, 2]` (the `index` in `GET …/questions`). Record writes the new text; you cannot supply or edit it. Send this part alone.",
-      "interest questions": "A fixed prompt per language. Switch it on or off with `methods`."
+      "skill_questions.regenerate": "**Required.** `\"all\"` or the slots to write again, e.g. `[0, 2]` (the `index` in `GET …/questions`). Record writes the new text; you cannot supply or edit it."
     },
     "errors": [
       [
         400,
         "VALIDATION_FAILED",
-        "Both parts or neither, repeated or out-of-range slots, extra fields (such as your own question text), or `skill_verification` is not on this mandate."
-      ],
-      [
-        422,
-        "LIMIT_EXCEEDED",
-        "More than 5 screening questions."
+        "Missing `skill_questions`, repeated or out-of-range slots, extra fields (such as your own question text), or `skill_verification` is not on this mandate."
       ],
       [
         404,
@@ -247,125 +181,6 @@
         409,
         "CONFLICT",
         "Closed, still `preparing` (wait Retry-After), or over 10 changes this hour."
-      ]
-    ]
-  },
-  "updateMandateById": {
-    "title": "Replace a job mandate",
-    "description": "Replace the whole mandate (send the full body again). An identical resend changes nothing.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "No such mandate."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "Mandate was made in the playground."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "Closed; still `preparing` (wait Retry-After); or over 10 changes this hour."
-      ],
-      [
-        422,
-        "LIMIT_EXCEEDED",
-        "More than 3 skills, or more than 5 questions (10 when `data_enrichment` is the only method)."
-      ],
-      [
-        400,
-        "VALIDATION_FAILED",
-        "Same field rules as create. Fewer than 3 skills."
-      ]
-    ]
-  },
-  "setMandateMethodsById": {
-    "title": "Update mandate checks",
-    "description": "Change only which checks run on the mandate.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "No such mandate."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "Mandate was made in the playground."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "Closed, still `preparing`, or too many changes this hour."
-      ],
-      [
-        400,
-        "VALIDATION_FAILED",
-        "Empty / repeated methods, or a check without its data."
-      ]
-    ]
-  },
-  "setMandateSkillsById": {
-    "title": "Replace mandate skills",
-    "description": "Replace only the skill list. Changing the verified skills regenerates the skill questions.",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "No such mandate."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "Mandate was made in the playground."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "Closed, still `preparing`, or too many changes this hour."
-      ],
-      [
-        422,
-        "LIMIT_EXCEEDED",
-        "More than 3 skills."
-      ],
-      [
-        400,
-        "VALIDATION_FAILED",
-        "Unknown or repeated skill. Fewer than 3 skills."
-      ]
-    ]
-  },
-  "setMandateEnrichmentQuestionsById": {
-    "title": "Replace screening questions",
-    "description": "Replace only the screening questions (1 to 5, or 10 with enrichment only).",
-    "errors": [
-      [
-        404,
-        "NOT_FOUND",
-        "No such mandate."
-      ],
-      [
-        403,
-        "FORBIDDEN",
-        "Mandate was made in the playground."
-      ],
-      [
-        409,
-        "CONFLICT",
-        "Closed, still `preparing`, or too many changes this hour."
-      ],
-      [
-        422,
-        "LIMIT_EXCEEDED",
-        "More than 5 questions (10 when `data_enrichment` is the only method)."
-      ],
-      [
-        400,
-        "VALIDATION_FAILED",
-        "A `type` other than `yes_no` / `voice`, an `options` field, or a repeated `key`."
       ]
     ]
   },
@@ -392,7 +207,7 @@
       [
         403,
         "FORBIDDEN",
-        "TEST key with a number not on its list, or the mandate was made in the playground."
+        "The mandate was made in the playground."
       ],
       [
         404,
@@ -612,8 +427,8 @@
     ]
   },
   "patchMandateById": {
-    "title": "Change some fields of a job mandate",
-    "description": "Send only the fields you want to change; every field you leave out stays as it is. A list or object you do send (`skills`, `enrichment_questions`, `call_schedule`, `location`, `salary` and so on) replaces the old one in full, so send all of it. For example, to change only the end time, send the whole `call_schedule`.",
+    "title": "Update a job mandate",
+    "description": "Send only the fields you want to change; every field you leave out stays as it is. A list or object you do send (`skills`, `enrichment_questions`, `location`, `salary` and so on) replaces the old one in full, so send all of it.",
     "errors": [
       [
         404,
@@ -634,12 +449,17 @@
         400,
         "VALIDATION_FAILED",
         "Nothing to change, an unknown field, or a field that breaks the create rules."
+      ],
+      [
+        422,
+        "LIMIT_EXCEEDED",
+        "More than 5 screening questions."
       ]
     ]
   },
   "patchMandate": {
-    "title": "Change some fields of a job mandate",
-    "description": "Send only the fields you want to change; every field you leave out stays as it is. A list or object you do send (`skills`, `enrichment_questions`, `call_schedule`, `location`, `salary` and so on) replaces the old one in full, so send all of it. For example, to change only the end time, send the whole `call_schedule`.",
+    "title": "Update a job mandate",
+    "description": "Send only the fields you want to change; every field you leave out stays as it is. A list or object you do send (`skills`, `enrichment_questions`, `location`, `salary` and so on) replaces the old one in full, so send all of it.",
     "errors": [
       [
         404,
@@ -703,12 +523,12 @@
   },
   "suggestSkills": {
     "title": "Suggest skills for a job",
-    "description": "Send a job title or description and get skills to choose from.",
+    "description": "Send a job title and description, and get skills to choose from.",
     "errors": [
       [
         400,
         "VALIDATION_FAILED",
-        "Neither a title nor a description."
+        "Missing title, a description under 20 characters, or an unknown field."
       ]
     ]
   },

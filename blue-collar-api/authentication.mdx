@@ -16,12 +16,10 @@ You hold **two values**. Your code (or the **Try it** button) makes the rest on 
 |---|---|
 | `x-timestamp` | The current time in milliseconds. |
 | `x-signature` | A signature of the request, made with your secret. |
-| `Idempotency-Key` | A new UUID on each write (`POST`, `PUT`, `PATCH`, `DELETE`). |
-
-You do not calculate these by hand. Copy the [signing helper](#signing-helper) once, then call `call("GET", "/api/v1/partner/…")`.
+| `Idempotency-Key` | A new UUID on each write. **Required** when you create something (a job mandate, campaign, enrichment, group or skill request), and when you close or reopen a job mandate; recommended on every other write, so a retry never does the work twice. |
 
 <Info>
-  Optional: `x-on-behalf-of` is your own id for the recruiter making the call (1 to 128 of `A-Z a-z 0-9 . _ : @ -`). It sets per-recruiter rate limits, is kept in the audit log, and fills `owner` on a mandate or `requested_by` on a skill request when you leave them out.
+  Optional: `x-on-behalf-of` is your own ID for the recruiter making the call (1 to 128 of `A-Z a-z 0-9 . _ : @ -`). Each recruiter then gets their own rate limit, and the ID is kept in our audit log.
 </Info>
 
 ## Why a signature and not just the secret?
@@ -60,10 +58,6 @@ So Record only ever receives `x-api-key`, `x-timestamp` and `x-signature`, exact
   </Step>
 </Steps>
 
-<Note>
-  Try it needs a secure page (HTTPS or localhost) to sign. A `401 UNAUTHORIZED` means the key id or secret is wrong, or the key has been regenerated.
-</Note>
-
 ## API keys
 
 Create a key in the Record playground under **Settings → API keys**. The secret is shown **once**, when the key is created, so store it in your secret manager straight away. There is one active key per project and mode.
@@ -77,7 +71,7 @@ Create a key in the Record playground under **Settings → API keys**. The secre
 | | TEST key | LIVE key |
 |---|---|---|
 | Data | Test data only. TEST and LIVE never see each other's objects. | Live data only. |
-| Phone numbers | Only numbers Record has listed for the key. Others answer `403 FORBIDDEN`. | Any valid number. |
+| Phone numbers | Any valid number. **Use numbers you own.** | Any valid number. |
 | Messages | **Real.** Test campaigns still send WhatsApp, SMS and calls. | Real. |
 | Limits | One tenth of the live limits. | See [Limits](/blue-collar-api/reference/limits). |
 
@@ -87,7 +81,7 @@ Record switches the Blue Collar API on per key by granting scopes. A key without
 
 | Scope | Opens |
 |---|---|
-| `skills:read` | Skill search, browse, lookup, match and suggest. |
+| `skills:read` | Skill search, domains and suggest. |
 | `skills:request` | Ask Record to add a missing skill, and track your requests. |
 | `mandates:read` | Read job mandates and their questions, and the place, country, employment-type and shift lookups. |
 | `mandates:write` | Create, change and close job mandates. Also everything in `mandates:read`. |
@@ -103,7 +97,7 @@ The helper below does this for you. This is what it does, in case you write your
 
 <Steps>
   <Step title="Take the time">
-    `timestamp` is the current time in **milliseconds** since the epoch.
+    `timestamp` is the current time in **milliseconds**, for example `Date.now()` in JavaScript.
   </Step>
   <Step title="Build the string to sign">
     ```text
@@ -123,7 +117,7 @@ The helper below does this for you. This is what it does, in case you write your
     | `x-timestamp` | The timestamp from step 1. |
     | `x-signature` | The hex signature from step 3. |
     | `Content-Type` | `application/json`, on requests with a body. |
-    | `Idempotency-Key` | A new UUID on each write. |
+    | `Idempotency-Key` | A new UUID on each write. **Required** when you create something (a job mandate, campaign, enrichment, group or skill request), and when you close or reopen a job mandate; recommended on every other write, so a retry never does the work twice. |
     | `x-on-behalf-of` | Optional, see above. |
   </Step>
 </Steps>
