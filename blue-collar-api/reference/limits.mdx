@@ -7,12 +7,12 @@ description: "Business limits and rate limits."
 
 | Limit | Value |
 |---|---|
-| Request body | 256 KB, JSON only |
+| Request body | 10 MB, JSON only |
 | Clock difference | ± 5 minutes (`x-timestamp`) |
 | Skills per mandate | Exactly 3 |
 | Screening questions per mandate | 1–5, or 1–10 when `data_enrichment` is the only method (`yes_no` or `voice`) |
 | Mandate changes | 10 per mandate per hour |
-| Candidates | 1,000 per call · 20,000 per campaign · 2,000 different people per key per day |
+| Candidates | 20,000 per call · 20,000 per campaign · 20,000 different people per key per day (TEST keys: 2,000). The daily number also caps a single call |
 | `Idempotency-Key` | Kept 24 hours |
 | Rate limits | Per key and endpoint type; see headers `RateLimit-Remaining`, `Retry-After` (below) |
 | TEST key | Sees only test data; limits are one tenth of live |
@@ -29,7 +29,8 @@ Every key has a bucket for the whole key and one per endpoint class. With `x-on-
 | `reads` | Reads | 20 (40) | 1,200 | |
 | `skillsSearch` | Skill search and browse | 100 (200) | 4,000 | |
 | `skillsLookup` | `GET /skills/{skill_id}`, `POST /skills/lookup` | 20 (40) | 600 | |
-| `skillsMatch` | `POST /skills/match`, `POST /skills/suggest` | 10 (20) | 300 | 50,000 |
+| `skillsMatch` | `POST /skills/match` | 10 (20) | 300 | 50,000 |
+| `skillsSuggest` | `POST /skills/suggest` (an AI call each) | 2 (5) | 60 | 2,000 |
 | `skillRequests` | `POST /skill-requests` | 2 (5) | 60 | 2,000 |
 | `mandateWrites` | Mandate writes | 10 (20) | 300 | 20,000 |
 | `campaignWrites` | Campaign writes | 2 (5) | 30 | 500 |
@@ -46,6 +47,10 @@ Every answer carries the minute window of its endpoint class:
 | `RateLimit-Remaining` | Calls left this minute. |
 | `RateLimit-Reset` | Seconds until the window resets. |
 | `Retry-After` | On a `429`: seconds to wait. |
+
+### Failed sign-ins
+
+An IP address may make 30 failed sign-ins (`401`) a minute, counted across the Blue Collar, Enrichment and White Collar APIs. After that every request from it, including a correctly signed one, answers `429 RATE_LIMITED` until the minute ends. Successful calls do not count.
 
 ### Cooldown
 

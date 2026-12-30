@@ -23,14 +23,14 @@ Every failure has the same shape. Match on `error.code`, never on the message. F
 | 400 | `VALIDATION_FAILED` | A field is missing, wrong, or not allowed. | Read `error.details[].path` and fix that field. |
 | 400 | `IDEMPOTENCY_KEY_REQUIRED` | This endpoint needs an `Idempotency-Key` header. | Send a new UUID in `Idempotency-Key`. |
 | 401 | `UNAUTHORIZED` | Key or signature is wrong, your clock is 5+ minutes off, or a signature was used twice. | Re-check key and secret, sign every request afresh, sync your clock. |
-| 402 | `INSUFFICIENT_CREDITS` | Not enough credits for this campaign. | Top up credits (1 per candidate when skill verification is on), then retry. |
+| 402 | `INSUFFICIENT_CREDITS` | The campaign would take you past your credit limit. | Top up credits (1 per candidate when skill verification is on), then retry. |
 | 403 | `SCOPE_MISSING` | The key is valid but not allowed to call this endpoint. | Ask Record to add the scope named in the message. |
 | 403 | `FORBIDDEN` | You can read this object but not change it (made in the playground), or a TEST key used a number that is not on its list. | Work with objects created through the API; with a TEST key use the numbers Record listed. |
 | 403 | `HTTPS_REQUIRED` | Plain `http://` is refused on the live host. | Call the `https://` address. |
 | 404 | `NOT_FOUND` | No such object for this key’s organisation, project and mode. | Check the id. TEST and LIVE data are separate. |
 | 409 | `CONFLICT` | Wrong state or the id is taken: closed, duplicate `external_id` / `job_id`, still preparing. | Read the message; wait for `Retry-After`, or use a new id. |
 | 409 | `IDEMPOTENCY_IN_PROGRESS` | The first call with this `Idempotency-Key` is still running. | Wait `Retry-After` (1 s) and retry with the same key. |
-| 413 | `PAYLOAD_TOO_LARGE` | The body is bigger than 256 KB. | Send fewer items per call (for example under 1,000 candidates). |
+| 413 | `PAYLOAD_TOO_LARGE` | The body is bigger than 10 MB. | Send fewer items per call. |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | The body was not sent as JSON. | Send `Content-Type: application/json` (UTF-8). |
 | 422 | `LIMIT_EXCEEDED` | You went over a business limit (skills, verified skills, questions, candidates). | Send fewer items; see [Limits](/blue-collar-api/reference/limits). |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | That `Idempotency-Key` was already used for a different request. | Use a new key for a new request; reuse a key only to retry the same one. |

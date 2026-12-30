@@ -19,7 +19,31 @@ A campaign sends your candidates (name + mobile number) to a mandate. Record con
 - `external_id` is your id for the candidate. It comes back on every result.
 - `metadata` holds up to 10 fields of your own, such as an application id. It needs `external_id` and comes back unchanged on every result.
 - A number that cannot be used does not fail the batch. It comes back in `rejected` with a reason: `invalid_phone`, `duplicate_in_request` or `already_in_campaign`.
-- Up to 1,000 candidates per call, 20,000 per campaign, and 2,000 different people per key per day (TEST keys: 200), reset at midnight IST.
+- Up to 20,000 candidates per call and per campaign. A key may put 20,000 different people into campaigns a day (TEST keys: 2,000), reset at midnight IST. A call that would go past that is refused whole with `429 DAILY_CAP`.
+
+## Follow-ups
+
+A candidate who has not started answering is followed up automatically. The sequence is fixed: you do not set how many follow-ups go out.
+
+**Candidates WhatsApp can reach** get the invite, then:
+
+| Step | How many | When |
+|---|---|---|
+| WhatsApp follow-up 1 | 1 | 24 hours after the invite was read (or sent, if unread). 12 hours if that moment was between 10 PM and 8 AM IST. |
+| WhatsApp follow-up 2 | 1 | The same wait after follow-up 1, **only if both the invite and follow-up 1 were read**. |
+| Voice calls | Up to 5 | From the day after the last WhatsApp follow-up. |
+
+These candidates get no follow-up SMS.
+
+**Candidates WhatsApp cannot reach** get up to **5 voice calls** and up to **3 SMS** (one a day), side by side.
+
+**The 5 calls** are spread over 4 days: one on day 1, one on day 2, two on day 3 (at least 4 hours apart) and one on day 4. Follow-up calls are made between 09:00 and 21:00 IST on any day of the week, whatever the mandate's `call_schedule` says.
+
+Follow-ups stop as soon as the candidate starts answering, completes, says they are not interested or opts out. Nothing goes out while the campaign is paused.
+
+In a campaign of 100 or more candidates, 10% are invited first. The rest are invited about 2 hours later, once the WhatsApp number is confirmed healthy.
+
+Follow-ups are sent for **LIVE** campaigns only.
 
 ## Campaign status
 
@@ -48,7 +72,7 @@ Send your candidates (name + phone) for a mandate. Record contacts and verifies 
 | Field | Type | Description |
 |---|---|---|
 | `mandate_id` | `string` | **Required.** From step 2 (or send your own `job_id` instead, never both). |
-| `candidates` | `array<object>` | **Required.** 1–1,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`. Each candidate can also carry `metadata`: up to 10 fields of your own (needs `external_id`), returned unchanged on every result and event. |
+| `candidates` | `array<object>` | **Required.** 1–20,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`. Each candidate can also carry `metadata`: up to 10 fields of your own (needs `external_id`), returned unchanged on every result and event. |
 | `name`, `external_id`, `language` | `string` | Campaign name, your unique id for it, language `en` `hi` `ta` `te` `kn` `ml` (default `en`). |
 | `job_id` | `string` | Your own job id, if the mandate was created with one. Send this or mandate_id, not both. |
 
@@ -167,11 +191,11 @@ Save `data.campaign.campaign_id` for the next step.
 | Error | When |
 |---|---|
 | 400 `VALIDATION_FAILED` | Both or neither of `mandate_id` / `job_id`, or no usable phone number. |
-| 402 `INSUFFICIENT_CREDITS` | Not enough credits (1 per candidate when skill verification is on). |
+| 402 `INSUFFICIENT_CREDITS` | The campaign would take you past your [credit limit](/blue-collar-api/guides/credits) (1 credit charge per candidate when skill verification is on). |
 | 403 `FORBIDDEN` | TEST key with a number not on its list, or the mandate was made in the playground. |
 | 404 `NOT_FOUND` | No such mandate. |
 | 409 `CONFLICT` | Mandate is closed, or campaign `external_id` is taken. |
-| 429 `DAILY_CAP` | 2,000 different candidates already added today. |
+| 429 `DAILY_CAP` | The call would take the key past 20,000 different candidates today (TEST: 2,000). |
 
 Can also return idempotency errors (`IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_REUSED`) and the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/campaigns/create-a-campaign)
 

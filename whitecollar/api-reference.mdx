@@ -1,28 +1,9 @@
 ---
 title: "API Reference"
-description: "Complete endpoint listing for the creator and candidate backends."
+description: "Endpoint listing for the candidate backend."
 ---
 
-Creator backend: /api/v1 prefix. Candidate backend: /api prefix.
-
-## Creator — Sessions
-
-| Method | Route | Auth | Description |
-|---|---|---|---|
-| POST | /sessions | verifyApiKeyAndSecret | Create session + upsert candidates |
-| GET | /sessions/current | verifySession | Get current session payload |
-
-## Creator — Assessments
-
-| Method | Route | Auth | Description |
-|---|---|---|---|
-| GET | /assessments | verifySignature | List all org assessments |
-| POST | /assessments | verifySession | Create assessment |
-| GET | /assessments/saved | verifySession | List saved configs |
-| POST | /assessments/:id/generate | verifySession | Generate via OpenAI |
-| PUT | /assessments/:id/questions | verifySession | Update questions |
-| POST | /assessments/:id/send | verifySession | Send emails |
-| POST | /assessments/:id/reuse | verifySession | Clone config |
+Candidate backend: /api prefix.
 
 ## Candidate — Exam
 

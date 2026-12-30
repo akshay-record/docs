@@ -10,7 +10,9 @@ An enrichment is a set of questions plus the window candidates are contacted in.
 | Nothing | `enrichment_id` | `enrichment:write` (reads also allow `enrichment:read` and `enrichment:campaigns`) |
 
 <Note>
-  An enrichment is **never edited**, and neither are its questions. To ask something different, create a new enrichment.
+  An enrichment you create through the API is **never edited**, and neither are its questions. To ask something different, create a new enrichment.
+
+  One made in the playground (`is_external: false`) can have its questions edited there. An edited or added question has a new `question_id`, candidates already in a campaign keep the questions they started with, and `questions_status` can go back to `pending` while the change is prepared.
 </Note>
 
 ## Questions
@@ -28,8 +30,8 @@ An enrichment is a set of questions plus the window candidates are contacted in.
 | `start_time`, `end_time` | The daily window, `HH:MM` in 24 hours. `start_time` must be before `end_time`. |
 | `days` | `mon` to `sun`, each listed once. |
 | `timezone` | An IANA time zone, such as `Asia/Kolkata`. |
-| `max_retries` | Follow-up call attempts, 1 to 20. |
-| `retry_after_hours` | Hours before a retry, 1 to 48. |
+| `max_retries` | 1 to 20. It is accepted and returned, but does not change the [follow-up sequence](/enrichment-api/guides/campaigns#follow-ups). |
+| `retry_after_hours` | 1 to 48. It is accepted and returned, but does not change the [follow-up sequence](/enrichment-api/guides/campaigns#follow-ups). |
 
 ## Channels
 
@@ -147,7 +149,7 @@ Your organisation's enrichments, made here or in the playground (`is_external` s
 | `language` | Only enrichments with a campaign in this language. |
 | `limit`, `cursor` | Paging. `limit` 1 to 100, default 25. Send the `next_cursor` of the page before. |
 
-Each item has the fields of the response above without `questions`, and `counts` shows `campaigns`, `candidates`, `sent` (WhatsApp invites that went out) and `completed` (candidates who finished, including those who declined).
+Each item has the fields of the response above without `questions`, and `counts` shows `campaigns`, `candidates`, `sent` (WhatsApp invites that went out) and `completed` (candidates who finished, including those who declined). `candidates`, `sent` and `completed` leave out [public link applicants](/enrichment-api/guides/candidates-and-results#public-link-applicants).
 
 ### Get an enrichment
 
@@ -178,4 +180,4 @@ Funnel numbers across all campaigns.
 }
 ```
 
-`standing` counts candidates per [status](/enrichment-api/reference/statuses).
+`standing` counts candidates per [status](/enrichment-api/reference/statuses). `kpis` and `standing` leave out [public link applicants](/enrichment-api/guides/candidates-and-results#public-link-applicants).

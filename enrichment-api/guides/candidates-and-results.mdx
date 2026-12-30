@@ -25,6 +25,15 @@ Read them with [`GET /results`](#list-results). It has one row per candidate. A 
 | Changes | Yes, as the candidate moves through the [statuses](/enrichment-api/reference/statuses) | Until `is_final` is `true`. After that, never. |
 | Use it for | Following progress, who to chase | Pulling the final answers into your ATS |
 
+## Public link applicants
+
+An enrichment made in the playground can have a public link that people apply through. These applicants are in the candidate and results lists, but they belong to no campaign:
+
+- `source` is `public_link` (`campaign` for everyone else), and `campaign_id` is `null`.
+- The `counts` and overview numbers of an enrichment leave them out, so a list's `total` can be higher than those counts.
+
+An enrichment you create through the API cannot have a public link, so it has no applicants.
+
 ## Endpoints
 
 ### List candidates
@@ -57,6 +66,7 @@ Every candidate of an enrichment and where each stands, most recently finished f
         "location": "Chennai, Tamil Nadu",
         "pincode": "600001",
         "campaign_id": "EC_261121095438377TFUX07WN2XT42V",
+        "source": "campaign",
         "is_completed": true,
         "completed_channel": "whatsapp",
         "answered_count": 2,
@@ -122,6 +132,7 @@ One row per candidate, newest first: the final result of each who finished or de
         "location": "Chennai, Tamil Nadu",
         "pincode": "600001",
         "campaign_id": "EC_261121095438377TFUX07WN2XT42V",
+        "source": "campaign",
         "status": "completed",
         "completed_channel": "whatsapp",
         "completed_at": "2026-11-10T11:02:10.000Z",
@@ -142,6 +153,7 @@ One row per candidate, newest first: the final result of each who finished or de
 | `result_id` | `null` until the candidate has finished or declined (`is_final: false`). |
 | `is_final` | `true` once the result is written: it never changes after that. `false` while the candidate is still answering. |
 | `enrichment_id` | The enrichment the result belongs to. |
+| `campaign_id`, `source` | The campaign they were added to. A [public link applicant](#public-link-applicants) has `source: public_link` and a `null` `campaign_id`. |
 | `status` | `completed` or `not_interested` when final. `queued`, `sent` or `responded` while the candidate is still going. |
 | `summary` | `answered_count`, `required_count`, `qualified_count`. When the candidate gave them also `open_to_work`, `work`, `location`, `disinterest_reason` and `partial` (finished with only some answers). While `is_final` is `false` it has only `answered_count` and `question_count`. |
 | `answers[].value` | `true` or `false` for `yes_no`; a text summary for `voice`. |

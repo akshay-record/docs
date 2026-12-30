@@ -4285,7 +4285,7 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 3,
-                        "description": "Follow-up calls, 1 to 3"
+                        "description": "1 to 3. Does not change the follow-up sequence"
                       },
                       "retry_after_hours": {
                         "type": "integer",
@@ -4294,7 +4294,7 @@
                           8,
                           12
                         ],
-                        "description": "Hours before a retry: 6, 8 or 12"
+                        "description": "6, 8 or 12. Does not change the follow-up sequence"
                       }
                     },
                     "required": [
@@ -5496,7 +5496,7 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 3,
-                        "description": "Follow-up calls, 1 to 3"
+                        "description": "1 to 3. Does not change the follow-up sequence"
                       },
                       "retry_after_hours": {
                         "type": "integer",
@@ -5505,7 +5505,7 @@
                           8,
                           12
                         ],
-                        "description": "Hours before a retry: 6, 8 or 12"
+                        "description": "6, 8 or 12. Does not change the follow-up sequence"
                       }
                     },
                     "required": [
@@ -6165,7 +6165,7 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 3,
-                        "description": "Follow-up calls, 1 to 3"
+                        "description": "1 to 3. Does not change the follow-up sequence"
                       },
                       "retry_after_hours": {
                         "type": "integer",
@@ -6174,7 +6174,7 @@
                           8,
                           12
                         ],
-                        "description": "Hours before a retry: 6, 8 or 12"
+                        "description": "6, 8 or 12. Does not change the follow-up sequence"
                       }
                     },
                     "required": [
@@ -10812,7 +10812,7 @@
           "Campaigns"
         ],
         "summary": "Create a campaign",
-        "description": "Send your candidates (name + phone) for a mandate. The campaign goes out as soon as you create it. Returns `campaign_id`. For a few seconds after creation the status can read `waiting_for_questions`, even when the mandate is already `ready`, while Record prepares the send. Read the campaign again to see it move to `sending`.\n\n**Scope:** `campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
+        "description": "Send your candidates (name + phone) for a mandate. The campaign goes out as soon as you create it. Returns `campaign_id`. For a few seconds after creation the status can read `waiting_for_questions`, even when the mandate is already `ready`, while Record prepares the send. Read the campaign again to see it move to `sending`.\n\nCandidates who do not answer are [followed up automatically](/blue-collar-api/guides/campaigns#follow-ups): up to 2 WhatsApp follow-ups and 5 calls, or 5 calls and 3 SMS where WhatsApp cannot reach them.\n\n**Scope:** `campaigns:write` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -10909,8 +10909,8 @@
                       "additionalProperties": false
                     },
                     "minItems": 1,
-                    "maxItems": 1000,
-                    "description": "1–1,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`."
+                    "maxItems": 20000,
+                    "description": "1–20,000 of `{ name, phone, external_id? }`. Phone: 10 digits or with country code. Bad numbers come back in `rejected`."
                   }
                 },
                 "required": [
@@ -11176,7 +11176,7 @@
             }
           },
           "402": {
-            "description": "`INSUFFICIENT_CREDITS`: Not enough credits (1 per candidate when skill verification is on).",
+            "description": "`INSUFFICIENT_CREDITS`: The campaign would take you past your credit limit (1 credit charge per candidate when skill verification is on).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11216,7 +11216,7 @@
             }
           },
           "429": {
-            "description": "`DAILY_CAP`: 2,000 different candidates already added today.",
+            "description": "`DAILY_CAP`: The call would take the key past 20,000 different candidates today (TEST: 2,000).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14316,6 +14316,17 @@
                               "updated_at": {
                                 "type": "string"
                               },
+                              "report_url": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Public, name-masked result page; treat it as a private link. null until something has been sent to the candidate"
+                              },
                               "is_final": {
                                 "type": "boolean",
                                 "description": "false while the result can still gain parts: keep polling. declined and failed are final at once. A completed result is final when every verification step the campaign switched on is in `output`, or 10 minutes after completion"
@@ -14682,6 +14693,7 @@
                         "started_at": "2026-10-05T09:30:00.000Z",
                         "completed_at": "2026-10-05T12:41:10.000Z",
                         "updated_at": "2026-10-05T12:41:10.000Z",
+                        "report_url": "https://example.com/r/7Hk2p9",
                         "is_final": true,
                         "output": {
                           "enrichment": {
@@ -15008,6 +15020,17 @@
                         },
                         "updated_at": {
                           "type": "string"
+                        },
+                        "report_url": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Public, name-masked result page; treat it as a private link. null until something has been sent to the candidate"
                         },
                         "is_final": {
                           "type": "boolean",
@@ -15340,6 +15363,7 @@
                     "started_at": "2026-10-05T09:30:00.000Z",
                     "completed_at": "2026-10-05T12:41:10.000Z",
                     "updated_at": "2026-10-05T12:41:10.000Z",
+                    "report_url": "https://example.com/r/7Hk2p9",
                     "is_final": true,
                     "output": {
                       "enrichment": {
@@ -17818,7 +17842,7 @@
           "Credits"
         ],
         "summary": "Your credits",
-        "description": "The credits your organisation can spend.\n\n**Scope:** `credits:read`",
+        "description": "The credits your organisation can spend. Live credits may go below 0, down to `-credit_limit`; `available` is what is left to spend. Test credits stop at 0.\n\n**Scope:** `credits:read`",
         "parameters": [],
         "responses": {
           "200": {
@@ -17891,7 +17915,15 @@
                                 },
                                 "balance": {
                                   "type": "number",
-                                  "description": "Credits left: what a campaign can spend now"
+                                  "description": "Credits left. Below 0 when you have used more than was added (live wallet only)"
+                                },
+                                "credit_limit": {
+                                  "type": "number",
+                                  "description": "How far below 0 the balance may go. 0 for test credits"
+                                },
+                                "available": {
+                                  "type": "number",
+                                  "description": "What a campaign can spend now: balance plus credit_limit, never below 0"
                                 }
                               }
                             },
@@ -17916,7 +17948,9 @@
                     "wallet": {
                       "granted": 50000,
                       "consumed": 18250,
-                      "balance": 31750
+                      "balance": 31750,
+                      "credit_limit": 10000,
+                      "available": 41750
                     }
                   }
                 }

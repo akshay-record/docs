@@ -17,10 +17,32 @@ A campaign sends your candidates (name + mobile number) to an enrichment. Record
 
 - `phone_number` is an Indian mobile number: 10 digits (`98765 43210`) or with the country code (`+91 98765 43210`). It is returned in full as `+91…`.
 - `external_id` is your id for the candidate. It comes back on every candidate and result.
-- Up to 1,000 candidates per call.
+- Up to 20,000 candidates per call. A key may put 20,000 different people into campaigns a day (TEST keys: 2,000), shared with Blue Collar; a call that would go past that is refused whole with `429 DAILY_CAP`.
 - **A row that cannot be contacted never fails the call.** It is left out and listed in `skipped` with its position and a reason: `invalid_phone`, `opted_out` (the number replied STOP earlier) or `duplicate` (already earlier in the same list). If no row can be contacted, the call answers `400` and `details` say why for each one.
-- **Daily allowance:** a key may put **2,000 different people** into campaigns a day (**200** for a TEST key), counted together with its Blue Collar campaigns and reset at midnight IST. A call that would go past it is refused whole with `429 DAILY_CAP` and creates nothing. Skipped rows do not count.
+- **Daily allowance:** a key may put **20,000 different people** into campaigns a day (**2,000** for a TEST key), counted together with its Blue Collar campaigns and reset at midnight IST. A call that would go past it is refused whole with `429 DAILY_CAP` and creates nothing. Skipped rows do not count.
 - A TEST key holds at most 50 candidates per enrichment (`403 FORBIDDEN` beyond that).
+
+## Follow-ups
+
+A candidate who has not started answering is followed up automatically. The sequence is fixed: you do not set how many follow-ups go out.
+
+**Candidates WhatsApp can reach** get the invite, then:
+
+| Step | How many | When |
+|---|---|---|
+| WhatsApp follow-up 1 | 1 | 24 hours after the invite was read (or sent, if unread). 12 hours if that moment was between 10 PM and 8 AM IST. |
+| WhatsApp follow-up 2 | 1 | The same wait after follow-up 1, **only if both the invite and follow-up 1 were read**. |
+| Voice calls | Up to 5 | From the day after the last WhatsApp follow-up. |
+
+These candidates get no follow-up SMS.
+
+**Candidates WhatsApp cannot reach** get up to **5 voice calls** and up to **3 SMS** (one a day), side by side.
+
+**The 5 calls** are spread over 4 days: one on day 1, one on day 2, two on day 3 (at least 4 hours apart) and one on day 4. Calls are made between 09:00 and 21:00 IST, and also respect the days and times of the enrichment's `schedule`.
+
+Follow-ups stop as soon as the candidate starts answering, completes, says they are not interested or opts out. Nothing goes out while the campaign is paused.
+
+In a campaign of 100 or more candidates, 10% are invited first. The rest are invited about 2 hours later, once the WhatsApp number is confirmed healthy.
 
 ## Campaign status
 
@@ -48,7 +70,7 @@ Returns `campaign_id`, the candidates and the skipped rows.
 | Field | Type | Description |
 |---|---|---|
 | `name` | `string` | **Required.** 1–200 characters. |
-| `candidates` | `array<object>` | **Required.** 1–1,000 of `{ name, phone_number, external_id? }`. |
+| `candidates` | `array<object>` | **Required.** 1–20,000 of `{ name, phone_number, external_id? }`. |
 | `language` | `string` | Invite language. Defaults to the enrichment's schedule language. |
 
 <CodeGroup>
@@ -106,7 +128,7 @@ data = res.json()["data"]
 }
 ```
 
-**Errors:** `400 VALIDATION_FAILED` (no contactable number, or a field wrong), `402 INSUFFICIENT_CREDITS` (the organisation's credits do not cover the whole batch; nothing is created), `403 FORBIDDEN` (the TEST limit), `404 NOT_FOUND` (no such enrichment, or it is archived), `429 DAILY_CAP` (the key's daily allowance of different people is used up).
+**Errors:** `400 VALIDATION_FAILED` (no contactable number, or a field wrong), `402 INSUFFICIENT_CREDITS` (the whole batch would take the organisation past its credit limit; nothing is created), `403 FORBIDDEN` (the TEST limit), `404 NOT_FOUND` (no such enrichment, or it is archived), `429 DAILY_CAP` (the key's daily allowance of different people is used up).
 
 ### List campaigns
 

@@ -36,7 +36,7 @@
           "Enrichments"
         ],
         "summary": "Create an enrichment",
-        "description": "Create the questions you want candidates to answer and the window they are contacted in. It is created once and never edited: different questions mean a new enrichment. Returns `enrichment_id`. Record prepares translations and voice in the background: read the enrichment until `questions_status` is `ready`.\n\n**Scope:** `enrichment:write` · **Idempotency-Key:** optional",
+        "description": "Create the questions you want candidates to answer and the window they are contacted in. An enrichment created through the API is never edited: different questions mean a new enrichment. Returns `enrichment_id`. Record prepares translations and voice in the background: read the enrichment until `questions_status` is `ready`.\n\n**Scope:** `enrichment:write` · **Idempotency-Key:** optional",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -128,13 +128,13 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 20,
-                        "description": "Follow-up call attempts, 1 to 20"
+                        "description": "1 to 20. Does not change the follow-up sequence"
                       },
                       "retry_after_hours": {
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 48,
-                        "description": "Hours before a retry, 1 to 48"
+                        "description": "1 to 48. Does not change the follow-up sequence"
                       }
                     },
                     "required": [
@@ -225,7 +225,7 @@
                     },
                     "minItems": 1,
                     "maxItems": 15,
-                    "description": "1 to 15 questions. An enrichment is never edited: different questions mean a new enrichment"
+                    "description": "1 to 15 questions. An enrichment created through the API is never edited: different questions mean a new enrichment"
                   }
                 },
                 "required": [
@@ -574,7 +574,7 @@
           "Enrichments"
         ],
         "summary": "List enrichments",
-        "description": "List your organisation's enrichments, made here or on the Enrichment page of the playground (`is_external` says which), newest first.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
+        "description": "List your organisation's enrichments, made here or on the Enrichment page of the playground (`is_external` says which), newest first.\n\n`candidates`, `sent` and `completed` in `counts` leave out public link applicants.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
         "parameters": [
           {
             "name": "status",
@@ -914,7 +914,7 @@
           "Enrichments"
         ],
         "summary": "Get an enrichment",
-        "description": "One enrichment with its questions. Use it to wait for `questions_status` to reach `ready`.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
+        "description": "One enrichment with its questions. Use it to wait for `questions_status` to reach `ready`.\n\n`candidates`, `sent` and `completed` in `counts` leave out public link applicants. Questions of an enrichment made in the playground can be edited there, so they can change between reads.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
         "parameters": [
           {
             "name": "enrichment_id",
@@ -1212,7 +1212,7 @@
           "Enrichments"
         ],
         "summary": "Get the overview of an enrichment",
-        "description": "Funnel numbers across all campaigns: uploaded, rejected, sent, delivered, link opened, completed and opted out, and how many candidates stand in each status.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
+        "description": "Funnel numbers across all campaigns: uploaded, rejected, sent, delivered, link opened, completed and opted out, and how many candidates stand in each status.\n\nPublic link applicants are left out of these numbers.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
         "parameters": [
           {
             "name": "enrichment_id",
@@ -1373,7 +1373,7 @@
           "Enrichment campaigns"
         ],
         "summary": "Create a campaign",
-        "description": "Add candidates (name and mobile number) to one of your enrichments. Record starts contacting them straight away: there is no separate start step. If the questions are still being prepared, the campaign waits and goes out by itself. Returns `campaign_id`, the candidates and every row that was skipped. Credits are charged per candidate added and checked for the whole batch first.\n\n**Scope:** `enrichment:campaigns` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
+        "description": "Add candidates (name and mobile number) to one of your enrichments. Record starts contacting them straight away: there is no separate start step. If the questions are still being prepared, the campaign waits and goes out by itself. Returns `campaign_id`, the candidates and every row that was skipped. Credits are charged per candidate added and checked for the whole batch first.\n\nCandidates who do not answer are [followed up automatically](/enrichment-api/guides/campaigns#follow-ups): up to 2 WhatsApp follow-ups and 5 calls, or 5 calls and 3 SMS where WhatsApp cannot reach them.\n\n**Scope:** `enrichment:campaigns` · **Idempotency-Key:** optional\n\n> **This contacts real candidates.** Build against a TEST key first.",
         "parameters": [
           {
             "name": "enrichment_id",
@@ -1452,8 +1452,8 @@
                       "additionalProperties": false
                     },
                     "minItems": 1,
-                    "maxItems": 1000,
-                    "description": "Required. 1 to 1,000 of `{ name, phone_number, external_id? }`. `phone_number` is an Indian mobile: 10 digits, or with `+91`. A row with an invalid number, a number that opted out, or a number already earlier in the list is skipped and returned in `skipped`; it never fails the call. `external_id` comes back on every candidate and result."
+                    "maxItems": 20000,
+                    "description": "Required. 1 to 20,000 of `{ name, phone_number, external_id? }`. `phone_number` is an Indian mobile: 10 digits, or with `+91`. A row with an invalid number, a number that opted out, or a number already earlier in the list is skipped and returned in `skipped`; it never fails the call. `external_id` comes back on every candidate and result."
                   }
                 },
                 "required": [
@@ -1691,7 +1691,7 @@
             }
           },
           "402": {
-            "description": "`INSUFFICIENT_CREDITS`: The organisation's credits do not cover every candidate in the batch (live wallet for a live key, test wallet for a TEST key). Nothing is created.",
+            "description": "`INSUFFICIENT_CREDITS`: The batch would take the organisation past its credit limit (live wallet for a live key, test wallet for a TEST key). Nothing is created.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1721,7 +1721,7 @@
             }
           },
           "429": {
-            "description": "`DAILY_CAP`: The key has put its daily allowance of different people into campaigns (2,000, or 200 for a TEST key). Resets at midnight IST.",
+            "description": "`DAILY_CAP`: The key has put its daily allowance of different people into campaigns (20,000, or 2,000 for a TEST key). Resets at midnight IST.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2635,7 +2635,7 @@
           "Enrichment candidates"
         ],
         "summary": "List candidates",
-        "description": "Every candidate of an enrichment and where each stands. Phone numbers are returned in full. Filter by campaign, status or a part of the name or number.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
+        "description": "Every candidate of an enrichment and where each stands. Phone numbers are returned in full. Filter by campaign, status or a part of the name or number.\n\nIncludes public link applicants of an enrichment made in the playground (`source` is `public_link`): they belong to no campaign, and their `campaign_id` is `null`. `total` counts them, so it can be higher than the enrichment's counts.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
         "parameters": [
           {
             "name": "enrichment_id",
@@ -2792,7 +2792,23 @@
                                 "description": "Postal code of that place; null when unknown (older candidates have none)"
                               },
                               "campaign_id": {
-                                "type": "string"
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "null for a public link applicant, who belongs to no campaign"
+                              },
+                              "source": {
+                                "type": "string",
+                                "enum": [
+                                  "campaign",
+                                  "public_link"
+                                ],
+                                "description": "How they came in: added to a campaign, or applied through the enrichment's public link"
                               },
                               "is_completed": {
                                 "type": "boolean"
@@ -2884,6 +2900,7 @@
                         "location": "Chennai, Tamil Nadu",
                         "pincode": "600001",
                         "campaign_id": "EC_261121095438377TFUX07WN2XT42V",
+                        "source": "campaign",
                         "is_completed": true,
                         "completed_channel": "whatsapp",
                         "answered_count": 2,
@@ -2966,7 +2983,7 @@
           "Enrichment candidates"
         ],
         "summary": "Get a candidate",
-        "description": "One candidate in full: what was sent and when, every answer, and the result once they finish. The English transcript of a spoken answer is translated the first time it is read, so that read can be slower.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
+        "description": "One candidate in full: what was sent and when, every answer, and the result once they finish. The English transcript of a spoken answer is translated the first time it is read, so that read can be slower.\n\nA public link applicant (`source` is `public_link`) belongs to no campaign: `campaign_id` is `null`.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
         "parameters": [
           {
             "name": "enrichment_id",
@@ -3070,7 +3087,23 @@
                           "description": "Postal code of that place; null when unknown (older candidates have none)"
                         },
                         "campaign_id": {
-                          "type": "string"
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "null for a public link applicant, who belongs to no campaign"
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "campaign",
+                            "public_link"
+                          ],
+                          "description": "How they came in: added to a campaign, or applied through the enrichment's public link"
                         },
                         "is_interested": {
                           "anyOf": [
@@ -3318,6 +3351,7 @@
                     "location": "Chennai, Tamil Nadu",
                     "pincode": "600001",
                     "campaign_id": "EC_261121095438377TFUX07WN2XT42V",
+                    "source": "campaign",
                     "is_interested": true,
                     "is_completed": true,
                     "completed_channel": "whatsapp",
@@ -3429,7 +3463,7 @@
           "Enrichment results"
         ],
         "summary": "List results",
-        "description": "The final result of each candidate who finished or declined, newest first. A result is written once and never changes. Answers are self-reported and not verified.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
+        "description": "The final result of each candidate who finished or declined, newest first. A result is written once and never changes. Answers are self-reported and not verified.\n\nIncludes public link applicants (`source` is `public_link`), who belong to no campaign: their `campaign_id` is `null`.\n\n**Scope:** `enrichment:read` or `enrichment:write` or `enrichment:campaigns`",
         "parameters": [
           {
             "name": "enrichment_id",
@@ -3517,7 +3551,23 @@
                                 "type": "string"
                               },
                               "campaign_id": {
-                                "type": "string"
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "null for a public link applicant, who belongs to no campaign"
+                              },
+                              "source": {
+                                "type": "string",
+                                "enum": [
+                                  "campaign",
+                                  "public_link"
+                                ],
+                                "description": "How they came in: added to a campaign, or applied through the enrichment's public link"
                               },
                               "candidate_id": {
                                 "type": "string"
@@ -3684,6 +3734,7 @@
                         "location": "Chennai, Tamil Nadu",
                         "pincode": "600001",
                         "campaign_id": "EC_261121095438377TFUX07WN2XT42V",
+                        "source": "campaign",
                         "status": "completed",
                         "completed_channel": "whatsapp",
                         "completed_at": "2026-11-10T11:02:10.000Z",
@@ -3781,11 +3832,11 @@
           "Enrichment credits"
         ],
         "summary": "Your available credits",
-        "description": "The credits your organisation can spend on enrichments, in the wallet of the key you signed with: a `VFN_TEST_` key sees the test wallet and a `VFN_LIVE_` key the live one. `candidates_affordable` is how many more candidates the balance covers. A campaign that costs more than the balance is refused with `402 INSUFFICIENT_CREDITS` and nothing is created. This call changes nothing. With no billing account or no test wallet you still get `200`, with `billing_configured` or `wallet_configured` false and `wallet` null.\n\n**Scope:** `enrichment:credits`",
+        "description": "The credits your organisation can spend on enrichments, in the wallet of the key you signed with: a `VFN_TEST_` key sees the test wallet and a `VFN_LIVE_` key the live one. Live credits may go below 0, down to `-credit_limit`; test credits stop at 0. `candidates_affordable` is how many more candidates `available` covers. A campaign that costs more than `available` is refused with `402 INSUFFICIENT_CREDITS` and nothing is created. This call changes nothing. With no billing account or no test wallet you still get `200`, with `billing_configured` or `wallet_configured` false and `wallet` null.\n\n**Scope:** `enrichment:credits`",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "The wallet, the price of one candidate and what the balance covers",
+            "description": "The wallet and how many candidates the available credits cover",
             "content": {
               "application/json": {
                 "schema": {
@@ -3836,7 +3887,15 @@
                                 },
                                 "balance": {
                                   "type": "number",
-                                  "description": "Credits you can still spend"
+                                  "description": "Credits left. Below 0 when you have used more than was added (live wallet only)"
+                                },
+                                "credit_limit": {
+                                  "type": "number",
+                                  "description": "How far below 0 the balance may go. 0 for test credits"
+                                },
+                                "available": {
+                                  "type": "number",
+                                  "description": "What a campaign can spend now: balance plus credit_limit, never below 0"
                                 }
                               }
                             },
@@ -3855,7 +3914,7 @@
                               "type": "null"
                             }
                           ],
-                          "description": "How many more candidates the balance covers. null when it cannot be worked out"
+                          "description": "How many more candidates the available credits cover. null when it cannot be worked out"
                         }
                       }
                     }
@@ -3871,9 +3930,11 @@
                     "wallet": {
                       "granted": 1000,
                       "consumed": 500,
-                      "balance": 500
+                      "balance": 500,
+                      "credit_limit": 10000,
+                      "available": 10500
                     },
-                    "candidates_affordable": 62
+                    "candidates_affordable": 1312
                   }
                 }
               }

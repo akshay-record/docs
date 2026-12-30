@@ -37,6 +37,7 @@ A result is what Record **collected** from the candidate: the answers to your sc
   "started_at": "2026-10-05T09:30:00.000Z",
   "completed_at": "2026-10-05T12:41:10.000Z",
   "updated_at": "2026-10-05T12:41:10.000Z",
+  "report_url": "https://example.com/r/7Hk2p9",
   "output": {
     "enrichment": {
       "qualified": true,
@@ -89,6 +90,7 @@ A result is what Record **collected** from the candidate: the answers to your sc
 }
 ```
 
+- **Result page.** `report_url` opens the candidate's result page, with the name masked. Anyone with the link can open it, so treat it as private. It is `null` until something has been sent to the candidate.
 - **Your own fields.** Send up to 10 fields of your own as `metadata` (with `external_id`) when you add a candidate: they come back unchanged on every result.
 - **Sections.** A section of `output` appears only once its data exists and only if that check ran for the job.
 - **Screening answers** are keyed by the question text. `qualified` is `true` when every yes/no answer is the wanted one (the opposite of its `knockout`, or `yes` when no knockout is set), and `null` when there is no yes/no answer to judge. `answers_native` holds the original-language text of voice answers.
@@ -213,6 +215,7 @@ pcall GET "/api/v1/partner/campaigns/asmnt_9f2c41d7a8b3e65f/results?limit=50"
         "started_at": "2026-10-05T09:30:00.000Z",
         "completed_at": "2026-10-05T12:41:10.000Z",
         "updated_at": "2026-10-05T12:41:10.000Z",
+        "report_url": "https://example.com/r/7Hk2p9",
         "output": {
           "enrichment": {
             "qualified": true,
@@ -332,6 +335,7 @@ pcall GET "/api/v1/partner/results/a3f1c9d2-7b44-4e0a-9c1d-5e6f7a8b9c01"
     "started_at": "2026-10-05T09:30:00.000Z",
     "completed_at": "2026-10-05T12:41:10.000Z",
     "updated_at": "2026-10-05T12:41:10.000Z",
+    "report_url": "https://example.com/r/7Hk2p9",
     "output": {
       "enrichment": {
         "qualified": true,
