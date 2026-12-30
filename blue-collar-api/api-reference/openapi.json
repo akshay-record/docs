@@ -14316,6 +14316,17 @@
                               "updated_at": {
                                 "type": "string"
                               },
+                              "report_url": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Public, name-masked result page; treat it as a private link. null until something has been sent to the candidate"
+                              },
                               "is_final": {
                                 "type": "boolean",
                                 "description": "false while the result can still gain parts: keep polling. declined and failed are final at once. A completed result is final when every verification step the campaign switched on is in `output`, or 10 minutes after completion"
@@ -14682,6 +14693,7 @@
                         "started_at": "2026-10-05T09:30:00.000Z",
                         "completed_at": "2026-10-05T12:41:10.000Z",
                         "updated_at": "2026-10-05T12:41:10.000Z",
+                        "report_url": "https://example.com/r/7Hk2p9",
                         "is_final": true,
                         "output": {
                           "enrichment": {
@@ -15008,6 +15020,17 @@
                         },
                         "updated_at": {
                           "type": "string"
+                        },
+                        "report_url": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Public, name-masked result page; treat it as a private link. null until something has been sent to the candidate"
                         },
                         "is_final": {
                           "type": "boolean",
@@ -15340,6 +15363,7 @@
                     "started_at": "2026-10-05T09:30:00.000Z",
                     "completed_at": "2026-10-05T12:41:10.000Z",
                     "updated_at": "2026-10-05T12:41:10.000Z",
+                    "report_url": "https://example.com/r/7Hk2p9",
                     "is_final": true,
                     "output": {
                       "enrichment": {
