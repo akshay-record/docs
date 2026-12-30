@@ -93,7 +93,7 @@
       [
         429,
         "DAILY_CAP",
-        "The key has put its daily allowance of different people into campaigns (2,000, or 200 for a TEST key). Resets at midnight IST."
+        "The key has put its daily allowance of different people into campaigns (20,000, or 2,000 for a TEST key). Resets at midnight IST."
       ]
     ]
   },

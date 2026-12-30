@@ -11216,7 +11216,7 @@
             }
           },
           "429": {
-            "description": "`DAILY_CAP`: 2,000 different candidates already added today.",
+            "description": "`DAILY_CAP`: The call would take the key past 20,000 different candidates today (TEST: 2,000).",
             "content": {
               "application/json": {
                 "schema": {

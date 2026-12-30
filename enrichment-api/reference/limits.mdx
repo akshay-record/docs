@@ -14,6 +14,10 @@ Limits use a token bucket per key and endpoint class, plus a whole-key bucket. E
 
 Record can raise or lower these for a key. Errors and the rate-limit rules that repeat offenders hit are in [Errors](/blue-collar-api/reference/errors).
 
+## Failed sign-ins
+
+An IP address may make 30 failed sign-ins (`401`) a minute, counted across the Blue Collar, Enrichment and White Collar APIs. After that every request from it, including a correctly signed one, answers `429 RATE_LIMITED` until the minute ends. Successful calls do not count.
+
 ## Caps
 
 | What | Limit |
@@ -22,7 +26,7 @@ Record can raise or lower these for a key. Errors and the rate-limit rules that 
 | Candidates per campaign call | 20,000 (a key's daily allowance below also caps a single call) |
 | Candidates per enrichment, TEST key | 50 |
 | Active enrichments, TEST key (per organisation) | 5 |
-| Different people into campaigns per key per day (shared with Blue Collar) | 2,000 (TEST key: 200), resets at midnight IST, `429 DAILY_CAP` |
+| Different people into campaigns per key per day (shared with Blue Collar) | 20,000 (TEST key: 2,000), resets at midnight IST, `429 DAILY_CAP` |
 | `limit` on a list | 100 (default 25) |
 | Request body | 10 MB |
 | `Idempotency-Key` memory | 24 hours |

@@ -19,7 +19,7 @@ A campaign sends your candidates (name + mobile number) to a mandate. Record con
 - `external_id` is your id for the candidate. It comes back on every result.
 - `metadata` holds up to 10 fields of your own, such as an application id. It needs `external_id` and comes back unchanged on every result.
 - A number that cannot be used does not fail the batch. It comes back in `rejected` with a reason: `invalid_phone`, `duplicate_in_request` or `already_in_campaign`.
-- Up to 20,000 candidates per call and per campaign. A key may also put only 2,000 different people into campaigns a day (TEST keys: 200), reset at midnight IST. A call that would go past that is refused whole with `429 DAILY_CAP`; ask Record to raise it for larger batches.
+- Up to 20,000 candidates per call and per campaign. A key may put 20,000 different people into campaigns a day (TEST keys: 2,000), reset at midnight IST. A call that would go past that is refused whole with `429 DAILY_CAP`.
 
 ## Follow-ups
 
@@ -195,7 +195,7 @@ Save `data.campaign.campaign_id` for the next step.
 | 403 `FORBIDDEN` | TEST key with a number not on its list, or the mandate was made in the playground. |
 | 404 `NOT_FOUND` | No such mandate. |
 | 409 `CONFLICT` | Mandate is closed, or campaign `external_id` is taken. |
-| 429 `DAILY_CAP` | 2,000 different candidates already added today. |
+| 429 `DAILY_CAP` | The call would take the key past 20,000 different candidates today (TEST: 2,000). |
 
 Can also return idempotency errors (`IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_IN_PROGRESS`, `IDEMPOTENCY_KEY_REUSED`) and the [common errors](/blue-collar-api/reference/errors). [Full schema](/api-reference/campaigns/create-a-campaign)
 

@@ -407,7 +407,7 @@
       [
         429,
         "DAILY_CAP",
-        "2,000 different candidates already added today."
+        "The call would take the key past 20,000 different candidates today (TEST: 2,000)."
       ]
     ]
   },
