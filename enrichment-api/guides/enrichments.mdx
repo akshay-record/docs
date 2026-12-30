@@ -147,7 +147,7 @@ Your organisation's enrichments, made here or in the playground (`is_external` s
 | `status` | `active` (default) or `archived`. |
 | `search` | Part of the name or the `enrichment_id`. |
 | `language` | Only enrichments with a campaign in this language. |
-| `limit`, `cursor` | Paging. `limit` 1 to 100, default 25. Send the `next_cursor` of the page before. |
+| `limit`, `cursor` | Paging. `limit` 1 to 100, default 100. Send the `next_cursor` of the page before. |
 
 Each item has the fields of the response above without `questions`, and `counts` shows `campaigns`, `candidates`, `sent` (WhatsApp invites that went out) and `completed` (candidates who finished, including those who declined). `candidates`, `sent` and `completed` leave out [public link applicants](/enrichment-api/guides/candidates-and-results#public-link-applicants).
 
