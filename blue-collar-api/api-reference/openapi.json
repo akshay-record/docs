@@ -10619,7 +10619,7 @@
                                     "type": "null"
                                   }
                                 ],
-                                "description": "Public, name-masked result page; treat it as a private link"
+                                "description": "Public result page showing the candidate's name and phone number; treat it as a private link"
                               },
                               "delivery": {
                                 "type": "string",
@@ -12829,7 +12829,7 @@
                                     "type": "null"
                                   }
                                 ],
-                                "description": "Public, name-masked result page; treat it as a private link"
+                                "description": "Public result page showing the candidate's name and phone number; treat it as a private link"
                               },
                               "delivery": {
                                 "type": "string",
@@ -13911,7 +13911,7 @@
                                     "type": "null"
                                   }
                                 ],
-                                "description": "Public, name-masked result page; treat it as a private link"
+                                "description": "Public result page showing the candidate's name and phone number; treat it as a private link"
                               },
                               "delivery": {
                                 "type": "string",
@@ -14325,7 +14325,7 @@
                                     "type": "null"
                                   }
                                 ],
-                                "description": "Public, name-masked result page; treat it as a private link. null until something has been sent to the candidate"
+                                "description": "Public result page showing the candidate's name and phone number; treat it as a private link. null until something has been sent to the candidate"
                               },
                               "is_final": {
                                 "type": "boolean",
@@ -15030,7 +15030,7 @@
                               "type": "null"
                             }
                           ],
-                          "description": "Public, name-masked result page; treat it as a private link. null until something has been sent to the candidate"
+                          "description": "Public result page showing the candidate's name and phone number; treat it as a private link. null until something has been sent to the candidate"
                         },
                         "is_final": {
                           "type": "boolean",
