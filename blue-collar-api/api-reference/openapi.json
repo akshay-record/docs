@@ -3640,8 +3640,8 @@
                         "text": {
                           "type": "string",
                           "minLength": 1,
-                          "maxLength": 200,
-                          "description": "English"
+                          "maxLength": 300,
+                          "description": "English, up to 300 characters"
                         },
                         "knockout": {
                           "type": "string",
@@ -3664,7 +3664,7 @@
                     },
                     "minItems": 1,
                     "maxItems": 50,
-                    "description": "1 to 5 enrichment questions (up to 10 when data_enrichment is the only method)"
+                    "description": "1 to 5 enrichment questions (up to 10 when data_enrichment is the only method), each with different text"
                   },
                   "job_id": {
                     "type": "string",
@@ -3848,7 +3848,7 @@
             }
           },
           "400": {
-            "description": "`VALIDATION_FAILED`: Fewer than 3 skills, an unknown or repeated skill, a repeated question key, a check without its data, `abroad` without `countries` (or with `location`), `countries` on an India job, an unknown or non-selectable country code, or experience above 50 years.",
+            "description": "`VALIDATION_FAILED`: Fewer than 3 skills, an unknown or repeated skill, a repeated question key or question text, a check without its data, `abroad` without `countries` (or with `location`), `countries` on an India job, an unknown or non-selectable country code, or experience above 50 years.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4732,8 +4732,8 @@
                         "text": {
                           "type": "string",
                           "minLength": 1,
-                          "maxLength": 200,
-                          "description": "English"
+                          "maxLength": 300,
+                          "description": "English, up to 300 characters"
                         },
                         "knockout": {
                           "type": "string",
@@ -4756,7 +4756,7 @@
                     },
                     "minItems": 1,
                     "maxItems": 50,
-                    "description": "1 to 5 enrichment questions (up to 10 when data_enrichment is the only method)"
+                    "description": "1 to 5 enrichment questions (up to 10 when data_enrichment is the only method), each with different text"
                   }
                 },
                 "additionalProperties": false

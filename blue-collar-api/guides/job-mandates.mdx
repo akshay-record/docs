@@ -15,6 +15,7 @@ Before you create one, pick its [skills](/blue-collar-api/guides/skills) and, if
 
 - Exactly 3 skills. Find them with [`GET /skills/search`](/blue-collar-api/guides/skills#search-skills). More than 3 answers `422 LIMIT_EXCEEDED`, fewer than 3 answers `400 VALIDATION_FAILED`. A skill you requested (`{ name, pending: true }`) counts, but cannot be verified until Record adds it.
 - At most 5 screening questions (10 when `data_enrichment` is the only method, as in the playground), each a `yes_no` (Yes / No) or `voice` (the candidate answers in their own words) question. Any other `type`, or an `options` field, answers `400 VALIDATION_FAILED`.
+- Every screening question must be different. Capitals, spacing and punctuation are ignored when comparing, so "Do you hold a licence?" and "do you hold a licence" are the same question. A repeat answers `400 VALIDATION_FAILED`, whatever the two types are.
 - If `data_enrichment` is on, you need at least 1 question.
 - The job is in India (`location`) **or** abroad (`location_type: "abroad"` + 1–10 `countries`), never both.
 - Experience is whole years, 0–50.
@@ -68,7 +69,7 @@ Create the job Record verifies candidates against. Returns `mandate_id`; questio
 |---|---|
 | `title, company_name` | **Required.** Plain text, up to 200 characters. |
 | `skills` | **Required.** Exactly 3 items: `{ skill_id }`, or `{ name, pending: true }` for a skill you requested. |
-| `enrichment_questions` | **Required.** 1–5 items (up to 10 when `data_enrichment` is the only method) `{ key?, type: yes_no \| voice, text, knockout: yes \| no, required }`. `knockout` is the answer that marks a candidate not qualified; in the playground it is the opposite of the preferred answer. Leave it out on a `yes_no` question and `yes` is the wanted answer. `key` is your own id for a question; leave it out and Record fills one in. |
+| `enrichment_questions` | **Required.** 1–5 items (up to 10 when `data_enrichment` is the only method) `{ key?, type: yes_no \| voice, text, knockout: yes \| no, required }`. `knockout` is the answer that marks a candidate not qualified; in the playground it is the opposite of the preferred answer. Leave it out on a `yes_no` question and `yes` is the wanted answer. `key` is your own id for a question; leave it out and Record fills one in. `text` is at most 300 characters, and no two may have the same `text`: capitals, spacing and punctuation are ignored when comparing. |
 | `location` | **Required** for an India job: `{ city, state?, pincode? }` (find it with `GET /locations`). Not allowed when `location_type` is `abroad`. |
 | `countries` | **Required** when `location_type` is `abroad`: 1–10 different ISO 3166-1 alpha-2 codes such as `SG` (list them with `GET /countries`; lower case is accepted and stored upper case). India (`IN`) cannot be picked. Not allowed for an India job. |
 | `location_type` | `india` (default) or `abroad`. Same as the playground’s Abroad option. |
@@ -235,7 +236,7 @@ data = res.json()["data"]
 
 | Error | When |
 |---|---|
-| 400 `VALIDATION_FAILED` | Fewer than 3 skills, an unknown or repeated skill, a repeated question key, a check without its data, `abroad` without `countries` (or with `location`), `countries` on an India job, an unknown or non-selectable country code, or experience above 50 years. |
+| 400 `VALIDATION_FAILED` | Fewer than 3 skills, an unknown or repeated skill, a repeated question key or question text, a check without its data, `abroad` without `countries` (or with `location`), `countries` on an India job, an unknown or non-selectable country code, or experience above 50 years. |
 | 409 `CONFLICT` | `job_id` is already used. |
 | 422 `LIMIT_EXCEEDED` | More than 3 skills, or more than 5 questions (10 when `data_enrichment` is the only method). |
 
