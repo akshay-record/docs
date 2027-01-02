@@ -650,11 +650,60 @@
         "tab": "Voice Calls API",
         "groups": [
           {
-            "group": "Voice calls",
+            "group": "API Reference",
+            "pages": [
+              "voice-calls-api/api-reference/introduction",
+              {
+                "group": "Calls",
+                "openapi": {
+                  "source": "voice-calls-api/api-reference/openapi.json",
+                  "directory": "voice-calls-api/api-reference"
+                },
+                "pages": [
+                  "POST /calls",
+                  "GET /calls/{call_id}",
+                  "POST /call-now"
+                ],
+                "expanded": true
+              },
+              {
+                "group": "Campaigns",
+                "openapi": {
+                  "source": "voice-calls-api/api-reference/openapi.json",
+                  "directory": "voice-calls-api/api-reference"
+                },
+                "pages": [
+                  "POST /calls/{call_id}/campaigns",
+                  "GET /campaigns/{campaign_id}/analytics"
+                ],
+                "expanded": true
+              },
+              {
+                "group": "Results",
+                "openapi": {
+                  "source": "voice-calls-api/api-reference/openapi.json",
+                  "directory": "voice-calls-api/api-reference"
+                },
+                "pages": [
+                  "GET /logs",
+                  "GET /candidates/{candidate_id}/report"
+                ],
+                "expanded": true
+              }
+            ]
+          },
+          {
+            "group": "Get started",
             "pages": [
               "voice-calls-api/index",
-              "voice-calls-api/authentication",
-              "voice-calls-api/reference"
+              "voice-calls-api/authentication"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "voice-calls-api/reference",
+              "voice-calls-api/limits"
             ]
           }
         ]

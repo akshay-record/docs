@@ -1,0 +1,29 @@
+---
+title: "API reference"
+sidebarTitle: "Introduction"
+description: "Every Voice Calls API endpoint, with its request and response schema."
+---
+
+```text Base URL
+https://api-bc.userecord.io/api/v1/partner/voice
+```
+
+You need two things: your **key id** and your **secret**. Copy the `record()` helper from [Authentication](/voice-calls-api/authentication) first: the code samples on each endpoint page use it.
+
+## Try it
+
+Every endpoint page has a **Try it** button. Enter your key id in `x-api-key` and your secret in `x-secret-key`, fill the request and press **Send**. `x-secret-key` is only a form field: the page signs the request in your browser and removes the secret before sending.
+
+<Warning>
+  **Start a campaign** and **Call now** place real phone calls, with a TEST key too. Enter only numbers of people who expect the call.
+</Warning>
+
+## Endpoints
+
+| Group | What it covers |
+|---|---|
+| Calls | A job and its questions, and Call now. |
+| Campaigns | Send candidates to be called. |
+| Results | Campaign counts, logs and each candidate's report. |
+
+The calling hours, statuses and how to read results are in [Endpoints](/voice-calls-api/reference). Rate limits are in [Limits](/voice-calls-api/limits).

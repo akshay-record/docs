@@ -62,5 +62,5 @@ Field names are `snake_case`. A success is `{ "success": true, "data": … }`; a
 | 402 | Not enough credits to start calling |
 | 404 | No such call, campaign or candidate |
 | 409 | The job is closed or could not be prepared, `job_id` is already used, or the same `Idempotency-Key` is still running or was used for another request |
-| 429 | Too many requests; wait `Retry-After` seconds |
-| 503 | This API is not available on this address |
+| 429 | Too many requests; wait `Retry-After` seconds (see [Limits](/voice-calls-api/limits)) |
+| 503 | The API is temporarily unavailable; wait `Retry-After` seconds |
