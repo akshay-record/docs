@@ -2043,8 +2043,8 @@
                             "count": {
                               "type": "integer",
                               "minimum": 1,
-                              "maximum": 50,
-                              "description": "How many questions of this type"
+                              "maximum": 200,
+                              "description": "How many questions of this type (at most 200; an assessment holds at most 1000 in all)"
                             },
                             "marks_each": {
                               "type": "integer",
@@ -3061,8 +3061,8 @@
                             "count": {
                               "type": "integer",
                               "minimum": 1,
-                              "maximum": 50,
-                              "description": "How many questions of this type"
+                              "maximum": 200,
+                              "description": "How many questions of this type (at most 200; an assessment holds at most 1000 in all)"
                             },
                             "marks_each": {
                               "type": "integer",
@@ -3933,6 +3933,25 @@
                           ],
                           "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign. generating: the questions are being written in the background (a large set takes a long time); read the mandate again until it is ready. failed: the run gave up; POST /mandates/{id}/questions/generate tries again"
                         },
+                        "progress": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "written": {
+                                  "type": "integer"
+                                },
+                                "total": {
+                                  "type": "integer"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "While `status` is `generating`: how many questions are written of how many were asked for. Otherwise null"
+                        },
                         "generated_at": {
                           "anyOf": [
                             {
@@ -4216,7 +4235,7 @@
                       "additionalProperties": false
                     },
                     "minItems": 1,
-                    "maxItems": 200
+                    "maxItems": 1000
                   }
                 },
                 "required": [
@@ -4280,6 +4299,25 @@
                             "failed"
                           ],
                           "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign. generating: the questions are being written in the background (a large set takes a long time); read the mandate again until it is ready. failed: the run gave up; POST /mandates/{id}/questions/generate tries again"
+                        },
+                        "progress": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "written": {
+                                  "type": "integer"
+                                },
+                                "total": {
+                                  "type": "integer"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "While `status` is `generating`: how many questions are written of how many were asked for. Otherwise null"
                         },
                         "generated_at": {
                           "anyOf": [
@@ -4427,7 +4465,7 @@
           "Questions"
         ],
         "summary": "Have Record write the questions",
-        "description": "Record's AI writes the assessment from the job details and the assessment settings, replacing any questions the job had. The call waits for the questions and can take up to a minute: send an `Idempotency-Key` and, if it times out, retry with the same key. 502 means the questions could not be written; nothing changed, try again.\n\n**Scope:** `wc_mandates:write` · **Idempotency-Key:** optional",
+        "description": "Record's AI writes the assessment from the job details and the assessment settings, replacing any questions the job had. For up to 60 questions the call waits for them and can take up to a minute: send an `Idempotency-Key` and, if it times out, retry with the same key. For more than 60 (an assessment holds up to 1000) the questions are written in the background, which can take well over half an hour: the call answers 202 at once with `status: generating` and `progress`, and you read GET /mandates/{mandate_id}/questions until `status` is `ready`. Asking again while it runs joins the run. 502 means the questions could not be written; nothing changed, try again.\n\n**Scope:** `wc_mandates:write` · **Idempotency-Key:** optional",
         "parameters": [
           {
             "name": "mandate_id",
@@ -4451,7 +4489,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The generated questions",
+            "description": "The generated questions (202 with `status: generating` when more than 60 are written in the background)",
             "content": {
               "application/json": {
                 "schema": {
@@ -4480,6 +4518,25 @@
                             "failed"
                           ],
                           "description": "none: no questions yet. ready: the questions match the job and the assessment. outdated: those were edited since; regenerate or re-save the questions before a new campaign. generating: the questions are being written in the background (a large set takes a long time); read the mandate again until it is ready. failed: the run gave up; POST /mandates/{id}/questions/generate tries again"
+                        },
+                        "progress": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "written": {
+                                  "type": "integer"
+                                },
+                                "total": {
+                                  "type": "integer"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "While `status` is `generating`: how many questions are written of how many were asked for. Otherwise null"
                         },
                         "generated_at": {
                           "anyOf": [

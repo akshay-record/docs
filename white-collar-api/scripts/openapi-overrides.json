@@ -82,7 +82,7 @@
   },
   "setWcMandateQuestions": {
     "title": "Supply your own questions",
-    "description": "Replaces the job's questions with the ones sent (1 to 200) and marks them `ready`. Their marks should add up to the assessment's total marks: `total_marks` in the answer is the sum, so you can check it. Sending the same list again changes nothing.",
+    "description": "Replaces the job's questions with the ones sent (1 to 1000) and marks them `ready`. Their marks should add up to the assessment's total marks: `total_marks` in the answer is the sum, so you can check it. Sending the same list again changes nothing.",
     "errors": [
       [
         404,
@@ -93,7 +93,7 @@
   },
   "generateWcMandateQuestions": {
     "title": "Have Record write the questions",
-    "description": "Record's AI writes the assessment from the job details and the assessment settings, replacing any questions the job had. The call waits for the questions and can take up to a minute: send an `Idempotency-Key` and, if it times out, retry with the same key. 502 means the questions could not be written; nothing changed, try again.",
+    "description": "Record's AI writes the assessment from the job details and the assessment settings, replacing any questions the job had. For up to 60 questions the call waits for them and can take up to a minute: send an `Idempotency-Key` and, if it times out, retry with the same key. For more than 60 (an assessment holds up to 1000) the questions are written in the background, which can take well over half an hour: the call answers 202 at once with `status: generating` and `progress`, and you read GET /mandates/{mandate_id}/questions until `status` is `ready`. Asking again while it runs joins the run. 502 means the questions could not be written; nothing changed, try again.",
     "errors": [
       [
         404,
