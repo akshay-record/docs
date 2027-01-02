@@ -46,8 +46,8 @@ const EXAMPLES = {
 
 // Short sidebar names; the backend's sentence becomes the page's description.
 const TITLES = {
-  createVoiceCall: "Create a call",
-  getVoiceCall: "Get a call",
+  createVoiceCall: "Create a job mandate",
+  getVoiceCall: "Get a job mandate",
   createVoiceCampaign: "Start a campaign",
   voiceCallNow: "Call now",
   getVoiceCampaignAnalytics: "Campaign analytics",
@@ -87,6 +87,17 @@ for (const [route, methods] of Object.entries(spec.paths)) {
     op["x-mint"] = { metadata: { playground: "interactive" } };
   }
 }
+
+// The field is named call_id on the wire, but it is the job mandate's ID: say so wherever it appears.
+const MANDATE_ID = "The **mandate ID**: the job mandate this belongs to (`V_JM_…`).";
+const describeIds = (node, inPhoneCalls = false) => {
+  if (!node || typeof node !== "object") return;
+  if (Array.isArray(node)) return node.forEach((item) => describeIds(item, inPhoneCalls));
+  if (node.name === "call_id" && node.in) node.description = MANDATE_ID;
+  if (node.properties?.call_id) node.properties.call_id.description = inPhoneCalls ? "The ID of this one phone call (not the mandate ID)." : MANDATE_ID;
+  for (const [key, value] of Object.entries(node)) describeIds(value, inPhoneCalls || key === "calls");
+};
+describeIds(spec.paths);
 
 // Try it: the reader gives only the key id and the secret. blue-collar-api/playground-signing.js (loaded on
 // every docs page) signs the request in the browser and removes x-secret-key before it is sent.
