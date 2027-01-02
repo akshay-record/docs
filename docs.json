@@ -655,7 +655,7 @@
             "pages": [
               "voice-calls-api/api-reference/introduction",
               {
-                "group": "Calls",
+                "group": "Job mandates",
                 "openapi": {
                   "source": "voice-calls-api/api-reference/openapi.json",
                   "directory": "voice-calls-api/api-reference"

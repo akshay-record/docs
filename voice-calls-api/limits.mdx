@@ -9,8 +9,8 @@ description: "Business limits and rate limits."
 |---|---|
 | Request body | 10 MB, JSON only |
 | Clock difference | ± 5 minutes (`x-timestamp`) |
-| Questions per call | 1 to 20 |
-| Candidates | 20,000 per request. A TEST key holds at most 50 per call (job), across its campaigns |
+| Questions per job mandate | 1 to 20 |
+| Candidates | 20,000 per request. A TEST key holds at most 50 per job mandate, across its campaigns |
 | Calls per candidate | 3, 4 hours apart, between 9:00 AM and 9:00 PM IST |
 | `Idempotency-Key` | Kept 24 hours |
 
@@ -22,7 +22,7 @@ Limits are per API key. Each request counts against its endpoint type and agains
 
 | Requests | Per second | Burst | Per minute |
 |---|---|---|---|
-| Create a call (`POST /calls`) | 10 | 20 | 300 |
+| Create a job mandate (`POST /calls`) | 10 | 20 | 300 |
 | Start a campaign, Call now | 2 | 5 | 30 |
 | All reads (`GET`) | 20 | 40 | 1,200 |
 | Whole key | 150 | 300 | 6,000 |
@@ -32,7 +32,7 @@ Limits are per API key. Each request counts against its endpoint type and agains
 
 | Requests | Per second | Burst | Per minute |
 |---|---|---|---|
-| Create a call (`POST /calls`) | 1 | 2 | 30 |
+| Create a job mandate (`POST /calls`) | 1 | 2 | 30 |
 | Start a campaign, Call now | 1 | 1 | 3 |
 | All reads (`GET`) | 2 | 4 | 120 |
 | Whole key | 15 | 30 | 600 |

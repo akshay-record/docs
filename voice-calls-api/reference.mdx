@@ -5,7 +5,11 @@ description: "Create calls, start campaigns and read results."
 
 All paths start with `/api/v1/partner/voice`. Every request is [signed](/voice-calls-api/authentication). To send one from this site, open the endpoint under **API Reference** and use **Try it**. [Limits](/voice-calls-api/limits) apply.
 
-## Create a call
+## Create a job mandate
+
+<Note>
+  `call_id` is the **mandate ID**: the ID of the job mandate, shown as `V_JM_…`. Every `call_id` in this API means the mandate ID, except inside a report's `calls` list, where it is the ID of one phone call.
+</Note>
 
 `POST /calls`
 
@@ -49,11 +53,11 @@ Answer (`201`):
 }
 ```
 
-## Get a call
+## Get a job mandate
 
 `GET /calls/{call_id}`
 
-Same answer as [Create a call](#create-a-call). `status` is `preparing`, `ready` or `failed`. Start campaigns once it is `ready`.
+Same answer as [Create a job mandate](#create-a-job-mandate). `status` is `preparing`, `ready` or `failed`. Start campaigns once it is `ready`.
 
 ## Start a campaign
 
@@ -83,7 +87,7 @@ Rows that cannot be called are listed in `skipped` and the rest still go. `reaso
 
 `POST /call-now` (scope `voice_campaigns:write`)
 
-One request for a "Call Now" button: send the job fields and questions of [Create a call](#create-a-call), plus `candidates`. `job_id` is required here. `campaign_name` is optional.
+One request for a "Call Now" button: send the job fields and questions of [Create a job mandate](#create-a-job-mandate), plus `candidates`. `job_id` is required here. `campaign_name` is optional.
 
 A `job_id` seen before updates that job with what you send (its details and questions) and adds a new campaign to it. Calling starts as soon as the questions are translated. The answer is the same as for Start a campaign.
 
@@ -111,7 +115,7 @@ Returns `status` (`running`, `paused`, `done`) with `called`, `answered`, `compl
 |---|---|
 | `status` | `all` (default), `completed`, `answered`, `not_interested`, `no_answer` |
 | `updated_since` | only candidates that changed after this time (ISO 8601) |
-| `call_id`, `campaign_id` | only that call or campaign |
+| `call_id`, `campaign_id` | only that mandate (`call_id` is the mandate ID) or campaign |
 | `search` | part of a name or phone number |
 | `page`, `limit` | 10 rows by default, 100 at most |
 
