@@ -648,6 +648,7 @@
       },
       {
         "tab": "Voice Calls API",
+        "hidden": true,
         "groups": [
           {
             "group": "API Reference",
