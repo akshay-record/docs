@@ -18,7 +18,7 @@
         "tags": [
           "Calls"
         ],
-        "summary": "Create a call",
+        "summary": "Create a job mandate",
         "description": "Create a call: a job and its questions.\n\nThe questions are translated in the background. Wait until `status` is `ready` before starting a campaign.\n\nScope: voice_calls:write",
         "parameters": [
           {
@@ -145,7 +145,8 @@
                   "type": "object",
                   "properties": {
                     "call_id": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The **mandate ID**: the job mandate this belongs to (`V_JM_…`)."
                     },
                     "job_title": {
                       "type": "string"
@@ -226,7 +227,7 @@
         "tags": [
           "Calls"
         ],
-        "summary": "Get a call",
+        "summary": "Get a job mandate",
         "description": "Read a call and whether it is ready.\n\nScope: voice_calls:read or voice_calls:write",
         "parameters": [
           {
@@ -237,7 +238,8 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64
-            }
+            },
+            "description": "The **mandate ID**: the job mandate this belongs to (`V_JM_…`)."
           }
         ],
         "responses": {
@@ -249,7 +251,8 @@
                   "type": "object",
                   "properties": {
                     "call_id": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The **mandate ID**: the job mandate this belongs to (`V_JM_…`)."
                     },
                     "job_title": {
                       "type": "string"
@@ -341,7 +344,8 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64
-            }
+            },
+            "description": "The **mandate ID**: the job mandate this belongs to (`V_JM_…`)."
           },
           {
             "name": "Idempotency-Key",
@@ -411,7 +415,8 @@
                       "type": "string"
                     },
                     "call_id": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The **mandate ID**: the job mandate this belongs to (`V_JM_…`)."
                     },
                     "name": {
                       "type": "string"
@@ -643,7 +648,8 @@
                       "type": "string"
                     },
                     "call_id": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The **mandate ID**: the job mandate this belongs to (`V_JM_…`)."
                     },
                     "name": {
                       "type": "string"
@@ -742,7 +748,8 @@
                       "type": "string"
                     },
                     "call_id": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The **mandate ID**: the job mandate this belongs to (`V_JM_…`)."
                     },
                     "called": {
                       "type": "number"
@@ -854,7 +861,8 @@
             "schema": {
               "type": "string",
               "maxLength": 64
-            }
+            },
+            "description": "The **mandate ID**: the job mandate this belongs to (`V_JM_…`)."
           },
           {
             "name": "campaign_id",
@@ -901,7 +909,8 @@
                             "type": "string"
                           },
                           "call_id": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "The **mandate ID**: the job mandate this belongs to (`V_JM_…`)."
                           },
                           "status": {
                             "type": "string"
@@ -1003,7 +1012,8 @@
                       "type": "string"
                     },
                     "call_id": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The **mandate ID**: the job mandate this belongs to (`V_JM_…`)."
                     },
                     "status": {
                       "type": "string"
@@ -1039,7 +1049,8 @@
                         "type": "object",
                         "properties": {
                           "call_id": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "The ID of this one phone call (not the mandate ID)."
                           },
                           "connected": {
                             "type": "boolean"
